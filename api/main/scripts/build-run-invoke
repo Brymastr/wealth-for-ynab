@@ -7,7 +7,7 @@ FUNCTION_SCOPE=$2
 containerId=$(./scripts/run-docker $FUNCTION_NAME $FUNCTION_SCOPE)
 
 echo -e "\nRequest response:\n"
-./scripts/invoke $FUNCTION_SCOPE-$FUNCTION_NAME | node_modules/node-jq/bin/jq '.'
+./scripts/invoke $FUNCTION_SCOPE-$FUNCTION_NAME | jq '.'
 
 echo -e "\n\nDocker logs:\n"
 docker logs $containerId
