@@ -1,6 +1,8 @@
-node_modules
-dist
-Dockerfile
-.dockerignore
-**/*.test.ts
-**/*.env
+# Ignore everything
+**
+
+# Allow certain files and directories
+!/src/**
+!/esbuild.js
+!/tsconfig*.json
+!/package*.json

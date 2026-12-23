@@ -1,6 +1,5 @@
 import { reactive } from 'vue';
-import useYnab from './ynab';
-import useSession from './session';
+import useBackend from './backend';
 import useSettings from './settings';
 
 export interface State {
@@ -13,23 +12,35 @@ const defaultState: State = {
 
 const state = reactive(defaultState);
 
-const {} = useYnab();
-const {} = useSession();
-const { setBrynab, setDummy } = useSettings();
-
-function resetTyped() {
-  console.log('reset typed');
-}
+const { setBrynab, setDummy, setDebug } = useSettings();
+const { clearNetWorthData, clearState: clearBackend } = useBackend();
 
 function helloTyped() {
-  console.log('hello');
+  console.log('shortcut: hello');
+}
+
+function resetTyped() {
+  console.log('shortcut: reset');
+}
+
+function clearTyped() {
+  console.log('shortcut: clearing net worth data');
+  clearNetWorthData();
+  clearBackend();
+}
+
+function debugTyped() {
+  console.log('shortcut: debug');
+  setDebug();
 }
 
 function brynabTyped() {
+  console.log('shortcut: brynab');
   setBrynab();
 }
 
 function dummyTyped() {
+  console.log('shortcut: dummy');
   setDummy();
 }
 
@@ -47,6 +58,10 @@ function updateKeylog(key: string) {
     brynabTyped();
   } else if (joined.slice(-5) === 'dummy') {
     dummyTyped();
+  } else if (joined.slice(-5) === 'clear') {
+    clearTyped();
+  } else if (joined.slice(-5) === 'debug') {
+    debugTyped();
   }
 }
 

@@ -2,61 +2,52 @@
   "name": "wealth-for-ynab",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "serve": "vue-cli-service serve --open",
-    "build": "NODE_ENV=production vue-cli-service build",
-    "test": "vue-cli-service test:unit --watch",
-    "lint": "vue-cli-service lint"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext .vue,.ts,.tsx --fix --ignore-path .gitignore",
+    "test:unit": "vitest"
   },
   "dependencies": {
-    "autoprefixer": "^9.8.6",
-    "axios": "^0.21.1",
-    "chart.js": "^3.2.0",
-    "core-js": "^3.6.5",
-    "date-fns": "^2.19.0",
+    "axios": "^0.24.0",
+    "chart.js": "^4.4.0",
+    "core-js": "^3.15.2",
+    "date-fns": "^2.22.1",
     "date-fns-timezone": "^0.1.4",
+    "deepmerge": "^4.3.1",
     "numeral": "^2.0.6",
-    "postcss": "^7.0.35",
-    "register-service-worker": "^1.7.1",
-    "tailwindcss": "npm:@tailwindcss/postcss7-compat@^2.0.4",
-    "ts-node": "^9.1.1",
-    "vue": "^3.0.0",
-    "vue-class-component": "^8.0.0-0",
-    "vue-router": "^4.0.0-0",
-    "vuex": "^4.0.0-0",
-    "ynab": "^1.21.0"
+    "register-service-worker": "^1.7.2",
+    "uuid": "^9.0.0",
+    "vue": "^3.3.4",
+    "vue-router": "^4.2.4",
+    "ynab": "^1.25.0"
   },
   "devDependencies": {
-    "@tailwindcss/jit": "^0.1.18",
-    "@types/chart.js": "^2.9.32",
-    "@types/jest": "^24.0.19",
-    "@types/numeral": "^2.0.1",
-    "@typescript-eslint/eslint-plugin": "^2.33.0",
-    "@typescript-eslint/parser": "^2.33.0",
-    "@vue/cli-plugin-babel": "~4.5.0",
-    "@vue/cli-plugin-eslint": "~4.5.0",
-    "@vue/cli-plugin-pwa": "~4.5.0",
-    "@vue/cli-plugin-router": "~4.5.0",
-    "@vue/cli-plugin-typescript": "~4.5.0",
-    "@vue/cli-plugin-unit-jest": "^4.5.13",
-    "@vue/cli-plugin-vuex": "~4.5.0",
-    "@vue/cli-service": "~4.5.0",
-    "@vue/compiler-sfc": "^3.0.0",
-    "@vue/eslint-config-standard": "^5.1.2",
-    "@vue/eslint-config-typescript": "^5.0.2",
-    "@vue/test-utils": "^2.0.0-0",
-    "eslint": "^6.7.2",
-    "eslint-plugin-import": "^2.20.2",
-    "eslint-plugin-node": "^11.1.0",
-    "eslint-plugin-promise": "^4.2.1",
-    "eslint-plugin-standard": "^4.0.0",
-    "eslint-plugin-vue": "^7.0.0-0",
-    "jest": "^26.0.1",
-    "node-sass": "^4.12.0",
-    "sass-loader": "^8.0.2",
-    "ts-jest": "^26.5.6",
-    "typescript": "~3.9.3",
-    "vue-jest": "^5.0.0-0"
+    "@iconify/json": "^2.2.141",
+    "@types/jsdom": "^21.1.2",
+    "@types/node": "^20.5.9",
+    "@types/numeral": "^2.0.2",
+    "@types/uuid": "^9.0.3",
+    "@typescript-eslint/eslint-plugin": "^5.9.1",
+    "@typescript-eslint/parser": "^5.9.1",
+    "@vitejs/plugin-vue": "^4.3.4",
+    "@vue/eslint-config-prettier": "^8.0.0",
+    "@vue/eslint-config-typescript": "^11.0.3",
+    "@vue/test-utils": "^2.4.1",
+    "@vue/tsconfig": "^0.4.0",
+    "autoprefixer": "^10.4.15",
+    "eslint": "^8.48.0",
+    "eslint-plugin-vue": "^9.17.0",
+    "jsdom": "^22.1.0",
+    "npm-run-all": "^4.1.5",
+    "postcss": "^8.4.29",
+    "prettier": "^3.0.3",
+    "tailwindcss": "^3.3.3",
+    "typescript": "^5.2.2",
+    "unplugin-icons": "^0.17.4",
+    "vue-tsc": "^1.8.8"
   },
   "eslintConfig": {
     "root": true,
@@ -68,7 +59,7 @@
       "@vue/typescript/recommended"
     ],
     "parserOptions": {
-      "ecmaVersion": 2020
+      "ecmaVersion": 2023
     },
     "rules": {
       "vue/no-unused-components": [
@@ -76,17 +67,15 @@
       ],
       "@typescript-eslint/ban-ts-ignore": "off",
       "@typescript-eslint/camelcase": "off",
-      "@typescript-eslint/no-explicit-any": "off"
+      "@typescript-eslint/no-explicit-any": "off",
+      "vue/multi-word-component-names": "off"
     },
     "overrides": [
       {
         "files": [
-          "**/__tests__/*.{j,t}s?(x)",
-          "**/tests/unit/**/*.spec.{j,t}s?(x)"
-        ],
-        "env": {
-          "jest": true
-        }
+          "**/__tests__/*.ts?(x)",
+          "**/tests/unit/**/*.spec.ts?(x)"
+        ]
       }
     ]
   },

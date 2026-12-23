@@ -1,8 +1,8 @@
 <template>
-  <div class="h-screen">
+  <div>
     <!-- main -->
-    <main class="h-full">
-      <router-view class="h-full flex flex-col" v-if="selectedBudgetId"></router-view>
+    <main>
+      <RouterView class="h-full flex flex-col"></RouterView>
     </main>
 
     <!-- nav -->
@@ -10,17 +10,13 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue';
+<script setup lang="ts">
+import { RouterView } from 'vue-router'
 import Nav from '@/components/Nav/Nav.vue';
-import useYnab from '@/composables/ynab';
-
-export default defineComponent({
-  name: 'Main',
-  components: { Nav },
-  setup() {
-    const { selectedBudgetId } = useYnab();
-    return { selectedBudgetId };
-  },
-});
 </script>
+
+<style lang="postcss">
+html {
+  @apply bg-gray-300
+}
+</style>

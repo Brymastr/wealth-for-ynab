@@ -7,6 +7,8 @@ export DISTRIBUTION_ID=E3ABQQEILQJACJ
 api() {
     echo "Building and deploying API"
 
+    sh -ec 'cd api/main && npm t' || exit 1
+
     sam build --cached --parallel
 
     sam deploy --config-env dev
@@ -18,7 +20,7 @@ web() {
     npm run build -- --mode development
     aws s3 sync --cache-control 'max-age=604800' --exclude index.html dist s3://$BUCKET_NAME
     aws s3 sync --cache-control 'no-cache' dist s3://$BUCKET_NAME
-    aws cloudfront create-invalidation --distribution-id=$DISTRIBUTION_ID --paths / /js/* /css/* /img/*
+    aws cloudfront create-invalidation --distribution-id=$DISTRIBUTION_ID --paths / /js/* /css/* /img/* /app
 }
 
 

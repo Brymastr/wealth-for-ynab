@@ -1,17 +1,15 @@
-import 'util/registration';
-
-import { APIGatewayProxyEvent } from 'aws-lambda';
-import { ClientConfig } from 'util/Ynab';
 import YNAB from 'util/Ynab';
 import Parameters from 'util/ParameterStoreCache';
-import redirect, { Redirect } from '../middleware/redirect';
-import { basicCatch } from 'src/util/catchers';
-import Middleware from 'middleware/Middleware';
+import { basicCatch } from 'util/catchers';
+import { ClientConfig } from 'util/OAuth2Client';
+import { Orchestrator } from 'midtown';
+import apiGatewayMiddleware, { Result as ApiGatewayParsedResult } from 'middleware/apiGateway';
+import redirect, { Redirect } from 'middleware/redirect';
 
 const parameterKeys = ['ClientId', 'ClientSecret'];
 const parameters = new Parameters(parameterKeys, 'YNAB', 5000);
 
-async function main({ headers }: APIGatewayProxyEvent): Promise<Redirect> {
+async function main({ headers }: ApiGatewayParsedResult): Promise<Redirect> {
   const { Host, Referer: referer } = headers;
 
   const host = `https://${Host}/Prod`;
@@ -31,9 +29,9 @@ async function main({ headers }: APIGatewayProxyEvent): Promise<Redirect> {
   return { location };
 }
 
-// prettier-ignore
-export const handler = new Middleware()
-  .pipe(main)
-  .pipe(redirect)
+export const handler = new Orchestrator()
+  .use(apiGatewayMiddleware)
+  .use(main)
+  .use(redirect)
   .catch(basicCatch)
-  .handler();
+  .apiGatewayHandler();

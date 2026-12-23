@@ -1,8 +1,7 @@
-const autoprefixer = require('autoprefixer');
-module.exports = {
+export default {
   plugins: {
-    // '@tailwindcss/jit': {},
+    'tailwindcss/nesting': {},
     tailwindcss: {},
-    autoprefixer,
+    autoprefixer: {},
   },
-};
+}

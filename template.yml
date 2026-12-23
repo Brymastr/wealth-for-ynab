@@ -20,6 +20,7 @@ Parameters:
 Globals:
   Function:
     Timeout: 15
+    MemorySize: 128
     Environment:
       Variables:
         Environment: !Ref Environment
@@ -52,6 +53,7 @@ Resources:
     Metadata:
       DockerTag: latest
       DockerContext: api/main
+      Dockerfile: Dockerfile
       DockerBuildArgs:
         FUNCTION_NAME: logout
         FUNCTION_SCOPE: other
@@ -70,6 +72,7 @@ Resources:
     Metadata:
       DockerTag: latest
       DockerContext: api/main
+      Dockerfile: Dockerfile
       DockerBuildArgs:
         FUNCTION_NAME: verifyToken
         FUNCTION_SCOPE: other
@@ -92,6 +95,7 @@ Resources:
     Metadata:
       DockerTag: latest
       DockerContext: api/main
+      Dockerfile: Dockerfile
       DockerBuildArgs:
         FUNCTION_NAME: login
         FUNCTION_SCOPE: ynab
@@ -113,6 +117,7 @@ Resources:
     Metadata:
       DockerTag: latest
       DockerContext: api/main
+      Dockerfile: Dockerfile
       DockerBuildArgs:
         FUNCTION_NAME: token
         FUNCTION_SCOPE: ynab
@@ -181,14 +186,14 @@ Resources:
             Path: /ynab/budgets/{budget_id}/accounts
             Method: GET
 
-  YnabGetMonthlyNetWorth:
+  YnabGetNetWorth:
     Type: AWS::Serverless::Function
     Metadata:
       DockerTag: latest
       DockerContext: api/main
       Dockerfile: Dockerfile
       DockerBuildArgs:
-        FUNCTION_NAME: getMonthlyNetWorth
+        FUNCTION_NAME: getNetWorth
         FUNCTION_SCOPE: ynab
     Properties:
       PackageType: Image
@@ -202,17 +207,17 @@ Resources:
           Type: Api
           Properties:
             RestApiId: !Ref Api
-            Path: /ynab/budgets/{budget_id}/monthlyNetWorth
+            Path: /ynab/budgets/{budget_id}/netWorth/{granularity}
             Method: GET
 
-  YnabGetMonthlyNetWorthForAccount:
+  YnabGetIncome:
     Type: AWS::Serverless::Function
     Metadata:
       DockerTag: latest
       DockerContext: api/main
       Dockerfile: Dockerfile
       DockerBuildArgs:
-        FUNCTION_NAME: getMonthlyNetWorthForAccount
+        FUNCTION_NAME: getIncome
         FUNCTION_SCOPE: ynab
     Properties:
       PackageType: Image
@@ -226,17 +231,17 @@ Resources:
           Type: Api
           Properties:
             RestApiId: !Ref Api
-            Path: /ynab/budgets/{budget_id}/accounts/{account_id}/monthlyNetWorth
+            Path: /ynab/budgets/{budget_id}/income
             Method: GET
 
-  YnabGetDailyNetWorth:
+  YnabGetNetWorthForAccount:
     Type: AWS::Serverless::Function
     Metadata:
       DockerTag: latest
       DockerContext: api/main
       Dockerfile: Dockerfile
       DockerBuildArgs:
-        FUNCTION_NAME: getDailyNetWorth
+        FUNCTION_NAME: getNetWorthForAccount
         FUNCTION_SCOPE: ynab
     Properties:
       PackageType: Image
@@ -250,7 +255,7 @@ Resources:
           Type: Api
           Properties:
             RestApiId: !Ref Api
-            Path: /ynab/budgets/{budget_id}/dailyNetWorth
+            Path: /ynab/budgets/{budget_id}/accounts/{account_id}/netWorth/{granularity}
             Method: GET
 
   Forecast:
@@ -261,13 +266,15 @@ Resources:
       Dockerfile: Dockerfile
     Properties:
       PackageType: Image
+      MemorySize: 2048
+      Timeout: 30
       Events:
         ApiEvent:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /forecast
-            Method: GET
+            Method: POST
 
   SessionStore:
     Type: AWS::DynamoDB::Table

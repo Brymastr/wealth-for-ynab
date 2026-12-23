@@ -1,0 +1,143 @@
+name: Deploy
+
+# Reusable deploy, called by "Build and deploy dev" (main) and "Deploy prod" (release tags).
+#
+# GitHub signs in to AWS over OIDC, so no AWS keys are stored here:
+# - dev uses wealth-for-ynab-github-deploy, which only main can use
+# - prod uses wealth-for-ynab-github-deploy-prod, which only v* release tags can use
+# sam deploy hands the stack changes to the wealth-for-ynab-cloudformation role (role_arn in samconfig.toml),
+# so the GitHub roles never hold the rights to create IAM roles or other resources themselves.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: dev or prod
+        type: string
+        required: true
+      deploy-api:
+        description: Build and deploy the API stack
+        type: boolean
+        default: true
+      deploy-web:
+        description: Build and deploy the web app
+        type: boolean
+        default: true
+
+env:
+  ENVIRONMENT: ${{ inputs.environment }}
+  STACK_NAME: wealth-for-ynab-${{ inputs.environment }}
+  AWS_REGION: us-east-1
+  AWS_ROLE_ARN: ${{ inputs.environment == 'prod' && 'arn:aws:iam::241743836035:role/wealth-for-ynab-github-deploy-prod' || 'arn:aws:iam::241743836035:role/wealth-for-ynab-github-deploy' }}
+
+jobs:
+  api:
+    if: inputs.deploy-api
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Test
+        working-directory: api/main
+        run: |
+          npm ci
+          npm test
+
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Each Lambda image needs an ECR repository; create any listed in samconfig.toml that don't exist yet
+      - name: Create missing image repositories
+        run: |
+          python3 - <<'PY' > repositories.txt
+          import os, re, tomllib
+          config = tomllib.load(open('samconfig.toml', 'rb'))
+          for entry in config[os.environ['ENVIRONMENT']]['deploy']['parameters']['image_repositories']:
+              print(re.sub(r'^[^/]+/', '', entry.split('=', 1)[1]))
+          PY
+          while read -r repository; do
+            aws ecr describe-repositories --repository-names "$repository" >/dev/null 2>&1 || {
+              echo "Creating $repository"
+              aws ecr create-repository --repository-name "$repository" \
+                --image-tag-mutability IMMUTABLE --image-scanning-configuration scanOnPush=false >/dev/null
+            }
+          done < repositories.txt
+
+      - name: Build
+        run: sam build --parallel
+
+      - name: Deploy
+        run: sam deploy --config-env "$ENVIRONMENT" --no-confirm-changeset --no-fail-on-empty-changeset
+
+  web:
+    needs: api
+    # run after the API when both are deployed, and on its own when only the web app is
+    if: always() && inputs.deploy-web && (needs.api.result == 'success' || needs.api.result == 'skipped')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # the bucket, CloudFront distribution and API address come from the stack, so nothing is hard-coded per site
+      - name: Read the stack
+        run: |
+          output() {
+            aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
+              --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
+          }
+          distribution=$(aws cloudformation list-stack-resources --stack-name "$STACK_NAME" \
+            --query "StackResourceSummaries[?LogicalResourceId=='CloudfrontDistribution'].PhysicalResourceId" --output text)
+          echo "BUCKET_NAME=$(output WebsiteBucketName)" >> "$GITHUB_ENV"
+          echo "VITE_APP_API=$(output ApiUrl)" >> "$GITHUB_ENV"
+          echo "DISTRIBUTION_ID=$distribution" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          npm ci
+          if [ "$ENVIRONMENT" = "prod" ]; then npm run build; else npm run build -- --mode development; fi
+
+      - name: Deploy
+        run: |
+          aws s3 sync --delete --cache-control 'max-age=604800' --exclude index.html dist "s3://$BUCKET_NAME"
+          aws s3 sync --cache-control 'no-cache' dist "s3://$BUCKET_NAME"
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/*'
+
+  notify:
+    needs: [api, web]
+    if: always() && (needs.api.result != 'skipped' || needs.web.result != 'skipped')
+    runs-on: ubuntu-latest
+    env:
+      SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+    steps:
+      - uses: actions/checkout@v4
+      # skipped when the SLACK_WEBHOOK secret isn't set
+      - name: Slack notification
+        if: env.SLACK_WEBHOOK != ''
+        uses: Brymastr/slack-action@v1
+        with:
+          template: "./.github/workflows/build.json"
+          job_status: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 'failure' || 'success' }}

@@ -1,38 +1,21 @@
-FROM lambci/lambda:build-nodejs12.x as dependencies
-
-COPY package*.json ./
-RUN npm set progress=false && \
-    npm config set depth 0 && \
-    npm install --quiet --only-prod
+FROM ghcr.io/brymastr/lambda-ric-node:latest as base
 
 
-
-FROM lambci/lambda:build-nodejs12.x as build
-
+FROM base as build
 ARG FUNCTION_NAME
 ARG FUNCTION_SCOPE
-
 COPY package*.json ./
-
-RUN npm set progress=false && \
-    npm config set depth 0 && \
-    npm install --quiet
-
+RUN npm ci --silent
 COPY . ./
-
-RUN npm run build -- $FUNCTION_NAME $FUNCTION_SCOPE
-
+RUN npm run build $FUNCTION_NAME $FUNCTION_SCOPE
 
 
-FROM amazon/aws-lambda-nodejs:12 as release
-
-ARG FUNCTION_NAME
-ARG FUNCTION_SCOPE
-
-COPY --from=dependencies /var/task/node_modules ./node_modules/
-COPY --from=build /var/task/dist/ .
-
-ENV HANDLER=functions/$FUNCTION_SCOPE/$FUNCTION_NAME.handler
-
-ADD entrypoint.sh /entrypoint.sh
-ENTRYPOINT [ "/entrypoint.sh" ]
+FROM base as release
+COPY --from=build /home/node/app/tsconfig.json .
+COPY --from=build /home/node/app/dist/ .
+ENV NODE_OPTIONS=--enable-source-maps
+# Lambda's file system is read-only outside /tmp. The base image starts the runtime client through npx,
+# which tries to create a cache in the home directory and fails, so start it with node directly instead.
+ENV HOME=/tmp
+ENTRYPOINT ["node", "/home/node/aws-lambda-ric/bin/index.js"]
+CMD ["app.handler"]

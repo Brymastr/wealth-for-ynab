@@ -1,36 +1,38 @@
 <template>
-  <div class="parent flex flex-col justify-center items-center cursor-pointer px-2">
+  <div class="parent flex flex-col justify-center items-center cursor-pointer h-full">
     <slot></slot>
-    <div
-      class="underline transition-all duration-200"
-      :class="[{ selected }, `bg-${color}-400`]"
-    ></div>
+    <div class="underline transition-all duration-200" :class="[underlineColor, { selected }]"></div>
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent } from 'vue';
+<script lang="ts" setup>
+import { computed, withDefaults } from 'vue';
 
-export default defineComponent({
-  props: {
-    selected: Boolean,
-    color: {
-      type: String,
-      default: 'blue',
-    },
-  },
-});
+export interface Props {
+  selected?: boolean,
+  color?: string,
+  level?: string
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  selected: false,
+  color: 'gray',
+  level: '800',
+})
+
+const underlineColor = computed(() => {
+  return `bg-${props.color}-${props.level}`
+})
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .underline {
   width: 0;
   height: 2px;
 }
 
-.parent:hover > .underline,
+.parent:hover>.underline,
 .selected {
   width: 100%;
-  color: white;
 }
 </style>

@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 export AWS_PROFILE=personal
-sam build --parallel
-sam local invoke --event events/forecast.json Forecast
+sam build Forecast --parallel --cached
+sam local invoke Forecast --profile=personal -e events/forecast_daily_365.json
