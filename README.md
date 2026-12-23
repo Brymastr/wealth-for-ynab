@@ -18,7 +18,31 @@ Run `npm run serve` in the `/web` directory.
 
 Run `sam build` in the root directory and then `sam local start-api`.
 
-### Deployment to Dev Environment
+### Deploying with GitHub Actions
+
+`.github/workflows/deploy.yml` deploys on every push:
+
+| Branch        | Site | Stack                   |
+| ------------- | ---- | ----------------------- |
+| `development` | dev  | `wealth-for-ynab-dev`   |
+| `main`        | prod | `wealth-for-ynab-prod`  |
+
+- The API is built and deployed with SAM when `api/`, `template.yml` or `samconfig.toml` change. Any ECR repository listed in `samconfig.toml` that doesn't exist yet is created first.
+- The web app is built and synced to the stack's S3 bucket when `web/` changes, then the CloudFront cache is cleared. The bucket, distribution and API address are read from the stack's outputs.
+- Run the workflow by hand from the Actions tab to deploy everything. Run by hand on any other branch, it deploys to dev.
+
+Repository secrets (Settings > Secrets and variables > Actions):
+
+| Secret                  | Needed | Value                                                   |
+| ----------------------- | ------ | ------------------------------------------------------- |
+| `AWS_ACCESS_KEY_ID`     | yes    | Access key for an IAM user that can deploy the stacks   |
+| `AWS_SECRET_ACCESS_KEY` | yes    | Its secret                                              |
+| `AWS_REGION`            | no     | Defaults to `us-east-1`                                 |
+| `SLACK_WEBHOOK`         | no     | Posts the result to Slack when set                      |
+
+The IAM user needs to manage CloudFormation, Lambda, API Gateway, IAM roles, DynamoDB, ECR, S3, CloudFront and ACM for these stacks, and read the `/YNAB/*` SSM parameters.
+
+### Deployment to Dev Environment from your own computer
 
 #### Web
 
