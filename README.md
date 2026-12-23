@@ -20,17 +20,17 @@ Run `sam build` in the root directory and then `sam local start-api`.
 
 ### Deploying with GitHub Actions
 
-`.github/workflows/deploy.yml` deploys on every push:
+The project is trunk-based: `main` is the only long-lived branch.
 
-| Branch        | Site | Stack                  |
-| ------------- | ---- | ---------------------- |
-| `development` | dev  | `wealth-for-ynab-dev`  |
-| `main`        | prod | `wealth-for-ynab-prod` |
+| What                                   | Workflow                | Deploys to                    |
+| -------------------------------------- | ----------------------- | ----------------------------- |
+| A push to `main`                       | `Build and deploy dev`  | dev (`wealth-for-ynab-dev`)   |
+| Pressing **Run workflow** on `Release` | `Release`, then `Deploy prod` | prod (`wealth-for-ynab-prod`) |
 
-- GitHub signs in to AWS with the `wealth-for-ynab-github-deploy` IAM role over OIDC, so no AWS keys are stored in GitHub. The role trusts only this repo's `development` and `main` branches.
-- When `api/`, `template.yml` or `samconfig.toml` change, the API tests run, then `sam build` and `sam deploy` update the whole stack. CloudFormation makes the changes with the `wealth-for-ynab-cloudformation` role (`role_arn` in `samconfig.toml`), so the GitHub role itself can't create IAM roles or other resources. Missing ECR repositories are created first.
-- When `web/` changes, the web app is built and synced to the stack's S3 bucket, then the CloudFront cache is cleared. The bucket, distribution and API address are read from the stack.
-- Run the workflow by hand from the Actions tab, on `development` or `main`, to deploy both.
+- **Dev:** the API stack is deployed when `api/`, `template.yml` or `samconfig.toml` change, and the web app when `web/` changes. Run it by hand from the Actions tab to deploy both.
+- **Releasing to prod:** in the Actions tab, open `Release`, press **Run workflow** on `main` and pick patch, minor or major. It tags the current commit with the next version (starting at `v1.0.0`), publishes a GitHub release with generated notes, and starts `Deploy prod` on that tag. Publishing a release by hand in GitHub also starts `Deploy prod`.
+- **AWS access:** GitHub signs in over OIDC, so no AWS keys are stored in GitHub. Dev uses the `wealth-for-ynab-github-deploy` role, which only `main` can use. Prod uses `wealth-for-ynab-github-deploy-prod`, which only `v*` tags can use. `sam deploy` hands the stack changes to the `wealth-for-ynab-cloudformation` role (`role_arn` in `samconfig.toml`), so the GitHub roles can't create IAM roles or other resources themselves.
+- The web build reads the bucket, CloudFront distribution and API address from the stack, so nothing is hard-coded per site. Missing ECR repositories are created before each API deploy.
 
 The only optional secret is `SLACK_WEBHOOK`, which posts the result to Slack.
 

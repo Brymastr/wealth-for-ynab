@@ -1,0 +1,53 @@
+name: Build and deploy dev
+
+# Every push to main deploys the dev site (wealth-for-ynab-dev stack).
+# The API stack is deployed when api/, template.yml or samconfig.toml change; the web app when web/ changes.
+# Run it by hand from the Actions tab to deploy both. To ship to prod, run the "Release" workflow.
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.api == 'true' }}
+      web: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.web == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'api/**'
+              - 'template.y*'
+              - 'samconfig.toml'
+              - '.github/workflows/deploy.yml'
+              - '.github/workflows/deploy-dev.yml'
+            web:
+              - 'web/**'
+              - '.github/workflows/deploy.yml'
+              - '.github/workflows/deploy-dev.yml'
+
+  deploy:
+    needs: changes
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.web == 'true'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: dev
+      deploy-api: ${{ needs.changes.outputs.api == 'true' }}
+      deploy-web: ${{ needs.changes.outputs.web == 'true' }}
+    secrets: inherit
