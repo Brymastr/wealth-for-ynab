@@ -13,6 +13,8 @@
     <div class="justify-center h-header flex links">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
+      <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
+      <NavItem @clicked="goToIncome" :selected="incomeSelected">Income</NavItem>
       <NavItem @clicked="logout">Logout</NavItem>
     </div>
 
@@ -28,21 +30,29 @@ import Title from '@/components/Nav/Title.vue';
 import NavItem from '@/components/Nav/NavTopItem.vue';
 import Expanded from '@/components/Nav/Expanded.vue';
 import Logo from '@/assets/logo.vue';
+import { useRoute } from 'vue-router';
 
 export default defineComponent({
   name: 'Mobile',
   components: { Title, NavItem, Expanded, Logo },
   setup() {
-    const { navPage, goToSettings, goToBudgets, logout, toggleMobileNav } = useNav();
+    const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout, toggleMobileNav } = useNav();
+    const route = useRoute();
 
     const settingsSelected = computed(() => navPage.value === 'settings');
     const budgetsSelected = computed(() => navPage.value === 'budgets');
+    const netWorthSelected = computed(() => navPage.value === null && route.name === 'Net Worth');
+    const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
 
     return {
       settingsSelected,
       budgetsSelected,
+      netWorthSelected,
+      incomeSelected,
       goToSettings,
       goToBudgets,
+      goToNetWorth,
+      goToIncome,
       logout,
       toggleMobileNav,
     };

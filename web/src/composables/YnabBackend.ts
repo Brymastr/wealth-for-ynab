@@ -28,6 +28,21 @@ export class YnabBackend extends BaseBackend implements IBackend {
     this.setBudgetsUpdatedAt();
   }
 
+  public async loadIncome(): Promise<void> {
+    this.setLoadingIncome();
+
+    try {
+      const budgetId = this.state.selectedBudgetId as string;
+      const income = await this.client.getIncome(budgetId);
+      this.setIncome(income);
+      this.setLoadingIncome(LoadingStatus.complete);
+      this.setIncomeUpdatedAt();
+    } catch (e) {
+      console.error(e);
+      this.setLoadingIncome(LoadingStatus.ready);
+    }
+  }
+
   public async loadNetWorth(): Promise<void> {
     this.setLoadingNetWorth();
 

@@ -75,6 +75,12 @@ export function formatCurrency(number: number | string, full = false) {
   else return numeral(number).format('$0a');
 }
 
+/** Currency with cents, for single deposits such as a paycheque. */
+export function formatCurrencyCents(number: number | string) {
+  if (typeof number === 'string') number = parseFloat(number);
+  return numeral(number).format('$0,0.00');
+}
+
 export function isBetween(test: Date, start: Date, end: Date) {
   const beforeEnd = isBefore(test, end);
   const afterStart = isAfter(test, start);

@@ -210,6 +210,30 @@ Resources:
             Path: /ynab/budgets/{budget_id}/netWorth/{granularity}
             Method: GET
 
+  YnabGetIncome:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: api/main
+      Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: getIncome
+        FUNCTION_SCOPE: ynab
+    Properties:
+      PackageType: Image
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: YNAB/*
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ynab/budgets/{budget_id}/income
+            Method: GET
+
   YnabGetNetWorthForAccount:
     Type: AWS::Serverless::Function
     Metadata:

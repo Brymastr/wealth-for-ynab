@@ -47,10 +47,32 @@ function goToBudgets() {
   setNavPage('budgets');
 }
 
+function goToNetWorth() {
+  navPage.value = null;
+  closeNav();
+  router.push({ name: 'Net Worth' });
+}
+
+function goToIncome() {
+  navPage.value = null;
+  closeNav();
+  router.push({ name: 'Income' });
+}
+
 function firstUse() {
   goToBudgets();
 }
 
 export default function useNav() {
-  return { navPage, navVisibility, logout, goToSettings, goToBudgets, firstUse, toggleMobileNav };
+  return {
+    navPage,
+    navVisibility,
+    logout,
+    goToSettings,
+    goToBudgets,
+    goToNetWorth,
+    goToIncome,
+    firstUse,
+    toggleMobileNav,
+  };
 }
