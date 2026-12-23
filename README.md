@@ -20,6 +20,10 @@ Run `npm run serve` in the `/web` directory.
 
 Run `sam build` in the root directory and then `sam local start-api`.
 
+### Checks on pull requests
+
+`.github/workflows/pr-check.yml` runs on every pull request into `main`. It runs the API tests, builds every Lambda image with Docker using the same `sam build` as a deploy, starts each Node image locally and invokes it once, and builds the web app. It never signs in to AWS.
+
 ### Deploying with GitHub Actions
 
 The project is trunk-based: `main` is the only long-lived branch.
