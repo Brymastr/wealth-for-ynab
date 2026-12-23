@@ -1,0 +1,62 @@
+name: PR check
+
+# Builds and tests a pull request the same way a deploy would, without touching AWS:
+# - API: unit tests, then `sam build` of every Lambda image with Docker (the same command the deploy runs),
+#   then each Node image is started locally and invoked once to show its runtime and handler load.
+# - Web: production build.
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Test
+        working-directory: api/main
+        run: |
+          npm ci
+          npm test
+
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+
+      - name: Build images with Docker
+        run: sam build --parallel
+
+      - name: Start and invoke each Node image
+        run: python3 .github/scripts/smoke-test-lambda-images.py "$(cat .nvmrc)"
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Build
+        run: |
+          npm ci
+          npm run build

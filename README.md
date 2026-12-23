@@ -10,6 +10,8 @@ $ sam deploy --guided
 
 ### Development
 
+The web app, the API and the deploy workflow all use Node.js 26 (the current LTS), set in `.nvmrc`. Run `nvm use` to switch to it.
+
 #### Web
 
 Run `npm run serve` in the `/web` directory.
@@ -17,6 +19,10 @@ Run `npm run serve` in the `/web` directory.
 #### Api
 
 Run `sam build` in the root directory and then `sam local start-api`.
+
+### Checks on pull requests
+
+`.github/workflows/pr-check.yml` runs on every pull request into `main`. It runs the API tests, builds every Lambda image with Docker using the same `sam build` as a deploy, starts each Node image locally and invokes it once, and builds the web app. It never signs in to AWS.
 
 ### Deploying with GitHub Actions
 

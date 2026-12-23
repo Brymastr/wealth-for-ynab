@@ -11,7 +11,7 @@ async function go() {
     minify: true,
     bundle: true,
     platform: 'node',
-    target: 'node16',
+    target: 'node26',
     sourcemap: true,
     sourcesContent: false,
     metafile: false,
