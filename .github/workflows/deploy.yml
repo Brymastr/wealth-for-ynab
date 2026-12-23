@@ -2,8 +2,14 @@ name: Deploy
 
 # development -> dev site (wealth-for-ynab-dev stack)
 # main        -> prod site (wealth-for-ynab-prod stack)
-# The API is deployed when api/, template.yml or samconfig.toml change; the web app when web/ changes.
-# Run it by hand from the Actions tab to deploy both, whatever changed.
+#
+# GitHub signs in to AWS with the wealth-for-ynab-github-deploy role (OIDC), so no AWS keys are stored here.
+# That role can only update the code of the stack's existing Lambda functions and the website files.
+# Anything new in template.yml (a function, a route, a setting) needs a one-time `sam deploy` with admin rights;
+# until then, new functions are skipped with a warning.
+#
+# The API is deployed when api/ changes; the web app when web/ changes.
+# Run it by hand from the Actions tab (on development or main) to deploy both.
 
 on:
   push:
@@ -12,16 +18,24 @@ on:
       - development
   workflow_dispatch:
 
+permissions:
+  id-token: write
+  contents: read
+
 concurrency:
   group: deploy-${{ github.ref_name }}
   cancel-in-progress: false
 
 env:
   ENVIRONMENT: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
-  AWS_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
+  STACK_NAME: wealth-for-ynab-${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+  AWS_REGION: us-east-1
+  AWS_ROLE_ARN: arn:aws:iam::241743836035:role/wealth-for-ynab-github-deploy
 
 jobs:
   changes:
+    # the AWS role only trusts these two branches
+    if: github.ref_name == 'main' || github.ref_name == 'development'
     runs-on: ubuntu-latest
     outputs:
       api: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.api == 'true' }}
@@ -34,8 +48,7 @@ jobs:
           filters: |
             api:
               - 'api/**'
-              - 'template.y*'
-              - 'samconfig.toml'
+              - '.github/scripts/deploy-api.py'
               - '.github/workflows/deploy.yml'
             web:
               - 'web/**'
@@ -58,39 +71,22 @@ jobs:
           npm ci
           npm test
 
-      - uses: aws-actions/setup-sam@v2
+      - uses: actions/setup-python@v5
         with:
-          use-installer: true
+          python-version: '3.12'
+
+      - run: python -m pip install --quiet pyyaml
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Log in to ECR
         uses: aws-actions/amazon-ecr-login@v2
 
-      # Each Lambda image needs an ECR repository; create any listed in samconfig.toml that don't exist yet
-      - name: Create missing image repositories
-        run: |
-          python3 - <<'PY' > repositories.txt
-          import os, re, tomllib
-          config = tomllib.load(open('samconfig.toml', 'rb'))
-          for entry in config[os.environ['ENVIRONMENT']]['deploy']['parameters']['image_repositories']:
-              print(re.sub(r'^[^/]+/', '', entry.split('=', 1)[1]))
-          PY
-          while read -r repository; do
-            aws ecr describe-repositories --repository-names "$repository" >/dev/null 2>&1 || \
-              aws ecr create-repository --repository-name "$repository" \
-                --image-tag-mutability IMMUTABLE --image-scanning-configuration scanOnPush=false >/dev/null
-          done < repositories.txt
-
-      - name: Build
-        run: sam build --parallel
-
-      - name: Deploy
-        run: sam deploy --config-env "$ENVIRONMENT" --no-confirm-changeset --no-fail-on-empty-changeset
+      - name: Build, push and update each function
+        run: python .github/scripts/deploy-api.py "$STACK_NAME" "${GITHUB_SHA::12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
 
   web:
     needs: [changes, api]
@@ -109,20 +105,21 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      # bucket, CloudFront distribution and API address all come from the stack, so nothing is hard-coded per site
-      - name: Read stack outputs
+      # the bucket, CloudFront distribution and API address come from the stack, so nothing is hard-coded per site
+      - name: Read the stack
         run: |
           output() {
-            aws cloudformation describe-stacks --stack-name "wealth-for-ynab-$ENVIRONMENT" \
+            aws cloudformation describe-stacks --stack-name "$STACK_NAME" \
               --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
           }
+          distribution=$(aws cloudformation list-stack-resources --stack-name "$STACK_NAME" \
+            --query "StackResourceSummaries[?LogicalResourceId=='CloudfrontDistribution'].PhysicalResourceId" --output text)
           echo "BUCKET_NAME=$(output WebsiteBucketName)" >> "$GITHUB_ENV"
-          echo "DISTRIBUTION_ID=$(output CloudFrontDistributionId)" >> "$GITHUB_ENV"
           echo "VITE_APP_API=$(output ApiUrl)" >> "$GITHUB_ENV"
+          echo "DISTRIBUTION_ID=$distribution" >> "$GITHUB_ENV"
 
       - name: Build
         run: |

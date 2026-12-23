@@ -422,9 +422,6 @@ Outputs:
   WebsiteBucketDomainName:
     Description: Bucket domain
     Value: !GetAtt WebsiteBucket.DomainName
-  CloudFrontDistributionId:
-    Description: CloudFront distribution ID, used to clear the cache after a web deploy
-    Value: !Ref CloudfrontDistribution
   CloudFrontDistributionURL:
     Description: CloudFront URL for the website
     Value: !Join

@@ -22,25 +22,19 @@ Run `sam build` in the root directory and then `sam local start-api`.
 
 `.github/workflows/deploy.yml` deploys on every push:
 
-| Branch        | Site | Stack                   |
-| ------------- | ---- | ----------------------- |
-| `development` | dev  | `wealth-for-ynab-dev`   |
-| `main`        | prod | `wealth-for-ynab-prod`  |
+| Branch        | Site | Stack                  |
+| ------------- | ---- | ---------------------- |
+| `development` | dev  | `wealth-for-ynab-dev`  |
+| `main`        | prod | `wealth-for-ynab-prod` |
 
-- The API is built and deployed with SAM when `api/`, `template.yml` or `samconfig.toml` change. Any ECR repository listed in `samconfig.toml` that doesn't exist yet is created first.
-- The web app is built and synced to the stack's S3 bucket when `web/` changes, then the CloudFront cache is cleared. The bucket, distribution and API address are read from the stack's outputs.
-- Run the workflow by hand from the Actions tab to deploy everything. Run by hand on any other branch, it deploys to dev.
+- GitHub signs in to AWS with the `wealth-for-ynab-github-deploy` IAM role over OIDC, so no AWS keys are stored in GitHub. The role trusts only this repo's `development` and `main` branches.
+- When `api/` changes, the API tests run, then `.github/scripts/deploy-api.py` builds each function's container image, pushes it to the ECR repository the function already uses, and updates the function's code.
+- When `web/` changes, the web app is built and synced to the stack's S3 bucket, then the CloudFront cache is cleared. The bucket, distribution and API address are read from the stack.
+- Run the workflow by hand from the Actions tab, on `development` or `main`, to deploy both.
 
-Repository secrets (Settings > Secrets and variables > Actions):
+The role can only update existing function code and website files. Anything new in `template.yml` (a function, an API route, a setting) needs a one-time `sam deploy --config-env dev` (or `prod`) by someone with admin rights. Until then the workflow skips new functions with a warning.
 
-| Secret                  | Needed | Value                                                   |
-| ----------------------- | ------ | ------------------------------------------------------- |
-| `AWS_ACCESS_KEY_ID`     | yes    | Access key for an IAM user that can deploy the stacks   |
-| `AWS_SECRET_ACCESS_KEY` | yes    | Its secret                                              |
-| `AWS_REGION`            | no     | Defaults to `us-east-1`                                 |
-| `SLACK_WEBHOOK`         | no     | Posts the result to Slack when set                      |
-
-The IAM user needs to manage CloudFormation, Lambda, API Gateway, IAM roles, DynamoDB, ECR, S3, CloudFront and ACM for these stacks, and read the `/YNAB/*` SSM parameters.
+The only optional secret is `SLACK_WEBHOOK`, which posts the result to Slack.
 
 ### Deployment to Dev Environment from your own computer
 
