@@ -11,6 +11,8 @@
 
     <!-- right side -->
     <div class="justify-end h-header flex links">
+      <NavItem v-if="!hideLeftSide" @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
+      <NavItem v-if="!hideLeftSide" @clicked="goToIncome" :selected="incomeSelected">Income</NavItem>
       <NavItem @clicked="logout">Logout</NavItem>
     </div>
 
@@ -28,14 +30,18 @@ import Expanded from '@/components/Nav/Expanded.vue';
 import Title from '@/components/Nav/Title.vue';
 import NavItem from '@/components/Nav/NavTopItem.vue';
 import useBackend from '@/composables/backend';
+import { useRoute } from 'vue-router';
 
-const { navPage, goToSettings, goToBudgets, logout } = useNav();
+const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout } = useNav();
+const route = useRoute();
 const { activeBackend } = useBackend()
 
 const hideTitle = computed(() => navPage.value !== null);
 const hideLeftSide = computed(() => !activeBackend.value?.isThereASelectedBudget.value);
 const settingsSelected = computed(() => navPage.value === 'settings');
 const budgetsSelected = computed(() => navPage.value === 'budgets');
+const netWorthSelected = computed(() => navPage.value === null && route.name === 'Net Worth');
+const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
 </script>
 
 <style lang="postcss" scoped>

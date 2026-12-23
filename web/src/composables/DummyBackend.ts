@@ -42,6 +42,16 @@ export class DummyBackend extends BaseBackend implements IBackend {
     this.setBudgetsUpdatedAt();
   }
 
+  public async loadIncome(): Promise<void> {
+    this.setLoadingIncome();
+
+    await wait(1000);
+
+    this.setIncome(this.client.generateIncome());
+    this.setLoadingIncome(LoadingStatus.complete);
+    this.setIncomeUpdatedAt();
+  }
+
   public async loadNetWorth(): Promise<void> {
     this.setLoadingNetWorth();
 

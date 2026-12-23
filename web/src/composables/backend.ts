@@ -1,4 +1,4 @@
-import type { Budget, DateRangeIndices, WorthDate } from '@/types';
+import type { Budget, DateRangeIndices, IncomeTransaction, WorthDate } from '@/types';
 import { computed, type ComputedRef, reactive, readonly, nextTick } from 'vue';
 import useComposition from './base';
 import { DummyBackend } from './DummyBackend';
@@ -13,9 +13,11 @@ export interface IBackend {
   loadingBudgetsStatus: ComputedRef<LoadingStatus>;
   loadingNetWorthStatus: ComputedRef<LoadingStatus>;
   loadingForecastStatus: ComputedRef<LoadingStatus>;
+  loadingIncomeStatus: ComputedRef<LoadingStatus>;
   loadBudgets(): Promise<void>;
   loadNetWorth(): Promise<void>;
   loadForecast(): Promise<void>;
+  loadIncome(): Promise<void>;
 
   // budgets
   budgets: ComputedRef<Budget[]>;
@@ -29,6 +31,9 @@ export interface IBackend {
   dateList: ComputedRef<string[] | undefined>;
   netWorth: ComputedRef<WorthDate[] | undefined>;
   forecast: ComputedRef<WorthDate[] | undefined>;
+  income: ComputedRef<IncomeTransaction[] | undefined>;
+  selectedIncomeSourceIds: ComputedRef<string[] | undefined>;
+  setSelectedIncomeSources(payeeIds: string[]): void;
 
   // dates
   selectedStartIndex: ComputedRef<number | undefined>;
@@ -52,9 +57,11 @@ export interface BackendState {
   loadingBudgetsStatus: LoadingStatus;
   loadingNetWorthStatus: LoadingStatus;
   loadingForecastStatus: LoadingStatus;
+  loadingIncomeStatus: LoadingStatus;
   budgetsUpdatedAt: number | null;
   netWorthUpdatedAt: number | null;
   forecastUpdatedAt: number | null;
+  incomeUpdatedAt: number | null;
 }
 
 interface State {

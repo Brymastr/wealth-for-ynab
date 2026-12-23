@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 import type { BudgetDetail } from 'ynab';
 import { apiUrl } from './constants';
-import type { Budget, WorthDate } from '@/types';
+import type { Budget, IncomeTransaction, WorthDate } from '@/types';
 
 export class YnabDataApi {
   private client: AxiosInstance;
@@ -38,6 +38,11 @@ export class YnabDataApi {
   public async getMonthlyNetWorth(budgetId: string) {
     const response = await this.get<WorthDate[]>(`/budgets/${budgetId}/netWorth/month?includePrevious=true`);
     response.data.pop();
+    return response.data;
+  }
+
+  public async getIncome(budgetId: string) {
+    const response = await this.get<IncomeTransaction[]>(`/budgets/${budgetId}/income`);
     return response.data;
   }
 }

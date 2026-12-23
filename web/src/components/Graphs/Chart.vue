@@ -16,6 +16,8 @@ import {
   LineElement,
   BarElement,
   BarController,
+  Tooltip,
+  Legend,
   type ChartType,
   type ChartConfiguration,
   type Plugin,
@@ -30,6 +32,9 @@ Chart.register(BarController);
 Chart.register(PointElement);
 Chart.register(LineElement);
 Chart.register(BarElement);
+// Tooltip and Legend are registered for the income charts; every other chart turns them off in its own options
+Chart.register(Tooltip);
+Chart.register(Legend);
 
 const props = defineProps<{
   data: ChartData,

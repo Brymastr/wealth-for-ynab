@@ -39,6 +39,11 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import(/* webpackChunkName: "testing-page" */ '../views/TestingPage.vue'),
       },
       {
+        path: '/app/income',
+        name: 'Income',
+        component: () => import(/* webpackChunkName: "income" */ '../views/Income.vue'),
+      },
+      {
         path: '/app/forecast',
         name: 'Forecast',
         component: () => import(/* webpackChunkName: "forecast" */ '../views/Forecast.vue'),

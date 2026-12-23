@@ -22,22 +22,26 @@ export default class BaseBackend {
     budgetsUpdatedAt: null,
     netWorthUpdatedAt: null,
     forecastUpdatedAt: null,
+    incomeUpdatedAt: null,
     loadingStatus: LoadingStatus.ready,
     loadingBudgetsStatus: LoadingStatus.ready,
     loadingNetWorthStatus: LoadingStatus.ready,
     loadingForecastStatus: LoadingStatus.ready,
+    loadingIncomeStatus: LoadingStatus.ready,
   };
 
   protected state = reactive<BackendState>(this.defaultState);
 
   private setState() {
-    const { budgets, selectedBudgetId, budgetsUpdatedAt, netWorthUpdatedAt, forecastUpdatedAt } = this.state;
+    const { budgets, selectedBudgetId, budgetsUpdatedAt, netWorthUpdatedAt, forecastUpdatedAt, incomeUpdatedAt } =
+      this.state;
     persist(this.namespace, {
       budgets,
       selectedBudgetId,
       budgetsUpdatedAt,
       netWorthUpdatedAt,
       forecastUpdatedAt,
+      incomeUpdatedAt,
     });
   }
 
@@ -75,6 +79,17 @@ export default class BaseBackend {
       setTimeout(() => this.setLoadingNetWorth(LoadingStatus.ready), loadingReadyDelay);
     }
   }
+  protected setLoadingIncome(status: LoadingStatus = LoadingStatus.loading) {
+    this.state.loadingIncomeStatus = status;
+
+    if (status === LoadingStatus.complete) {
+      setTimeout(() => this.setLoadingIncome(LoadingStatus.ready), loadingReadyDelay);
+    }
+  }
+  protected setIncomeUpdatedAt(date: number | null = getUnixTime()) {
+    this.state.incomeUpdatedAt = date;
+    this.setState();
+  }
   protected setBudgetsUpdatedAt(date: number | null = getUnixTime()) {
     this.state.budgetsUpdatedAt = date;
     this.setState();
@@ -105,6 +120,8 @@ export default class BaseBackend {
   public dateList = computed(() => this.budget.value?.dateList ?? []);
   public netWorth = computed(() => this.budget.value?.monthlyNetWorth);
   public forecast = computed(() => this.budget.value?.forecast);
+  public income = computed(() => this.budget.value?.income);
+  public selectedIncomeSourceIds = computed(() => this.budget.value?.selectedIncomeSourceIds);
   public selectedStartIndex = computed(() => this.budget.value?.selectedStartIndex ?? 0);
   public selectedEndIndex = computed(() => this.budget.value?.selectedEndIndex);
   public selectedStartDate = computed(() => this.dateList.value[this.selectedStartIndex.value]);
@@ -121,6 +138,7 @@ export default class BaseBackend {
   public loadingBudgetsStatus = computed(() => this.state.loadingBudgetsStatus);
   public loadingNetWorthStatus = computed(() => this.state.loadingNetWorthStatus);
   public loadingForecastStatus = computed(() => this.state.loadingForecastStatus);
+  public loadingIncomeStatus = computed(() => this.state.loadingIncomeStatus);
 
   protected createOrUpdateBudget(input: Budget) {
     const index = this.budgets.value.findIndex(({ id }) => id === input.id);
@@ -156,6 +174,19 @@ export default class BaseBackend {
     setTimeout(() => this.setLoadingForecast(LoadingStatus.ready), 2000);
   }
 
+  /** Save the income deposits for the selected budget. */
+  protected setIncome(income: Budget['income']) {
+    const budget = this.budget.value as Budget;
+    this.createOrUpdateBudget(Object.assign({}, budget, { income }));
+  }
+
+  /** Remember which payees count as recurring income for the selected budget. */
+  public setSelectedIncomeSources(payeeIds: string[]) {
+    const budget = this.budget.value as Budget;
+    budget.selectedIncomeSourceIds = [...payeeIds];
+    this.setState();
+  }
+
   public setBudgetDateRange(dateRange: DateRangeIndices) {
     const budget = this.budget.value as Budget;
     budget.selectedStartIndex = dateRange.startIndex;
@@ -177,5 +208,6 @@ export default class BaseBackend {
     if (x.budgetsUpdatedAt !== undefined) this.state.budgetsUpdatedAt = x.budgetsUpdatedAt;
     if (x.netWorthUpdatedAt !== undefined) this.state.netWorthUpdatedAt = x.netWorthUpdatedAt;
     if (x.forecastUpdatedAt !== undefined) this.state.forecastUpdatedAt = x.forecastUpdatedAt;
+    if (x.incomeUpdatedAt !== undefined) this.state.incomeUpdatedAt = x.incomeUpdatedAt;
   }
 }
