@@ -10,6 +10,8 @@ $ sam deploy --guided
 
 ### Development
 
+The web app, the API and the deploy workflow all use Node.js 26 (the current LTS), set in `.nvmrc`. Run `nvm use` to switch to it.
+
 #### Web
 
 Run `npm run serve` in the `/web` directory.
