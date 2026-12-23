@@ -84,7 +84,10 @@ def main(stack: str, tag: str):
             build_args += ['--build-arg', f'{key}={value}']
 
         print(f'::group::{logical_id} -> {function_name}', flush=True)
-        run('docker', 'build', '--platform', 'linux/amd64', '-t', image, '-f', dockerfile, *build_args, context)
+        # Lambda only accepts single-platform Docker images: no provenance or SBOM attestations,
+        # which newer Docker versions add by default and which turn the image into an index Lambda rejects
+        run('docker', 'build', '--platform', 'linux/amd64', '--provenance=false', '--sbom=false',
+            '-t', image, '-f', dockerfile, *build_args, context)
         run('docker', 'push', image)
         run('aws', 'lambda', 'update-function-code', '--function-name', function_name, '--image-uri', image,
             '--output', 'json')
