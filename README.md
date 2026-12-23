@@ -28,11 +28,9 @@ Run `sam build` in the root directory and then `sam local start-api`.
 | `main`        | prod | `wealth-for-ynab-prod` |
 
 - GitHub signs in to AWS with the `wealth-for-ynab-github-deploy` IAM role over OIDC, so no AWS keys are stored in GitHub. The role trusts only this repo's `development` and `main` branches.
-- When `api/` changes, the API tests run, then `.github/scripts/deploy-api.py` builds each function's container image, pushes it to the ECR repository the function already uses, and updates the function's code.
+- When `api/`, `template.yml` or `samconfig.toml` change, the API tests run, then `sam build` and `sam deploy` update the whole stack. CloudFormation makes the changes with the `wealth-for-ynab-cloudformation` role (`role_arn` in `samconfig.toml`), so the GitHub role itself can't create IAM roles or other resources. Missing ECR repositories are created first.
 - When `web/` changes, the web app is built and synced to the stack's S3 bucket, then the CloudFront cache is cleared. The bucket, distribution and API address are read from the stack.
 - Run the workflow by hand from the Actions tab, on `development` or `main`, to deploy both.
-
-The role can only update existing function code and website files. Anything new in `template.yml` (a function, an API route, a setting) needs a one-time `sam deploy --config-env dev` (or `prod`) by someone with admin rights. Until then the workflow skips new functions with a warning.
 
 The only optional secret is `SLACK_WEBHOOK`, which posts the result to Slack.
 

@@ -4,11 +4,10 @@ name: Deploy
 # main        -> prod site (wealth-for-ynab-prod stack)
 #
 # GitHub signs in to AWS with the wealth-for-ynab-github-deploy role (OIDC), so no AWS keys are stored here.
-# That role can only update the code of the stack's existing Lambda functions and the website files.
-# Anything new in template.yml (a function, a route, a setting) needs a one-time `sam deploy` with admin rights;
-# until then, new functions are skipped with a warning.
+# That role can deploy the two wealth-for-ynab stacks with sam deploy. CloudFormation does the actual work
+# with the wealth-for-ynab-cloudformation role (role_arn in samconfig.toml), so GitHub never holds those rights.
 #
-# The API is deployed when api/ changes; the web app when web/ changes.
+# The API (the whole stack) is deployed when api/, template.yml or samconfig.toml change; the web app when web/ changes.
 # Run it by hand from the Actions tab (on development or main) to deploy both.
 
 on:
@@ -48,7 +47,8 @@ jobs:
           filters: |
             api:
               - 'api/**'
-              - '.github/scripts/deploy-api.py'
+              - 'template.y*'
+              - 'samconfig.toml'
               - '.github/workflows/deploy.yml'
             web:
               - 'web/**'
@@ -71,11 +71,9 @@ jobs:
           npm ci
           npm test
 
-      - uses: actions/setup-python@v5
+      - uses: aws-actions/setup-sam@v2
         with:
-          python-version: '3.12'
-
-      - run: python -m pip install --quiet pyyaml
+          use-installer: true
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -85,8 +83,28 @@ jobs:
       - name: Log in to ECR
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build, push and update each function
-        run: python .github/scripts/deploy-api.py "$STACK_NAME" "${GITHUB_SHA::12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      # Each Lambda image needs an ECR repository; create any listed in samconfig.toml that don't exist yet
+      - name: Create missing image repositories
+        run: |
+          python3 - <<'PY' > repositories.txt
+          import os, re, tomllib
+          config = tomllib.load(open('samconfig.toml', 'rb'))
+          for entry in config[os.environ['ENVIRONMENT']]['deploy']['parameters']['image_repositories']:
+              print(re.sub(r'^[^/]+/', '', entry.split('=', 1)[1]))
+          PY
+          while read -r repository; do
+            aws ecr describe-repositories --repository-names "$repository" >/dev/null 2>&1 || {
+              echo "Creating $repository"
+              aws ecr create-repository --repository-name "$repository" \
+                --image-tag-mutability IMMUTABLE --image-scanning-configuration scanOnPush=false >/dev/null
+            }
+          done < repositories.txt
+
+      - name: Build
+        run: sam build --parallel
+
+      - name: Deploy
+        run: sam deploy --config-env "$ENVIRONMENT" --no-confirm-changeset --no-fail-on-empty-changeset
 
   web:
     needs: [changes, api]
