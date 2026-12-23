@@ -57,6 +57,8 @@ const graphData = computed<ChartData>(() => {
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  // show the nearest paycheque without having to hover exactly on its dot
+  interaction: { mode: 'index', intersect: false },
   scales: {
     x: { ticks: { maxTicksLimit: 8 }, grid: { display: false } },
     y: { beginAtZero: false, ticks: { callback: value => formatCurrency(value) } },
