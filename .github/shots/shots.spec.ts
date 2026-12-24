@@ -103,7 +103,7 @@ for (const [device, width, height] of [
             return `${c.id} ${c.width}x${c.height} same=${was} coloured=${n}`;
           }),
         );
-        logs.push(`t+${i * 500}ms scroll=${}${await page.evaluate(() => document.documentElement.scrollHeight)} ${info.join(' | ')}`);
+        logs.push(`t+${i * 500}ms scroll=${await page.evaluate(() => document.documentElement.scrollHeight)} ${info.join(' | ')}`);
         await page.waitForTimeout(500);
       }
       await shot(page, 'income-later', device);
