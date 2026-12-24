@@ -42,7 +42,7 @@ export async function openNetWorth(page: Page) {
   await page.goto('/app');
   await page.getByText('Sample Household Plan').click();
   await page.getByText('Go!').click();
-  await expect(page.getByText('Date Range:')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('date-range')).toBeVisible({ timeout: 15_000 });
 }
 
 export async function screenshot(page: Page, name: string) {

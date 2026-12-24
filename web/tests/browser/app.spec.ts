@@ -33,12 +33,12 @@ test('clicking the date range opens and closes the slider', async ({ page }) => 
   const threeMonths = page.getByText('3M', { exact: true });
   await expect(threeMonths).toBeHidden();
 
-  await page.getByText('Date Range:').click();
+  await page.getByTestId('date-range').click();
   await expect(threeMonths).toBeVisible();
   await expect(page.locator('#left-slider-item')).toBeVisible();
   await screenshot(page, 'date-range-open');
 
-  await page.getByText('Date Range:').click();
+  await page.getByTestId('date-range').click();
   await expect(threeMonths).toBeHidden();
 });
 
@@ -157,19 +157,59 @@ test('1Y on a plan with less than a year of history keeps the slider on screen',
   await page.goto('/app');
   await page.getByText('Sample New Plan').click();
   await page.getByText('Go!').click();
-  await expect(page.getByText('Date Range:')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('date-range')).toBeVisible({ timeout: 15_000 });
 
-  await page.getByText('Date Range:').click();
+  await page.getByTestId('date-range').click();
   await page.getByText('3M', { exact: true }).click();
-  await page.getByText('1Y', { exact: true }).click();
+  await expect(page.getByTestId('date-slider-length')).toHaveText('4');
 
-  // 1Y reaches back past the plan's first month, so the range is the whole plan
-  const left = page.locator('#left-slider-item');
-  const box = await left.boundingBox();
-  expect(box, 'left slider handle').not.toBeNull();
-  expect(box!.x, 'left handle inside the window').toBeGreaterThanOrEqual(0);
-  const range = await page.locator('.h-header .h-header').first().innerText();
+  // The plan is eight months long, so 1Y reaches back past its start and is switched off
+  await expect(page.getByRole('button', { name: '1Y', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: '6M', exact: true }).click();
+  await expect(page.getByTestId('date-slider-length')).toHaveText('7');
+  await page.getByRole('button', { name: 'All Time', exact: true }).click();
+  await expect(page.getByTestId('date-slider-length')).toHaveText('8');
+
+  const left = await page.locator('#left-slider-item').boundingBox();
+  const right = await page.locator('#right-slider-item').boundingBox();
+  expect(left, 'left slider handle').not.toBeNull();
+  expect(left!.x, 'left handle inside the window').toBeGreaterThanOrEqual(0);
+  expect(right!.x + right!.width, 'right handle inside the window').toBeLessThanOrEqual(1280);
   await screenshot(page, 'date-range-short-plan');
-  expect(range).not.toContain('Invalid');
   await expect(page.getByTestId('net-worth-main')).toBeVisible();
+});
+
+test('the date slider handles can be dragged and moved with the keyboard', async ({ page }) => {
+  await openNetWorth(page);
+  await page.getByTestId('date-range').click();
+  const length = page.getByTestId('date-slider-length');
+  await expect(length).toHaveText('60');
+
+  // drag the start handle to the middle of the track
+  const left = page.locator('#left-slider-item');
+  const track = await left.locator('xpath=..').boundingBox();
+  const handle = await left.boundingBox();
+  await page.mouse.move(handle!.x + handle!.width / 2, handle!.y + handle!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(track!.x + track!.width / 2, track!.y + track!.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(length).toHaveText('30');
+
+  // one month later with the arrow key, then back to the start with Home
+  await left.press('ArrowRight');
+  await expect(length).toHaveText('29');
+  await screenshot(page, 'date-range-dragged');
+  await left.press('Home');
+  await expect(length).toHaveText('60');
+});
+
+test('the date slider fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openNetWorth(page);
+  await page.getByTestId('date-range').click();
+  await page.getByText('1Y', { exact: true }).click();
+  await expect(page.getByTestId('date-slider-length')).toHaveText('13');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await screenshot(page, 'date-range-phone');
+  expect(overflow, 'sideways scroll on a phone').toBeLessThanOrEqual(0);
 });
