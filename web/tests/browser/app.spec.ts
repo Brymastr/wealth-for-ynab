@@ -6,6 +6,12 @@ test('landing page loads', async ({ page }) => {
   await screenshot(page, 'landing');
 });
 
+test('the app sends you to the landing page without a session', async ({ page }) => {
+  await page.goto('/app');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#app')).not.toBeEmpty();
+});
+
 test('net worth page loads', async ({ page }) => {
   await openNetWorth(page);
   await screenshot(page, 'net-worth');

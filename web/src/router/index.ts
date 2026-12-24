@@ -7,6 +7,12 @@ import useSession from '../composables/session';
 import useBackend from '@/composables/backend';
 import { BackendType } from '@/composables/types';
 
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresLogin?: boolean;
+  }
+}
+
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
@@ -57,26 +63,20 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(to => {
   const { quickVerify } = useSession();
   const { activeBackendType, setActiveBackend } = useBackend();
 
   const validSession = quickVerify();
 
-  if (to.meta.requiresLogin && !validSession) {
-    return next('/');
-  }
+  if (to.meta.requiresLogin && !validSession) return '/';
 
   if (to.meta.requiresLogin && activeBackendType.value === BackendType.none) {
     setActiveBackend(BackendType.ynab);
   }
 
-  // if already logged in and trying to go to /login
-  if (to.name === 'Login' && validSession) {
-    return next('/app');
-  } else {
-    return next();
-  }
+  // already logged in and going to /login
+  if (to.name === 'Login' && validSession) return '/app';
 });
 
 export default router;
