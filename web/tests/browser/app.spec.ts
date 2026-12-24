@@ -1,4 +1,4 @@
-import { test, expect, openNetWorth, screenshot } from './fixtures';
+import { test, expect, openNetWorth, screenshot, useDummyBackend } from './fixtures';
 
 test('landing page loads', async ({ page }) => {
   await page.goto('/');
@@ -151,3 +151,25 @@ for (const width of [360, 412, 768, 1280]) {
     }
   });
 }
+
+test('1Y on a plan with less than a year of history keeps the slider on screen', async ({ page }) => {
+  await useDummyBackend(page);
+  await page.goto('/app');
+  await page.getByText('Sample New Plan').click();
+  await page.getByText('Go!').click();
+  await expect(page.getByText('Date Range:')).toBeVisible({ timeout: 15_000 });
+
+  await page.getByText('Date Range:').click();
+  await page.getByText('3M', { exact: true }).click();
+  await page.getByText('1Y', { exact: true }).click();
+
+  // 1Y reaches back past the plan's first month, so the range is the whole plan
+  const left = page.locator('#left-slider-item');
+  const box = await left.boundingBox();
+  expect(box, 'left slider handle').not.toBeNull();
+  expect(box!.x, 'left handle inside the window').toBeGreaterThanOrEqual(0);
+  const range = await page.locator('.h-header .h-header').first().innerText();
+  await screenshot(page, 'date-range-short-plan');
+  expect(range).not.toContain('Invalid');
+  await expect(page.getByTestId('net-worth-main')).toBeVisible();
+});

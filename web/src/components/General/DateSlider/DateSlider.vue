@@ -208,7 +208,8 @@ function setMonths(months?: number) {
     startIndex.value = 0;
     endIndex.value = props.dates.length - 1;
   } else {
-    startIndex.value = props.dates.length - months - 1;
+    // A plan with less history than the preset starts at its first month, not before it
+    startIndex.value = Math.max(props.dates.length - months - 1, 0);
     endIndex.value = props.dates.length - 1;
   }
 }

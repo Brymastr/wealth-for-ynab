@@ -19,6 +19,8 @@ interface SamplePlan {
 export const samplePlans: SamplePlan[] = [
   { id: 'sample-household', name: 'Sample Household Plan', profile: 'household', months: 60, seed: 20261224 },
   { id: 'sample-starter', name: 'Sample Starter Plan', profile: 'starter', months: 36, seed: 4417 },
+  // Less than a year of history, for the date range presets that reach back further than the plan does
+  { id: 'sample-new', name: 'Sample New Plan', profile: 'household', months: 8, seed: 805 },
 ];
 
 export class DummyBackend extends BaseBackend implements IBackend {
@@ -35,18 +37,20 @@ export class DummyBackend extends BaseBackend implements IBackend {
 
     await wait(2000);
 
-    const firstMonth = formatEndOfMonth(new Date(Date.now() - 6 * 365 * 24 * 60 * 60 * 1000).toISOString());
-    const lastMonth = formatEndOfMonth(new Date().toISOString());
+    const now = new Date();
+    const lastMonth = formatEndOfMonth(now.toISOString());
 
-    samplePlans.forEach(({ id, name }, i) =>
+    samplePlans.forEach(({ id, name, months }, i) => {
+      // each plan begins as far back as its sample history goes
+      const first = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months + 1, 15));
       this.createOrUpdateBudget({
         id,
         name,
         lastModified: new Date(Date.now() - 10000 - i).toISOString(),
-        firstMonth,
+        firstMonth: formatEndOfMonth(first.toISOString()),
         lastMonth,
-      }),
-    );
+      });
+    });
 
     this.setLoadingBudgets(LoadingStatus.complete);
     this.setBudgetsUpdatedAt();
