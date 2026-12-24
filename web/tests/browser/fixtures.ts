@@ -8,17 +8,26 @@ const dummyState = {
   settings: { brynab: false, dummy: true, debug: false },
 };
 
+// Screenshots are taken on a fixed day, so the sample data (seeded, and dated back from today) looks the
+// same in every run and before and after screenshots line up.
+export const SCREENSHOT_DAY = new Date('2026-12-15T12:00:00Z');
+
+export async function fixTheDate(page: Page) {
+  await page.clock.setFixedTime(SCREENSHOT_DAY);
+}
+
 export async function useDummyBackend(page: Page) {
+  await fixTheDate(page);
   await page.addInitScript(state => {
     if (!localStorage.getItem('wealthforynab')) localStorage.setItem('wealthforynab', JSON.stringify(state));
   }, dummyState);
 }
 
-// Opens the app, picks the first dummy budget and waits for the Net Worth page to load.
+// Opens the app, picks the first sample plan and waits for the Net Worth page to load.
 export async function openNetWorth(page: Page) {
   await useDummyBackend(page);
   await page.goto('/app');
-  await page.getByText('Dummy Budget #1').click();
+  await page.getByText('Sample Household Plan').click();
   await page.getByText('Go!').click();
   await expect(page.getByText('Date Range:')).toBeVisible({ timeout: 15_000 });
 }

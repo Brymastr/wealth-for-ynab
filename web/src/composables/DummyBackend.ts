@@ -1,12 +1,30 @@
-import { useDummyDataApi, DummyDataApi } from '@/api/DummyDataApi';
+import { useDummyDataApi, DummyDataApi, type SampleProfile } from '@/api/DummyDataApi';
+import { newSeed } from '@/api/random';
 import { createDateList, formatEndOfMonth, wait } from '@/services/helper';
 import type { Budget } from '@/types';
 import type { IBackend } from './backend';
 import BaseBackend from './BaseBackend';
 import { BackendType, LoadingStatus } from './types';
 
+interface SamplePlan {
+  id: string;
+  name: string;
+  profile: SampleProfile;
+  months: number;
+  seed: number;
+}
+
+// Fixed seeds, so the sample plans show the same numbers every time they load (before and after screenshots
+// line up). The Randomize button picks a new seed.
+export const samplePlans: SamplePlan[] = [
+  { id: 'sample-household', name: 'Sample Household Plan', profile: 'household', months: 60, seed: 20261224 },
+  { id: 'sample-starter', name: 'Sample Starter Plan', profile: 'starter', months: 36, seed: 4417 },
+];
+
 export class DummyBackend extends BaseBackend implements IBackend {
   private client: DummyDataApi;
+  // Budgets whose sample data has loaded once this visit; loading them again (Randomize) uses a new seed.
+  private loaded = new Set<string>();
   constructor() {
     super(BackendType.dummy);
     this.client = useDummyDataApi();
@@ -17,28 +35,37 @@ export class DummyBackend extends BaseBackend implements IBackend {
 
     await wait(2000);
 
-    const budgets: Budget[] = [
-      {
-        id: '123',
-        name: 'Dummy Budget #1',
-        lastModified: new Date(Date.now() - 10000).toISOString(),
-        firstMonth: '2018-01-01',
-        lastMonth: '2023-10-01',
-      },
-      {
-        id: '456',
-        name: 'Dummy Budget #2',
-        lastModified: new Date(Date.now() - 10001).toISOString(),
-        firstMonth: '2018-01-01',
-        lastMonth: '2023-10-01',
-      },
-    ];
+    const firstMonth = formatEndOfMonth(new Date(Date.now() - 6 * 365 * 24 * 60 * 60 * 1000).toISOString());
+    const lastMonth = formatEndOfMonth(new Date().toISOString());
 
-    this.createOrUpdateBudget(budgets[0]);
-    this.createOrUpdateBudget(budgets[1]);
+    samplePlans.forEach(({ id, name }, i) =>
+      this.createOrUpdateBudget({
+        id,
+        name,
+        lastModified: new Date(Date.now() - 10000 - i).toISOString(),
+        firstMonth,
+        lastMonth,
+      }),
+    );
 
     this.setLoadingBudgets(LoadingStatus.complete);
     this.setBudgetsUpdatedAt();
+  }
+
+  public clearState() {
+    super.clearState();
+    this.loaded.clear();
+  }
+
+  private planFor(budgetId: string) {
+    return samplePlans.find(({ id }) => id === budgetId) ?? samplePlans[0];
+  }
+
+  /** The fixed seed the first time `key` loads this visit, a new one after that. */
+  private seedFor(key: string, fixedSeed: number) {
+    if (this.loaded.has(key)) return newSeed();
+    this.loaded.add(key);
+    return fixedSeed;
   }
 
   public async loadIncome(): Promise<void> {
@@ -46,7 +73,10 @@ export class DummyBackend extends BaseBackend implements IBackend {
 
     await wait(1000);
 
-    this.setIncome(this.client.generateIncome());
+    const budgetId = this.state.selectedBudgetId as string;
+    this.setIncome(
+      this.client.generateIncome(this.seedFor(`income:${budgetId}`, this.planFor(budgetId).seed)),
+    );
     this.setLoadingIncome(LoadingStatus.complete);
     this.setIncomeUpdatedAt();
   }
@@ -58,7 +88,12 @@ export class DummyBackend extends BaseBackend implements IBackend {
 
     const budgetId = this.state.selectedBudgetId as string;
 
-    const monthlyNetWorth = this.client.generateNetWorth();
+    const plan = this.planFor(budgetId);
+    const monthlyNetWorth = this.client.generateNetWorth({
+      seed: this.seedFor(`net-worth:${budgetId}`, plan.seed),
+      months: plan.months,
+      profile: plan.profile,
+    });
 
     const budget = this.getBudgetById(budgetId) as Budget;
     const dateList = createDateList(monthlyNetWorth);

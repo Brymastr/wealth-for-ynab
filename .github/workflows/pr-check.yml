@@ -3,8 +3,8 @@ name: PR check
 # Builds and tests a pull request the same way a deploy would, without touching AWS:
 # - API: unit tests, then `sam build` of every Lambda image with Docker (the same command the deploy runs),
 #   then each Node image is started locally and invoked once to show its runtime and handler load.
-# - Web: lint, formatting, type check, unit tests, production build, then browser checks: Playwright opens the built app in Chromium
-#   with the dummy data backend and saves screenshots, uploaded as the browser-screenshots artifact.
+# - Web: lint, formatting, type check, unit tests, production build and mock data build, then browser checks: Playwright opens
+#   both builds in Chromium on made-up data and saves screenshots, uploaded as the browser-screenshots artifact.
 
 on:
   pull_request:
@@ -75,11 +75,19 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Build with mock data
+        run: npm run build:mock
+
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Browser checks
         run: npm run test:browser
+
+      - name: TEMP print screenshots
+        if: always()
+        run: |
+          for f in tests/browser/screenshots/*.png; do echo "SHOT $(basename "$f")"; base64 -w0 "$f"; echo; done
 
       - name: Upload screenshots
         if: always()

@@ -26,6 +26,8 @@
 import ArrowRightCircleIcon from '@/components/Icons/ArrowRightCircleIcon.vue';
 import useSettings from '@/composables/settings';
 import SettingsItem from '@/components/Nav/SettingsItem.vue';
+import useMock from '@/composables/mock';
+import useNav from '@/composables/nav';
 
 const emit = defineEmits<{ done: [] }>();
 
@@ -33,5 +35,8 @@ const { getBrynab, setBrynab, isDummy, setDummy } = useSettings();
 
 const done = () => emit('done');
 const toggleBrynab = () => setBrynab();
-const toggleDummy = () => setDummy();
+const { isMockSession } = useMock();
+const { logout } = useNav();
+// A mock session has no YNAB login to switch back to, so turning dummy data off signs out instead.
+const toggleDummy = () => (isMockSession.value && isDummy.value ? logout() : setDummy());
 </script>

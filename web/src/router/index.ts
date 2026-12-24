@@ -29,6 +29,10 @@ const routes: Array<RouteRecordRaw> = [
     name: 'Logout',
     component: Logout,
   },
+  // Mock data mode: only in builds with VITE_APP_MOCK_DATA=true, never in production.
+  ...(import.meta.env.VITE_APP_MOCK_DATA === 'true'
+    ? [{ path: '/mock', name: 'Mock', component: () => import('../views/Mock.vue') } satisfies RouteRecordRaw]
+    : []),
   {
     path: '/app',
     component: Main,
