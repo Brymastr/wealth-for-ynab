@@ -16,15 +16,26 @@
     <!-- Change in value -->
     <div class="flex justify-between pb-5">
       <p class="self-center">Change:</p>
-      <Currency class="justify-end text-4xl" v-if="difference" :number="difference" :arrow="true" :full="true" />
+      <Currency
+        class="justify-end text-4xl"
+        v-if="difference"
+        :number="difference"
+        :arrow="true"
+        :full="true"
+      />
       <Currency class="justify-end text-4xl" v-else :number="0" :arrow="false" :full="false" />
     </div>
 
     <!-- Deviation from average change -->
     <div class="flex justify-between">
       <p class="self-center">Deviation from average:</p>
-      <Currency class="justify-end text-4xl" v-if="difference" :number="deviationFromAverageChange" :arrow="true"
-        :full="true" />
+      <Currency
+        class="justify-end text-4xl"
+        v-if="difference"
+        :number="deviationFromAverageChange"
+        :arrow="true"
+        :full="true"
+      />
       <Currency class="justify-end text-4xl" v-else :number="0" :arrow="false" :full="false" />
     </div>
   </Card>
@@ -35,14 +46,13 @@ import { computed } from 'vue';
 import { formatDate } from '@/services/helper';
 import Currency from '@/components/General/Currency.vue';
 import type { WorthDate } from '@/types';
-import Card from '@/components/General/Card.vue'
-
+import Card from '@/components/General/Card.vue';
 
 const props = defineProps<{
-  selectedItem: WorthDate,
-  forecast?: boolean,
-  netWorth: WorthDate[],
-}>()
+  selectedItem: WorthDate;
+  forecast?: boolean;
+  netWorth: WorthDate[];
+}>();
 
 const difference = computed(() => {
   if (props.selectedItem.previous !== undefined) {
@@ -62,6 +72,5 @@ const averageChange = computed(() => {
   return (last - first) / numMonths;
 });
 
-const deviationFromAverageChange = computed(() => (difference.value ?? 0) - averageChange.value)
-
+const deviationFromAverageChange = computed(() => (difference.value ?? 0) - averageChange.value);
 </script>

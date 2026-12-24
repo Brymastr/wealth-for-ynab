@@ -9,16 +9,16 @@
 import { computed, withDefaults } from 'vue';
 
 export interface Props {
-  selected?: boolean,
-  color?: string,
-  level?: string
+  selected?: boolean;
+  color?: string;
+  level?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   selected: false,
   color: 'gray',
   level: '800',
-})
+});
 
 // Tailwind only generates classes it can find written out in full in the
 // source, so a class built at runtime like `bg-${color}-${level}` is never
@@ -26,10 +26,11 @@ const props = withDefaults(defineProps<Props>(), {
 const underlineColors: Record<string, string> = {
   'gray-800': 'bg-gray-800',
   'green-400': 'bg-green-400',
-}
+};
 
-const underlineColor = computed(() =>
-  underlineColors[`${props.color}-${props.level}`] ?? underlineColors['gray-800'])
+const underlineColor = computed(
+  () => underlineColors[`${props.color}-${props.level}`] ?? underlineColors['gray-800'],
+);
 </script>
 
 <style scoped>
@@ -38,7 +39,7 @@ const underlineColor = computed(() =>
   height: 2px;
 }
 
-.parent:hover>.underline,
+.parent:hover > .underline,
 .selected {
   width: 100%;
 }

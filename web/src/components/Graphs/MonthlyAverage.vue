@@ -2,7 +2,12 @@
   <div class="flex flex-col text-xl gap-y-3 pb-3 bg-gray-200 shadow-lg rounded-sm min-h-300">
     <div class="flex-grow-0 text-gray-200 bg-gray-800 p-2 rounded-t-sm">Average Change by Month</div>
     <div class="flex-grow w-full">
-      <BarGraph chart-id="monthly-average-diff-graph" class="bar-graph cursor-pointer" :data="data" :options="options" />
+      <BarGraph
+        chart-id="monthly-average-diff-graph"
+        class="bar-graph cursor-pointer"
+        :data="data"
+        :options="options"
+      />
     </div>
   </div>
 </template>
@@ -17,8 +22,8 @@ import { monthLabelsShort } from '@/composables/constants';
 import type { WorthDate } from '@/types';
 
 const props = defineProps<{
-  netWorth: WorthDate[],
-}>()
+  netWorth: WorthDate[];
+}>();
 
 function tickCallback(tickValue: string | number) {
   return formatCurrency(tickValue, false);
@@ -101,8 +106,6 @@ const options = computed(() => {
 
   return options;
 });
-
-
 </script>
 
 <style lang="postcss" scoped>

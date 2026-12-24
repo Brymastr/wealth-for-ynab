@@ -13,9 +13,8 @@ const { clearState: clearSessionState } = useSession();
 const { clearState: clearBackendState } = useBackend();
 const { setDummy } = useSettings();
 
-clearSessionState()
-clearBackendState()
-setDummy(false)
+clearSessionState();
+clearBackendState();
+setDummy(false);
 nextTick(() => router.replace({ name: 'Landing' }));
-
 </script>

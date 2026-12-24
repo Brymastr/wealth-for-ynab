@@ -103,9 +103,9 @@ function setActiveBackend(backendType: BackendType) {
 
   nextTick(() => {
     if (activeBackend?.value?.budgets.value.length === 0) {
-      activeBackend?.value?.loadBudgets()
+      activeBackend?.value?.loadBudgets();
     }
-  })
+  });
 }
 
 function setActiveBackendToPrevious() {
@@ -140,7 +140,7 @@ function clearState() {
 }
 
 function clearNetWorthData() {
-  activeBackend.value;
+  activeBackend.value.clearNetWorthData();
 }
 
 function budgetSelected(budget: Budget) {

@@ -4,11 +4,10 @@ import useBackend from '@/composables/backend';
 import { greaterOf } from '@/services/helper';
 import type { DateRangeIndices } from '@/types';
 
-
 export default function useNetWorth() {
   const { activeBackend, activeBackendType } = useBackend();
 
-  const netWorth = activeBackend.value.netWorth
+  const netWorth = activeBackend.value.netWorth;
   const startDate = activeBackend.value.selectedStartDate;
   const endDate = activeBackend.value.selectedEndDate;
   const dateList = activeBackend.value.dateList;

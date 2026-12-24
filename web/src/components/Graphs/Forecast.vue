@@ -1,5 +1,10 @@
 <template>
-  <LineGraph chart-id="forecast-graph" class="line-graph cursor-pointer" :data="graphData" :options="graphOptions" />
+  <LineGraph
+    chart-id="forecast-graph"
+    class="line-graph cursor-pointer"
+    :data="graphData"
+    :options="graphOptions"
+  />
 </template>
 
 <script setup lang="ts">
@@ -11,13 +16,12 @@ import { BLUE } from '@/colors';
 import type { WorthDate } from '@/types';
 
 const props = defineProps<{
-  netWorth: WorthDate[],
-  forecast: WorthDate[],
-  changeGraph?: boolean,
-}>()
+  netWorth: WorthDate[];
+  forecast: WorthDate[];
+  changeGraph?: boolean;
+}>();
 
-const emit = defineEmits(['dateHighlighted'])
-
+const emit = defineEmits(['dateHighlighted']);
 
 const selectedDate = ref<WorthDate>(props.netWorth[props.netWorth.length - 1]);
 const selectedDateIndex = ref<number>(props.netWorth.length - 1);

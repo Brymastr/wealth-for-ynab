@@ -11,13 +11,12 @@
 import Underline from '@/components/General/Underline.vue';
 
 export interface Props {
-  selected?: boolean
-  underline?: boolean
+  selected?: boolean;
+  underline?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
   selected: false,
   underline: true,
-})
-
+});
 </script>

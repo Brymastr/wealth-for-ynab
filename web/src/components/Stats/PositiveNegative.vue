@@ -14,8 +14,8 @@ import type { WorthDate } from '@/types';
 import { computed } from 'vue';
 
 const props = defineProps<{
-  netWorth: WorthDate[],
-}>()
+  netWorth: WorthDate[];
+}>();
 
 const diffs = computed(() => {
   if (props.netWorth.length === 0) return [0];
@@ -27,6 +27,4 @@ const diffs = computed(() => {
 
 const positives = computed(() => diffs.value.reduce((acc, cur) => (cur >= 0 ? acc + 1 : acc)));
 const negatives = computed(() => diffs.value.reduce((acc, cur) => (cur < 0 ? acc + 1 : acc)));
-
-
 </script>

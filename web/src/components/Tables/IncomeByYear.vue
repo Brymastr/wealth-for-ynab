@@ -21,7 +21,9 @@
           <td class="px-2 py-1 text-right">{{ money(row.extra) }}</td>
           <td class="px-2 py-1 text-right">{{ money(row.total) }}</td>
           <td class="px-2 py-1 text-right">{{ row.paycheques }}</td>
-          <td class="px-2 py-1 text-right">{{ row.averageRegular === null ? '–' : money(row.averageRegular) }}</td>
+          <td class="px-2 py-1 text-right">
+            {{ row.averageRegular === null ? '–' : money(row.averageRegular) }}
+          </td>
         </tr>
         <tr class="border-t border-gray-400 font-normal">
           <td class="px-2 py-1">All years</td>
@@ -35,8 +37,9 @@
       </tbody>
     </table>
     <p class="text-base text-gray-600 px-2 pt-3">
-      Regular pay includes paycheques whose YNAB memo says ESPP or RSU. The average leaves those out. A memo that says
-      Bonus counts as a bonus. Untagged deposits that didn't land on an expected payday count as extra.
+      Regular pay includes paycheques whose YNAB memo says ESPP or RSU. The average leaves those out. A memo
+      that says Bonus counts as a bonus. Untagged deposits that didn't land on an expected payday count as
+      extra.
     </p>
   </Card>
 </template>

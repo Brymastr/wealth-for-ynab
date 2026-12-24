@@ -1,10 +1,17 @@
 <template>
   <section class="grid grid-cols-3 xl:grid-cols-6 gap-5 xl:container py-5 mx-3 xl:mx-auto">
     <!-- graph area -->
-    <CurrentNetWorthSummary class="col-span-3 order-2 xl:col-span-2 xl:order-1" v-if="selectedItem"
-      :selectedItem="selectedItem" :netWorth="props.netWorth" />
-    <NetWorthGraph class=" h-screen-2/5 col-span-3 order-1 xl:col-span-4 xl:order-2" :netWorth="props.netWorth"
-      v-on:dateHighlighted="dateHighlighted" />
+    <CurrentNetWorthSummary
+      class="col-span-3 order-2 xl:col-span-2 xl:order-1"
+      v-if="selectedItem"
+      :selectedItem="selectedItem"
+      :netWorth="props.netWorth"
+    />
+    <NetWorthGraph
+      class="h-screen-2/5 col-span-3 order-1 xl:col-span-4 xl:order-2"
+      :netWorth="props.netWorth"
+      v-on:dateHighlighted="dateHighlighted"
+    />
 
     <!-- stats area -->
     <NetChange class="order-3" :netWorth="props.netWorth" />
@@ -27,7 +34,7 @@ import NegativeMonths from '@/components/Stats/NegativeMonths.vue';
 import BestMonth from '@/components/Stats/BestMonth.vue';
 import WorstMonth from '@/components/Stats/WorstMonth.vue';
 import type { WorthDate } from '@/types';
-const props = defineProps<{ netWorth: WorthDate[] }>()
+const props = defineProps<{ netWorth: WorthDate[] }>();
 
 const selectedItem = ref(props.netWorth[props.netWorth.length - 1]);
 
@@ -37,9 +44,6 @@ function dateHighlighted(item: WorthDate) {
 
 watch(
   () => props.netWorth,
-  () => dateHighlighted(selectedItem.value)
+  () => dateHighlighted(selectedItem.value),
 );
-
-
-
 </script>

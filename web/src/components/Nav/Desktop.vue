@@ -34,7 +34,7 @@ import { useRoute } from 'vue-router';
 
 const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout } = useNav();
 const route = useRoute();
-const { activeBackend } = useBackend()
+const { activeBackend } = useBackend();
 
 const hideTitle = computed(() => navPage.value !== null);
 const hideLeftSide = computed(() => !activeBackend.value?.isThereASelectedBudget.value);
@@ -51,9 +51,8 @@ const incomeSelected = computed(() => navPage.value === null && route.name === '
 }
 
 .links {
-
   /* @apply -mx-1; */
-  >div {
+  > div {
     @apply px-1;
   }
 }

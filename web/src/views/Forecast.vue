@@ -7,12 +7,16 @@
     <Spinner v-if="!ready">Loading YNAB Data...</Spinner>
 
     <!-- utility bar -->
-    <ForecastUtilityBar v-if="ready" :dateList="dateList" :startIndex="combinedStartIndex" :endIndex="combinedEndIndex"
-      @dateSelected="dateSelected" />
+    <ForecastUtilityBar
+      v-if="ready"
+      :dateList="dateList"
+      :startIndex="combinedStartIndex"
+      :endIndex="combinedEndIndex"
+      @dateSelected="dateSelected"
+    />
 
     <!-- main section -->
     <ForecastMainSection v-if="ready" :netWorth="netWorthSlice" :forecast="forecastSlice" />
-
   </div>
 </template>
 
@@ -35,17 +39,23 @@ const { forecast, loadData: loadForecast } = useForecast();
 
 if (forecast?.value?.length === 0) loadForecast();
 
-const ready = computed(() => netWorth.value && netWorth.value.length > 0 && forecast.value && forecast.value?.length > 0);
+const ready = computed(
+  () => netWorth.value && netWorth.value.length > 0 && forecast.value && forecast.value?.length > 0,
+);
 
-const forecastStartsAt = computed(() => (netWorth.value as WorthDate[]).length)
+const forecastStartsAt = computed(() => (netWorth.value as WorthDate[]).length);
 
-const combinedStartIndex = ref(0)
+const combinedStartIndex = ref(0);
 
-const combinedEndIndex = ref(forecastStartsAt.value - 1 + (forecast.value?.length ?? 0))
+const combinedEndIndex = ref(forecastStartsAt.value - 1 + (forecast.value?.length ?? 0));
 
-const netWorthSlice = computed(() => netWorth.value?.slice(combinedStartIndex.value, combinedEndIndex.value) ?? [])
+const netWorthSlice = computed(
+  () => netWorth.value?.slice(combinedStartIndex.value, combinedEndIndex.value) ?? [],
+);
 
-const forecastSlice = computed(() => forecast.value?.slice(combinedStartIndex.value, combinedEndIndex.value) ?? [])
+const forecastSlice = computed(
+  () => forecast.value?.slice(combinedStartIndex.value, combinedEndIndex.value) ?? [],
+);
 
 const dateList = computed(() => {
   const combined = [...(netWorth.value ?? []), ...(forecast.value ?? [])];
@@ -53,8 +63,7 @@ const dateList = computed(() => {
 });
 
 function dateSelected({ startIndex, endIndex }: DateRangeIndices) {
-  combinedStartIndex.value = startIndex
-  combinedEndIndex.value = endIndex
+  combinedStartIndex.value = startIndex;
+  combinedEndIndex.value = endIndex;
 }
-
 </script>

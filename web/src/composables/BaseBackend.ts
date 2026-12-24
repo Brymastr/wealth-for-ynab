@@ -33,8 +33,14 @@ export default class BaseBackend {
   protected state = reactive<BackendState>(this.defaultState);
 
   private setState() {
-    const { budgets, selectedBudgetId, budgetsUpdatedAt, netWorthUpdatedAt, forecastUpdatedAt, incomeUpdatedAt } =
-      this.state;
+    const {
+      budgets,
+      selectedBudgetId,
+      budgetsUpdatedAt,
+      netWorthUpdatedAt,
+      forecastUpdatedAt,
+      incomeUpdatedAt,
+    } = this.state;
     persist(this.namespace, {
       budgets,
       selectedBudgetId,

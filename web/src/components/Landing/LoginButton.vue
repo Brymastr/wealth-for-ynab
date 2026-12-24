@@ -1,6 +1,9 @@
 <template>
-  <a class="inline-block text-xl px-2 py-2 leading-none border rounded hover:border-green-400 hover:text-green-400 border-blue-400 lg:mt-0 ml-5 transition duration-150"
-    :href="href">{{ text }}</a>
+  <a
+    class="inline-block text-xl px-2 py-2 leading-none border rounded hover:border-green-400 hover:text-green-400 border-blue-400 lg:mt-0 ml-5 transition duration-150"
+    :href="href"
+    >{{ text }}</a
+  >
 </template>
 
 <script setup lang="ts">

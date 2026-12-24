@@ -6,7 +6,7 @@
       <NavItem class="py-2 h-full w-10 pl-3" :underline="false"><Logo /></NavItem>
 
       <!-- title -->
-      <Title class="h-header" />
+      <NavTitle class="h-header" />
     </div>
 
     <!-- links -->
@@ -26,7 +26,7 @@
 <script lang="ts">
 import { computed, defineComponent } from 'vue';
 import useNav from '@/composables/nav';
-import Title from '@/components/Nav/Title.vue';
+import NavTitle from '@/components/Nav/Title.vue';
 import NavItem from '@/components/Nav/NavTopItem.vue';
 import Expanded from '@/components/Nav/Expanded.vue';
 import Logo from '@/assets/logo.vue';
@@ -34,9 +34,10 @@ import { useRoute } from 'vue-router';
 
 export default defineComponent({
   name: 'Mobile',
-  components: { Title, NavItem, Expanded, Logo },
+  components: { NavTitle, NavItem, Expanded, Logo },
   setup() {
-    const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout, toggleMobileNav } = useNav();
+    const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout, toggleMobileNav } =
+      useNav();
     const route = useRoute();
 
     const settingsSelected = computed(() => navPage.value === 'settings');

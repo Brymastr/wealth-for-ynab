@@ -16,8 +16,8 @@
 
       <!-- nothing recurring found -->
       <section v-if="sources.length === 0" class="xl:container mx-3 xl:mx-auto py-10 text-2xl text-gray-700">
-        No recurring income found in this plan yet. A payee shows up here once it has paid into an on-budget account
-        at least three times on a steady schedule.
+        No recurring income found in this plan yet. A payee shows up here once it has paid into an on-budget
+        account at least three times on a steady schedule.
       </section>
 
       <!-- main section -->

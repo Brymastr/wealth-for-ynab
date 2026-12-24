@@ -7,8 +7,12 @@
     <Spinner v-if="!ready">Loading YNAB Data...</Spinner>
 
     <!-- utility bar -->
-    <NetWorthUtilityBar v-if="ready" :dateList="(dateList as string[])" :startIndex="(startIndex as number)"
-      :endIndex="(endIndex as number)" />
+    <NetWorthUtilityBar
+      v-if="ready"
+      :dateList="dateList as string[]"
+      :startIndex="startIndex as number"
+      :endIndex="endIndex as number"
+    />
 
     <!-- main section -->
     <NetWorthMainSection v-if="ready" :netWorth="netWorthSlice" />
@@ -28,11 +32,13 @@ import NetWorthUtilityBar from '@/components/NetWorth/UtilityBar.vue';
 import NetWorthMainSection from '@/components/NetWorth/MainSection.vue';
 import HeaderFix from '@/components/General/HeaderFix.vue';
 
-const { activeBackend } = useBackend()
+const { activeBackend } = useBackend();
 
-const isBudgetSelected = activeBackend.value.isThereASelectedBudget
+const isBudgetSelected = activeBackend.value.isThereASelectedBudget;
 
-const { netWorthSlice, dateList, startIndex, endIndex } = useNetWorth()
+const { netWorthSlice, dateList, startIndex, endIndex } = useNetWorth();
 
-const ready = computed(() => isBudgetSelected.value && netWorthSlice.value !== undefined && netWorthSlice.value.length > 0);
+const ready = computed(
+  () => isBudgetSelected.value && netWorthSlice.value !== undefined && netWorthSlice.value.length > 0,
+);
 </script>
