@@ -37,6 +37,8 @@ async function open(page: Page, plan: string, phone = false) {
 }
 
 async function shot(page: Page, name: string, device: string, fullPage = true) {
+  // Full-page screenshots leave out canvases under a backdrop-filter, though the page itself shows them
+  await page.addStyleTag({ content: '* { backdrop-filter: none !important; }' });
   await page.waitForTimeout(900);
   await page.screenshot({ path: `shots/${ref}-${name}-${device}.png`, fullPage });
 }
@@ -89,24 +91,6 @@ for (const [device, width, height] of [
       page.on('pageerror', e => logs.push(`pageerror: ${e.message}`));
       await page.waitForTimeout(1500);
       await shot(page, 'income', device);
-      for (let i = 0; i < 12; i++) {
-        const info = await page.evaluate(() =>
-          [...document.querySelectorAll('canvas')].map(canvas => {
-            const c = canvas as HTMLCanvasElement & { marked?: boolean };
-            const was = c.marked;
-            c.marked = true;
-            const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
-            let n = 0;
-            for (let p = 0; p < data.length; p += 4) {
-              if (data[p + 3] > 200 && Math.max(data[p], data[p + 1], data[p + 2]) - Math.min(data[p], data[p + 1], data[p + 2]) > 80) n++;
-            }
-            return `${c.id} ${c.width}x${c.height} same=${was} coloured=${n}`;
-          }),
-        );
-        logs.push(`t+${i * 500}ms scroll=${await page.evaluate(() => document.documentElement.scrollHeight)} ${info.join(' | ')}`);
-        await page.waitForTimeout(500);
-      }
-      await shot(page, 'income-later', device);
       writeFileSync(`shots/${ref}-income-${device}-console.txt`, logs.join('\n') + '\n');
     });
 
