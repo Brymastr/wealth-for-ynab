@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
 
 // Throwaway: before and after screenshots for the restyle PRs. Works on old and new markup.
 const state = {
@@ -90,7 +91,7 @@ for (const [device, width, height] of [
       await shot(page, 'income', device);
       await page.waitForTimeout(4000);
       await shot(page, 'income-later', device);
-      require('fs').writeFileSync(`shots/${ref}-income-${device}-console.txt`, logs.join('\n') + '\n');
+      writeFileSync(`shots/${ref}-income-${device}-console.txt`, logs.join('\n') + '\n');
     });
 
     test(`${device} short plan 1Y`, async ({ page }) => {
