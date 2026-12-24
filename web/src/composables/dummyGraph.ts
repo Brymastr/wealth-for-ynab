@@ -22,7 +22,7 @@ function prefersReducedMotion() {
 export function getOptions(onClick?: () => void) {
   const options: ChartOptions = {
     layout: {
-      padding: { top: 12, right: 4, bottom: 0, left: 4 },
+      padding: { top: 28, right: 4, bottom: 0, left: 4 },
     },
     animation: prefersReducedMotion()
       ? false
