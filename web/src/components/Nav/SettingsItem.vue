@@ -24,12 +24,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, type PropType } from 'vue';
 
 export default defineComponent({
   name: 'Settings',
   props: {
-    action: Function,
+    action: Function as PropType<(event: MouseEvent) => void>,
     enabled: Boolean,
     label: String,
   },

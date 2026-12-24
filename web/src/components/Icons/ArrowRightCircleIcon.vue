@@ -15,12 +15,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, type PropType } from 'vue';
 
 export default defineComponent({
   props: {
     label: String,
-    action: Function,
+    action: Function as PropType<(event: MouseEvent) => void>,
     size: {
       type: String,
       default: 'large',

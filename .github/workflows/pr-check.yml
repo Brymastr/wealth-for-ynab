@@ -3,7 +3,7 @@ name: PR check
 # Builds and tests a pull request the same way a deploy would, without touching AWS:
 # - API: unit tests, then `sam build` of every Lambda image with Docker (the same command the deploy runs),
 #   then each Node image is started locally and invoked once to show its runtime and handler load.
-# - Web: unit tests, production build, then browser checks: Playwright opens the built app in Chromium
+# - Web: type check, unit tests, production build, then browser checks: Playwright opens the built app in Chromium
 #   with the dummy data backend and saves screenshots, uploaded as the browser-screenshots artifact.
 
 on:
@@ -59,6 +59,9 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      - name: Type check
+        run: npm run type-check
 
       - name: Unit tests
         run: npm test

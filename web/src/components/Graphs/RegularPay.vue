@@ -71,7 +71,7 @@ const graphOptions = computed<ChartOptions>(() => ({
         label: item => {
           const paycheque = props.paycheques[item.dataIndex];
           const kind = KIND_LABEL[paycheque?.kind ?? ''];
-          return `${formatCurrencyCents(item.parsed.y)}${kind ? ` (${kind})` : ''}`;
+          return `${formatCurrencyCents(item.parsed.y ?? 0)}${kind ? ` (${kind})` : ''}`;
         },
       },
     },

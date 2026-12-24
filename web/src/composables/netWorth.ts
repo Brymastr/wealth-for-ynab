@@ -19,7 +19,7 @@ export default function useNetWorth() {
   const netWorthSlice = computed(() => {
     const data = activeBackend.value?.netWorth?.value ?? [];
 
-    return data.slice(startIndex.value, (endIndex.value as number) + 1 ?? greaterOf(data.length - 1, 0));
+    return data.slice(startIndex.value, (endIndex.value ?? greaterOf(data.length - 1, 0)) + 1);
   });
 
   const reloadText = computed(() =>
