@@ -1,0 +1,61 @@
+name: Restyle screenshots (temporary)
+
+# Throwaway: before and after screenshots for the restyle PRs (#67, #68, #69), committed to this branch.
+on:
+  push:
+    branches:
+      - restyle-shots
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Screenshots
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p out
+          npx --yes playwright@1.66.1 install --with-deps chromium
+          shoot() {
+            name=$1; ref=$2
+            git worktree add --detach "../$name" "$ref"
+            (
+              cd "../$name"
+              if [ "$name" = bug-before ]; then
+                sed -i 's/Math.max(props.dates.length - months - 1, 0)/props.dates.length - months - 1/' web/src/components/General/DateSlider/DateSlider.vue
+              fi
+              if [ "$name" = all ]; then git merge --no-edit origin/app-nav-restyle; fi
+              cd web
+              npm ci
+              npm run build
+              npm run build:mock
+              cp "$GITHUB_WORKSPACE/.github/shots/shots.spec.ts" tests/browser/zz-shots.spec.ts
+              SHOT_REF=$name npx playwright test zz-shots --project=prod --workers=2 || true
+              cp shots/*.png "$GITHUB_WORKSPACE/out/" || true
+            )
+          }
+          shoot before origin/main
+          shoot bug-before origin/slider-short-plan-fix
+          shoot fix origin/slider-short-plan-fix
+          shoot slider origin/slider-restyle
+          shoot app origin/app-nav-restyle
+          shoot all origin/slider-restyle
+          ls out
+
+      - name: Commit screenshots
+        run: |
+          git add out
+          git commit -m "Restyle screenshots"
+          git push
