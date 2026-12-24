@@ -1,8 +1,10 @@
 <template>
-  <Card class="flex flex-col">
+  <Card class="@container flex flex-col">
     <Icon class="text-4xl sm:text-5xl mb-2 sm:mb-4" />
-    <div class="text-lg sm:text-2xl leading-snug">Positive Months</div>
-    <p class="text-3xl sm:text-4xl lg:text-5xl pb-3 sm:pb-5 text-blue-600">{{ value }}</p>
+    <div class="stat-title" data-testid="stat-title">Positive Months</div>
+    <p data-testid="stat-value" class="mt-auto text-3xl sm:text-4xl lg:text-5xl pb-3 sm:pb-5 text-blue-600">
+      {{ value }}
+    </p>
   </Card>
 </template>
 
