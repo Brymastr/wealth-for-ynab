@@ -1,4 +1,4 @@
-import { test, expect, openNetWorth, screenshot } from './fixtures';
+import { test, expect, openNetWorth, screenshot, useDummyBackend } from './fixtures';
 
 test('landing page loads', async ({ page }) => {
   await page.goto('/');
@@ -151,3 +151,45 @@ for (const width of [360, 412, 768, 1280]) {
     }
   });
 }
+
+test('1Y on a plan with less than a year of history keeps the slider on screen', async ({ page }) => {
+  await useDummyBackend(page);
+  await page.goto('/app');
+  await page.getByText('Sample New Plan').click();
+  await page.getByText('Go!').click();
+  await expect(page.getByText('Date Range:')).toBeVisible({ timeout: 15_000 });
+
+  await page.getByText('Date Range:').click();
+  await page.getByText('3M', { exact: true }).click();
+  await page.getByText('1Y', { exact: true }).click();
+
+  // 1Y reaches back past the plan's first month, so the range is the whole plan
+  const left = page.locator('#left-slider-item');
+  const box = await left.boundingBox();
+  expect(box, 'left slider handle').not.toBeNull();
+  expect(box!.x, 'left handle inside the window').toBeGreaterThanOrEqual(0);
+  const range = await page.locator('.h-header .h-header').first().innerText();
+  await screenshot(page, 'date-range-short-plan');
+  expect(range).not.toContain('Invalid');
+  await expect(page.getByTestId('net-worth-main')).toBeVisible();
+});
+
+test('on a phone the date slider takes the whole width, with its buttons below it', async ({ page }) => {
+  await openNetWorth(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.bg-blue-400.h-header .h-header').first().click();
+  const slider = page.locator('.slider-grid .slider');
+  const buttons = page.locator('.slider-grid .buttons');
+  await expect(buttons).toBeVisible();
+
+  const track = (await slider.boundingBox())!;
+  const row = (await buttons.boundingBox())!;
+  expect(row.y, 'buttons below the slider').toBeGreaterThanOrEqual(track.y + track.height);
+  // the slider spans the screen, less a 2rem margin on each side for the handles
+  expect(track.width, 'slider width').toBeGreaterThan(390 - 2 * 32 - 30);
+
+  await page.getByText('1Y', { exact: true }).click();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await screenshot(page, 'date-range-phone');
+  expect(overflow, 'sideways scroll on a phone').toBeLessThanOrEqual(0);
+});

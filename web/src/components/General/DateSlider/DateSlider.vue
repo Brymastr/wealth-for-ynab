@@ -208,7 +208,8 @@ function setMonths(months?: number) {
     startIndex.value = 0;
     endIndex.value = props.dates.length - 1;
   } else {
-    startIndex.value = props.dates.length - months - 1;
+    // A plan with less history than the preset starts at its first month, not before it
+    startIndex.value = Math.max(props.dates.length - months - 1, 0);
     endIndex.value = props.dates.length - 1;
   }
 }
@@ -258,6 +259,23 @@ function showPipDate(index: number) {
 
 .pips {
   grid-area: pips;
+}
+
+/* Phones: the slider takes the whole width, and the buttons go on the line below it */
+@media (width < 40rem) {
+  .slider-grid {
+    grid-template-columns: 2rem auto 2rem;
+    grid-template-rows: 2rem 2rem auto;
+    grid-template-areas:
+      '. slider .'
+      '. pips .'
+      'buttons buttons buttons';
+  }
+
+  .buttons {
+    justify-content: center;
+    padding: 0.75rem 0;
+  }
 }
 
 .date-pips {
