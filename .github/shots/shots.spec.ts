@@ -37,10 +37,20 @@ async function open(page: Page, plan: string, phone = false) {
 }
 
 async function shot(page: Page, name: string, device: string, fullPage = true) {
-  // Full-page screenshots leave out canvases under a backdrop-filter, though the page itself shows them
-  await page.addStyleTag({ content: '* { backdrop-filter: none !important; }' });
   await page.waitForTimeout(900);
-  await page.screenshot({ path: `shots/${ref}-${name}-${device}.png`, fullPage });
+  const size = page.viewportSize()!;
+  if (fullPage) {
+    // A full-page screenshot stretches the window as it shoots, and charts sized by the window are caught blank
+    // mid-redraw; stretch it first and let them redraw
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (height > size.height) {
+      await page.setViewportSize({ width: size.width, height });
+      await page.waitForTimeout(1500);
+    }
+  }
+  await page.screenshot({ path: `shots/${ref}-${name}-${device}.png` });
+  await page.setViewportSize(size);
+  await page.waitForTimeout(300);
 }
 
 const dateRange = (page: Page) => page.locator('[data-testid=date-range], .bg-blue-400.h-header .h-header').first();
