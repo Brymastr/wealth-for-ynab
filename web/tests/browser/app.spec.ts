@@ -204,8 +204,9 @@ test('the date slider handles can be dragged and moved with the keyboard', async
 });
 
 test('the date slider fits a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  // Budgets only shows "Go!" on wider screens, so open the plan first, then narrow the window
   await openNetWorth(page);
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.getByTestId('date-range').click();
   await page.getByText('1Y', { exact: true }).click();
   await expect(page.getByTestId('date-slider-length')).toHaveText('13');
