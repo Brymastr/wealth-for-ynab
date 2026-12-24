@@ -5,24 +5,16 @@
   </transition>
 </template>
 
-<script lang="ts">
-import { computed, defineComponent } from 'vue';
+<script setup lang="ts">
+import { computed } from 'vue';
 import useNav from '@/composables/nav';
 import BudgetSelect from '@/components/Nav/BudgetSelect.vue';
 import Settings from '@/components/Nav/Settings.vue';
 
-export default defineComponent({
-  name: 'Expanded',
-  components: { BudgetSelect, Settings },
-  setup() {
-    const { navPage, goToSettings, goToBudgets } = useNav();
+const { navPage, goToSettings, goToBudgets } = useNav();
 
-    const showBudgets = computed(() => navPage.value === 'budgets');
-    const showSettings = computed(() => navPage.value === 'settings');
-
-    return { showBudgets, showSettings, goToSettings, goToBudgets };
-  },
-});
+const showBudgets = computed(() => navPage.value === 'budgets');
+const showSettings = computed(() => navPage.value === 'settings');
 </script>
 
 <style lang="postcss">

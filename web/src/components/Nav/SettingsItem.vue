@@ -10,15 +10,10 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, type PropType } from 'vue';
-
-export default defineComponent({
-  name: 'Settings',
-  props: {
-    action: Function as PropType<(event: MouseEvent) => void>,
-    enabled: Boolean,
-    label: String,
-  },
-});
+<script setup lang="ts">
+defineProps<{
+  action?: (event: MouseEvent) => void;
+  enabled?: boolean;
+  label?: string;
+}>();
 </script>

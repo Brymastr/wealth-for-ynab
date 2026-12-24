@@ -23,19 +23,12 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, type PropType } from 'vue';
-
-export default defineComponent({
-  props: {
-    label: String,
-    action: Function as PropType<(event: MouseEvent) => void>,
-    size: {
-      type: String,
-      default: 'large',
-    },
-  },
-});
+<script setup lang="ts">
+const { size = 'large' } = defineProps<{
+  label?: string;
+  action?: (event: MouseEvent) => void;
+  size?: 'small' | 'large' | 'auto';
+}>();
 </script>
 
 <style scoped lang="postcss">

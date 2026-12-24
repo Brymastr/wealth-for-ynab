@@ -15,32 +15,23 @@
     <div class="pt-3 sm:pt-0 sm:pl-3 sm:w-64">
       <div>
         <span class="block text-3xl border-b border-blue-400 px-3">Misc.</span>
-        <SettingsItem :action="setBrynab" label="brynab" :enabled="getBrynab" />
-        <SettingsItem :action="setDummy" label="dummy data" :enabled="isDummy" />
+        <SettingsItem :action="toggleBrynab" label="brynab" :enabled="getBrynab" />
+        <SettingsItem :action="toggleDummy" label="dummy data" :enabled="isDummy" />
       </div>
     </div>
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import ArrowRightCircleIcon from '@/components/Icons/ArrowRightCircleIcon.vue';
-import { defineComponent } from 'vue';
 import useSettings from '@/composables/settings';
 import SettingsItem from '@/components/Nav/SettingsItem.vue';
 
-export default defineComponent({
-  name: 'Settings',
-  components: { ArrowRightCircleIcon, SettingsItem },
-  setup(_, { emit }) {
-    const { getBrynab, setBrynab, isDummy, setDummy } = useSettings();
+const emit = defineEmits<{ done: [] }>();
 
-    return {
-      done: () => emit('done'),
-      getBrynab,
-      setBrynab: setBrynab.bind(null, undefined),
-      setDummy: setDummy.bind(null, undefined),
-      isDummy,
-    };
-  },
-});
+const { getBrynab, setBrynab, isDummy, setDummy } = useSettings();
+
+const done = () => emit('done');
+const toggleBrynab = () => setBrynab();
+const toggleDummy = () => setDummy();
 </script>
