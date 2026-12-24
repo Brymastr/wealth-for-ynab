@@ -9,11 +9,24 @@ const dummyState = {
 };
 
 // Screenshots are taken on a fixed day, so the sample data (seeded, and dated back from today) looks the
-// same in every run and before and after screenshots line up.
+// same in every run and before and after screenshots line up. The clock still runs from that day, because the
+// charts animate by it (Playwright's setFixedTime stops them mid-animation).
 export const SCREENSHOT_DAY = new Date('2026-12-15T12:00:00Z');
 
 export async function fixTheDate(page: Page) {
-  await page.clock.setFixedTime(SCREENSHOT_DAY);
+  await page.addInitScript(day => {
+    const RealDate = Date;
+    const offset = day - RealDate.now();
+    class ShiftedDate extends RealDate {
+      constructor(...args: unknown[]) {
+        super(...((args.length > 0 ? args : [RealDate.now() + offset]) as [number]));
+      }
+      static now() {
+        return RealDate.now() + offset;
+      }
+    }
+    globalThis.Date = ShiftedDate as DateConstructor;
+  }, SCREENSHOT_DAY.getTime());
 }
 
 export async function useDummyBackend(page: Page) {
