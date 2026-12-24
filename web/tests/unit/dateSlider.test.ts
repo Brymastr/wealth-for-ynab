@@ -35,6 +35,8 @@ describe('Date slider presets', () => {
     expect(lastRange()).toEqual({ startIndex: dates.length - 4, endIndex: dates.length - 1 });
     await button('All Time').trigger('click');
     expect(lastRange()).toEqual({ startIndex: 0, endIndex: dates.length - 1 });
+    expect(button('All Time').attributes('aria-pressed')).toBe('true');
+    expect(button('1Y').attributes('aria-pressed')).toBe('false');
   });
 
   it('picks the last 12 months on a longer plan and marks 1Y as picked', async () => {

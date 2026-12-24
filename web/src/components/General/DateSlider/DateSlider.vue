@@ -170,7 +170,8 @@ function fits(months?: number) {
 }
 
 function isActive(months?: number) {
-  if (endIndex.value !== last.value) return false;
+  // a preset that doesn't fit the plan is never the picked one, even when its range would match All Time
+  if (endIndex.value !== last.value || !fits(months)) return false;
   return startIndex.value === (months === undefined ? 0 : Math.max(last.value - months, 0));
 }
 
