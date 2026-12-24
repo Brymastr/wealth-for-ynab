@@ -1,6 +1,6 @@
 <template>
   <div class="logo">
-    <Logo />
+    <LogoMark />
     <span class="leading-none font-semibold uppercase text-5xl tracking-tight">wealth</span>
     <span class="text-right tracking-tight align-text-top">
       <span class="text-xl">for</span>
@@ -9,13 +9,8 @@
   </div>
 </template>
 
-<script lang="ts">
-import Logo from '@/assets/logo.vue';
-import { defineComponent } from 'vue';
-export default defineComponent({
-  name: 'Logo Full',
-  components: { Logo },
-});
+<script setup lang="ts">
+import LogoMark from '@/assets/logo.vue';
 </script>
 
 <style lang="postcss" scoped>

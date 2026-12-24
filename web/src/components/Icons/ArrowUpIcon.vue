@@ -27,15 +27,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, type PropType } from 'vue';
 export type ArrowDirection = 'up' | 'right' | 'down' | 'left';
+</script>
 
-export default defineComponent({
-  props: {
-    direction: {
-      type: String as PropType<ArrowDirection>,
-      default: 'up',
-    },
-  },
-});
+<script setup lang="ts">
+const { direction = 'up' } = defineProps<{ direction?: ArrowDirection }>();
 </script>

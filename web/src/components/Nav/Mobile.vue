@@ -23,8 +23,8 @@
   </div>
 </template>
 
-<script lang="ts">
-import { computed, defineComponent } from 'vue';
+<script setup lang="ts">
+import { computed } from 'vue';
 import useNav from '@/composables/nav';
 import NavTitle from '@/components/Nav/Title.vue';
 import NavItem from '@/components/Nav/NavTopItem.vue';
@@ -32,33 +32,13 @@ import Expanded from '@/components/Nav/Expanded.vue';
 import Logo from '@/assets/logo.vue';
 import { useRoute } from 'vue-router';
 
-export default defineComponent({
-  name: 'Mobile',
-  components: { NavTitle, NavItem, Expanded, Logo },
-  setup() {
-    const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout, toggleMobileNav } =
-      useNav();
-    const route = useRoute();
+const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout, toggleMobileNav } = useNav();
+const route = useRoute();
 
-    const settingsSelected = computed(() => navPage.value === 'settings');
-    const budgetsSelected = computed(() => navPage.value === 'budgets');
-    const netWorthSelected = computed(() => navPage.value === null && route.name === 'Net Worth');
-    const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
-
-    return {
-      settingsSelected,
-      budgetsSelected,
-      netWorthSelected,
-      incomeSelected,
-      goToSettings,
-      goToBudgets,
-      goToNetWorth,
-      goToIncome,
-      logout,
-      toggleMobileNav,
-    };
-  },
-});
+const settingsSelected = computed(() => navPage.value === 'settings');
+const budgetsSelected = computed(() => navPage.value === 'budgets');
+const netWorthSelected = computed(() => navPage.value === null && route.name === 'Net Worth');
+const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
 </script>
 
 <style lang="postcss" scoped>

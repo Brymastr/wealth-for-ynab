@@ -91,8 +91,8 @@
   </main>
 </template>
 
-<script lang="ts">
-import { defineComponent, ref } from 'vue';
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from 'vue';
 import AverageChange from '@/components/Stats/AverageChange.vue';
 import BestWorst from '@/components/Stats/BestWorst.vue';
 import NetChange from '@/components/Stats/NetChange.vue';
@@ -102,39 +102,26 @@ import LandingHeader from '@/components/Landing/LandingHeader.vue';
 import WorksWithYnabSvg from '@/assets/works_with_ynab.vue';
 import { useDummyDataApi } from '@/api/DummyDataApi';
 
-export default defineComponent({
-  components: {
-    BestWorst,
-    AverageChange,
-    NetChange,
-    PositiveNegative,
-    LandingHeader,
-    WorksWithYnabSvg,
-  },
-  setup() {
-    function getData() {
-      const data = dummyData.generateNetWorth();
-      return getChartData(data);
-    }
+const dummyData = useDummyDataApi();
 
-    function rebuild() {
-      chartData.value = getData();
+function getData() {
+  return getChartData(dummyData.generateNetWorth());
+}
 
-      clearInterval(interval.value);
-      interval.value = setInterval(rebuild, 30000);
-    }
+let interval: ReturnType<typeof setInterval> | undefined;
 
-    const dummyData = useDummyDataApi();
+function rebuild() {
+  chartData.value = getData();
 
-    const chartData = ref(getData());
+  clearInterval(interval);
+  interval = setInterval(rebuild, 30000);
+}
 
-    const interval = ref();
+const chartData = ref(getData());
+const options = ref(getOptions(rebuild));
+const data = dummyData.generateNetWorth();
 
-    const options = ref(getOptions(rebuild));
+rebuild();
 
-    rebuild();
-
-    return { options, data: dummyData.generateNetWorth(), chartData };
-  },
-});
+onBeforeUnmount(() => clearInterval(interval));
 </script>
