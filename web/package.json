@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:mock": "vite --open /mock",
     "build": "vite build",
+    "build:mock": "vite build --mode development --outDir dist-mock",
     "type-check": "vue-tsc --build",
     "preview": "vite preview",
     "lint": "eslint .",

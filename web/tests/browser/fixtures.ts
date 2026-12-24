@@ -8,22 +8,46 @@ const dummyState = {
   settings: { brynab: false, dummy: true, debug: false },
 };
 
+// Screenshots are taken on a fixed day, so the sample data (seeded, and dated back from today) looks the
+// same in every run and before and after screenshots line up. The clock still runs from that day, because the
+// charts animate by it (Playwright's setFixedTime stops them mid-animation).
+export const SCREENSHOT_DAY = new Date('2026-12-15T12:00:00Z');
+
+export async function fixTheDate(page: Page) {
+  await page.addInitScript(day => {
+    const RealDate = Date;
+    const offset = day - RealDate.now();
+    class ShiftedDate extends RealDate {
+      constructor(...args: unknown[]) {
+        super(...((args.length > 0 ? args : [RealDate.now() + offset]) as [number]));
+      }
+      static now() {
+        return RealDate.now() + offset;
+      }
+    }
+    globalThis.Date = ShiftedDate as DateConstructor;
+  }, SCREENSHOT_DAY.getTime());
+}
+
 export async function useDummyBackend(page: Page) {
+  await fixTheDate(page);
   await page.addInitScript(state => {
     if (!localStorage.getItem('wealthforynab')) localStorage.setItem('wealthforynab', JSON.stringify(state));
   }, dummyState);
 }
 
-// Opens the app, picks the first dummy budget and waits for the Net Worth page to load.
+// Opens the app, picks the first sample plan and waits for the Net Worth page to load.
 export async function openNetWorth(page: Page) {
   await useDummyBackend(page);
   await page.goto('/app');
-  await page.getByText('Dummy Budget #1').click();
+  await page.getByText('Sample Household Plan').click();
   await page.getByText('Go!').click();
   await expect(page.getByText('Date Range:')).toBeVisible({ timeout: 15_000 });
 }
 
 export async function screenshot(page: Page, name: string) {
+  // let the charts finish animating, so the line in the picture matches the numbers
+  await page.waitForTimeout(1500);
   await page.screenshot({ path: `tests/browser/screenshots/${name}.png`, fullPage: true });
 }
 
