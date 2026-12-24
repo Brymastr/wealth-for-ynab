@@ -9,7 +9,7 @@ import Icons from 'unplugin-icons/vite'
 export default defineConfig({
   plugins: [
     vue(),
-    Icons({ autoInstall: true, compiler: 'vue3' }),
+    Icons({ compiler: 'vue3' }),
   ],
   resolve: {
     alias: {
