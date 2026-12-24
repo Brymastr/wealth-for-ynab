@@ -82,3 +82,21 @@ test('mobile nav opens its links', async ({ page }) => {
   await expect(nav.getByText('Income', { exact: true })).toBeVisible();
   await screenshot(page, 'mobile-nav');
 });
+
+for (const width of [360, 412]) {
+  test(`net worth summary and stat cards fit a ${width}px phone screen`, async ({ page }) => {
+    await openNetWorth(page);
+    await page.setViewportSize({ width, height: 900 });
+    const cards = page.getByTestId('net-worth-main').locator(':scope > div');
+    await expect(cards.first()).toBeVisible();
+    await screenshot(page, `mobile-summary-${width}`);
+
+    // A card whose text runs past its edge is wider inside than out
+    const overflowing = await cards.evaluateAll(els =>
+      els
+        .filter(el => el.scrollWidth > el.clientWidth + 1)
+        .map(el => (el.textContent ?? '').replace(/\s+/g, ' ').trim()),
+    );
+    expect(overflowing, 'cards whose text runs past their edge').toEqual([]);
+  });
+}
