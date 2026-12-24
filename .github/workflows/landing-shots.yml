@@ -1,0 +1,43 @@
+name: Landing screenshots (temporary)
+
+# Throwaway: takes before and after screenshots of the landing page and commits them to this branch.
+on:
+  push:
+    branches:
+      - landing-shots
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Screenshots
+        run: |
+          set -e
+          mkdir -p out
+          npx --yes playwright@1.66.1 install --with-deps chromium
+          for pair in before:dbab1c3 after:125b942; do
+            name=${pair%%:*}; ref=${pair##*:}
+            git worktree add "../$name" "$ref"
+            (cd "../$name/web" && npm ci && npm run build && npx playwright test -g "landing")
+            cp "../$name/web/tests/browser/screenshots/landing.png" "out/$name-desktop.png"
+            cp "../$name/web/tests/browser/screenshots/landing-phone.png" "out/$name-phone.png"
+          done
+
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add out
+          git commit -m "Landing screenshots"
+          git push
