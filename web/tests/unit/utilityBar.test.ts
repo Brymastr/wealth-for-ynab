@@ -33,27 +33,25 @@ describe('Net Worth utility bar', () => {
   it('opens and closes the date slider when the date range is clicked', async () => {
     const wrapper = mount(NetWorthUtilityBar, {
       props: { dateList, startIndex: 0, endIndex: dateList.length - 1 },
-      global: { stubs: { ReloadIcon: true } },
     });
 
     const slider = wrapper.findComponent(DateSlider);
     expect(slider.exists()).toBe(true);
-    expect(slider.element.parentElement?.style.display).toBe('none');
+    expect(slider.element.parentElement?.parentElement?.style.display).toBe('none');
 
-    await wrapper.find('.h-header .h-header').trigger('click');
-    expect(slider.element.parentElement?.style.display).toBe('');
+    await wrapper.find('[data-testid="date-range"]').trigger('click');
+    expect(slider.element.parentElement?.parentElement?.style.display).toBe('');
 
-    await wrapper.find('.h-header .h-header').trigger('click');
-    expect(slider.element.parentElement?.style.display).toBe('none');
+    await wrapper.find('[data-testid="date-range"]').trigger('click');
+    expect(slider.element.parentElement?.parentElement?.style.display).toBe('none');
   });
 
   it('passes a chosen range on to the net worth data', async () => {
     const wrapper = mount(NetWorthUtilityBar, {
       props: { dateList, startIndex: 0, endIndex: dateList.length - 1 },
-      global: { stubs: { ReloadIcon: true } },
     });
 
-    const threeMonths = wrapper.findAll('.buttons > div').find(b => b.text() === '3M');
+    const threeMonths = wrapper.findAll('.buttons > button').find(b => b.text() === '3M');
     await threeMonths?.trigger('click');
     await wrapper.vm.$nextTick();
 
