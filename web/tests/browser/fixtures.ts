@@ -46,6 +46,8 @@ export async function openNetWorth(page: Page) {
 }
 
 export async function screenshot(page: Page, name: string) {
+  // let the charts finish animating, so the line in the picture matches the numbers
+  await page.waitForTimeout(1500);
   await page.screenshot({ path: `tests/browser/screenshots/${name}.png`, fullPage: true });
 }
 
