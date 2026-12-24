@@ -43,7 +43,7 @@ jobs:
               npm run build:mock
               cp "$GITHUB_WORKSPACE/.github/shots/shots.spec.ts" tests/browser/zz-shots.spec.ts
               SHOT_REF=$name npx playwright test zz-shots --project=prod --workers=2 || true
-              cp shots/*.png "$GITHUB_WORKSPACE/out/" || true
+              cp shots/* "$GITHUB_WORKSPACE/out/" || true
             )
           }
           shoot before origin/main

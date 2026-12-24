@@ -9,7 +9,7 @@ const state = {
 const DAY = new Date('2026-12-15T12:00:00Z').getTime();
 const ref = process.env.SHOT_REF ?? 'ref';
 
-async function open(page: Page, plan: string) {
+async function open(page: Page, plan: string, phone = false) {
   await page.addInitScript(day => {
     const RealDate = Date;
     const offset = day - RealDate.now();
@@ -30,6 +30,8 @@ async function open(page: Page, plan: string) {
   await page.getByText(plan).first().click();
   await page.getByText('Go!').click();
   await expect(page.getByText('Net Change', { exact: true })).toBeVisible({ timeout: 20_000 });
+  // Budgets only shows "Go!" on wide screens, so phones open the plan wide, then narrow the window
+  if (phone) await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(1500);
 }
 
@@ -42,13 +44,13 @@ const dateRange = (page: Page) => page.locator('[data-testid=date-range], .bg-bl
 
 async function navLink(page: Page, phone: boolean, text: string) {
   if (phone) {
-    const link = page.locator('nav').getByText(text, { exact: true });
+    const link = page.locator('nav').getByText(text, { exact: true }).first();
     if (!(await link.isVisible())) {
       await page.locator('nav .nav-top').click();
       await page.waitForTimeout(400);
     }
   }
-  await page.locator('nav').getByText(text, { exact: true }).click();
+  await page.locator('nav').getByText(text, { exact: true }).first().click();
   await page.waitForTimeout(700);
 }
 
@@ -58,10 +60,10 @@ for (const [device, width, height] of [
 ] as const) {
   const phone = device === 'phone';
   test.describe(device, () => {
-    test.use({ viewport: { width, height } });
+    test.use({ viewport: phone ? { width: 1280, height: 800 } : { width, height } });
 
     test(`${device} net worth and date range`, async ({ page }) => {
-      await open(page, 'Sample Household Plan');
+      await open(page, 'Sample Household Plan', phone);
       await shot(page, 'net-worth', device);
       await dateRange(page).click();
       await page.getByText('1Y', { exact: true }).click();
@@ -69,7 +71,7 @@ for (const [device, width, height] of [
     });
 
     test(`${device} budgets and settings`, async ({ page }) => {
-      await open(page, 'Sample Household Plan');
+      await open(page, 'Sample Household Plan', phone);
       await navLink(page, phone, 'Budgets');
       await shot(page, 'budgets', device, false);
       await navLink(page, phone, 'Budgets');
@@ -78,20 +80,29 @@ for (const [device, width, height] of [
     });
 
     test(`${device} income`, async ({ page }) => {
-      await open(page, 'Sample Household Plan');
+      await open(page, 'Sample Household Plan', phone);
       await navLink(page, phone, 'Income');
       await expect(page.getByText('Loading YNAB Data...')).toBeHidden({ timeout: 20_000 });
+      const logs: string[] = [];
+      page.on('console', m => logs.push(`${m.type()}: ${m.text()}`));
+      page.on('pageerror', e => logs.push(`pageerror: ${e.message}`));
       await page.waitForTimeout(1500);
       await shot(page, 'income', device);
+      await page.waitForTimeout(4000);
+      await shot(page, 'income-later', device);
+      require('fs').writeFileSync(`shots/${ref}-income-${device}-console.txt`, logs.join('\n') + '\n');
     });
 
     test(`${device} short plan 1Y`, async ({ page }) => {
-      await open(page, 'Sample Household Plan');
-      await navLink(page, phone, 'Budgets');
+      await open(page, 'Sample Household Plan', phone);
+      if (phone) await page.setViewportSize({ width: 1280, height: 800 });
+      await navLink(page, false, 'Budgets');
       const plan = page.getByText('Sample New Plan');
       test.skip((await plan.count()) === 0, 'no short sample plan in this version');
+      if (phone) await page.setViewportSize({ width: 1280, height: 800 });
       await plan.click();
       await page.getByText('Go!').click();
+      if (phone) await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(3500);
       await dateRange(page).click();
       const oneYear = page.getByText('1Y', { exact: true });
