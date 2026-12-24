@@ -3,7 +3,18 @@ import { test, expect, openNetWorth, screenshot } from './fixtures';
 test('landing page loads', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#app')).not.toBeEmpty();
+  await page.waitForTimeout(800); // let the sample chart finish its first animation
   await screenshot(page, 'landing');
+});
+
+test('landing page fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('#app')).not.toBeEmpty();
+  await page.waitForTimeout(800);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await screenshot(page, 'landing-phone');
+  expect(overflow, 'sideways scroll on a phone').toBeLessThanOrEqual(0);
 });
 
 test('the app sends you to the landing page without a session', async ({ page }) => {

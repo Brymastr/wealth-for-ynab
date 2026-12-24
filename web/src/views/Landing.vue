@@ -1,127 +1,208 @@
 <template>
-  <!-- page -->
-  <main class="flex flex-col text-blue-400 min-h-screen">
-    <!-- header -->
-    <LandingHeader :data="chartData" :options="options" />
+  <main class="relative min-h-screen overflow-hidden bg-slate-950 text-slate-300 antialiased">
+    <!-- soft glow behind the hero -->
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 h-[44rem] bg-[radial-gradient(60rem_30rem_at_70%_-10%,rgba(59,130,246,0.22),transparent),radial-gradient(40rem_24rem_at_10%_10%,rgba(16,185,129,0.10),transparent)]"
+      aria-hidden="true"
+    ></div>
 
-    <!-- content -->
-    <section class="text-gray-800 mb-20">
-      <div class="lg:container mx-auto px-5 max-width flex flex-col sm:flex-row">
-        <div class="flex flex-col flex-1 self-center">
-          <NetChange :netWorth="data" />
-          <PositiveNegative :netWorth="data" />
-        </div>
-        <div class="flex flex-col flex-1 self-center">
-          <AverageChange :netWorth="data" />
-          <BestWorst :netWorth="data" />
-        </div>
-        <div class="order-first flex-1 sm:order-last self-center mb-10 sm:mb-0 text-center sm:text-left">
-          <h2 class="leading-none pb-2 text-3xl whitespace-no-wrap">Plan for your goals</h2>
-          <span>
-            Wealth for YNAB is for people who have reached level 4 and above and are looking to plan beyond
-            the recommended 30 days age of money.
-          </span>
-        </div>
-      </div>
-    </section>
+    <div class="relative">
+      <LandingHeader />
 
-    <section class="text-gray-800 mb-20">
-      <div class="lg:container mx-auto px-5 max-width grid grid-cols-6">
-        <div class="col-span-6 sm:col-span-2 self-center text-center sm:text-left">
-          <h2 class="text-3xl">Facebook OSS</h2>
-          <span>Utilizing Facebook Prophet for time series forecasting.</span>
-        </div>
-        <div class="col-span-6 sm:col-span-4 self-center flex justify-evenly text-blue-700 mt-10 sm:mt-0">
-          <a href="https://opensource.facebook.com">
-            <img class="h-32 w-32" src="../assets/facebook_og_image-cutout.png" alt="facebook open source" />
-          </a>
-
-          <a href="https://facebook.github.io/prophet" alt="facebook prophet">
-            <svg
-              class="h-32 w-32 fill-current"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 72.6 72"
-              xml:space="preserve"
+      <!-- hero -->
+      <section
+        class="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-20 sm:pt-20 lg:grid-cols-12 lg:gap-10"
+      >
+        <div class="text-center lg:col-span-5 lg:text-left">
+          <p
+            class="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-sm font-medium text-slate-300 ring-1 ring-white/10"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+            Free, and read-only with your YNAB plan
+          </p>
+          <h1 class="mt-6 text-5xl font-semibold tracking-tight text-white sm:text-6xl">
+            Discover your
+            <span class="bg-linear-to-r from-blue-300 to-emerald-300 bg-clip-text text-transparent"
+              >wealth</span
             >
-              <path
-                class="st0"
-                d="M10.2,49.1v-0.1c0-7.6,5.4-13.8,13.3-13.8c1.2,0,2.3,0.2,3.4,0.4l6.2-7.6c-2.8-1.2-6-1.8-9.5-1.8
-	C9.9,26.1,0,36.5,0,49.1v0.1c0,5.2,1.7,10.1,4.7,13.9l6.7-8.3C10.6,53.1,10.2,51.1,10.2,49.1z"
-              />
-              <path
-                class="st0"
-                d="M36.6,46.1c0.2,1,0.3,2,0.3,3v0.1c0,7.6-5.4,13.8-13.3,13.8c-2.3,0-4.3-0.5-6.1-1.5l-7.8,6.3
-	c3.8,2.6,8.5,4.2,13.8,4.2c13.7,0,23.6-10.3,23.6-22.9v-0.1c0-3.5-0.8-6.7-2.1-9.6L36.6,46.1z"
-              />
-              <circle class="st0" cx="52.4" cy="20.2" r="6.9" />
-              <circle class="st0" cx="68.7" cy="3.9" r="3.9" />
-            </svg>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- footer -->
-    <footer class="bg-blue-200 text-black min-w-full py-6">
-      <!-- main footer content -->
-      <div class="mx-auto">
-        <div class="container mx-auto p-5">
-          <a href="https://ynab.com/referral/?ref=IIutIbt-D7md0_0d&utm_source=customer_referral">
-            <WorksWithYnabSvg />
-          </a>
+          </h1>
+          <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-slate-400 lg:mx-0">
+            YNAB shows you this month. Wealth for YNAB shows you the years: your net worth over time, your
+            income, and the trends hiding in between.
+          </p>
+          <div class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center lg:justify-start">
+            <LoginButton class="px-5 py-3 text-base" />
+            <a
+              class="inline-flex items-center justify-center rounded-lg px-5 py-3 font-semibold text-slate-200 ring-1 ring-white/15 transition hover:bg-white/5 hover:text-white"
+              :href="ynabReferral"
+              >Sign up for YNAB</a
+            >
+          </div>
         </div>
 
-        <!-- disclaimer -->
-        <div class="text-xs text-gray-100 bg-gray-800 px-5">
-          <span class="block container mx-auto text-center py-3">
-            <span class="font-bold">You Need a Budget</span> and <span class="font-bold">YNAB</span> are
-            registered trademarks of <span class="font-bold">You Need a Budget LLC</span>. Wealth for YNAB is
-            an unofficial extension and not affiliated with
-            <span class="font-bold">You Need a Budget LLC</span>.
-          </span>
+        <div class="lg:col-span-7">
+          <SampleChart :data="chartData" :options="options" :stats="stats" @shuffle="rebuild" />
+        </div>
+      </section>
+
+      <!-- features -->
+      <section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="features-title">
+        <div class="max-w-2xl">
+          <h2 id="features-title" class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            The long view of your plan
+          </h2>
+          <p class="mt-4 text-lg text-slate-400">
+            For people who already give every dollar a job and want to see where all those jobs are taking
+            them.
+          </p>
+        </div>
+
+        <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <li
+            v-for="feature in features"
+            :key="feature.title"
+            class="rounded-2xl bg-white/[0.03] p-6 ring-1 ring-white/10 transition hover:bg-white/[0.05]"
+          >
+            <div
+              class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-400/10 text-xl text-blue-300"
+            >
+              <component :is="feature.icon" aria-hidden="true" />
+            </div>
+            <h3 class="mt-5 font-semibold text-white">{{ feature.title }}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">{{ feature.text }}</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- how it works -->
+      <section class="mx-auto max-w-6xl px-5 py-20" aria-labelledby="steps-title">
+        <h2 id="steps-title" class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Up and running in a minute
+        </h2>
+        <ol class="mt-12 grid gap-8 sm:grid-cols-3">
+          <li v-for="(step, i) in steps" :key="step.title" class="border-t border-white/10 pt-6">
+            <span class="text-sm font-semibold text-blue-300 tabular-nums">0{{ i + 1 }}</span>
+            <h3 class="mt-2 text-lg font-semibold text-white">{{ step.title }}</h3>
+            <p class="mt-2 text-slate-400">{{ step.text }}</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- closing call to action -->
+      <section class="mx-auto max-w-6xl px-5 pt-4 pb-24">
+        <div
+          class="flex flex-col items-center gap-6 rounded-3xl bg-linear-to-br from-blue-500/15 via-slate-900 to-emerald-500/10 px-6 py-12 text-center ring-1 ring-white/10 sm:px-12 lg:flex-row lg:justify-between lg:text-left"
+        >
+          <div>
+            <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              See where your money is heading
+            </h2>
+            <p class="mt-2 text-slate-400">Sign in with YNAB and pick a plan. That's it.</p>
+          </div>
+          <LoginButton class="shrink-0 px-5 py-3 text-base" />
+        </div>
+      </section>
+
+      <!-- footer -->
+      <footer class="border-t border-white/10">
+        <div
+          class="mx-auto flex max-w-6xl flex-col items-center gap-6 px-5 py-10 text-center sm:flex-row sm:items-start sm:text-left"
+        >
+          <a
+            :href="ynabReferral"
+            class="shrink-0 opacity-80 transition hover:opacity-100"
+            aria-label="Works with YNAB"
+          >
+            <WorksWithYnabSvg class="h-12 w-auto" />
+          </a>
+          <p class="max-w-3xl text-xs leading-relaxed text-slate-500">
+            <span class="font-semibold text-slate-400">You Need a Budget</span> and
+            <span class="font-semibold text-slate-400">YNAB</span> are registered trademarks of
+            <span class="font-semibold text-slate-400">You Need a Budget LLC</span>. Wealth for YNAB is an
+            unofficial extension and not affiliated with You Need a Budget LLC.
+          </p>
         </div>
 
         <!-- masthead -->
-        <span class="block text-center text-gray-500 mt-3">
+        <span class="block pb-10 text-center text-sm text-slate-500">
           Made by
-          <a class="text-gray-800 hover:text-blue-800" href="https://github.com/brymastr">Brycen</a>
+          <a
+            class="font-medium text-slate-300 transition hover:text-blue-300"
+            href="https://github.com/brymastr"
+            >Brycen</a
+          >
         </span>
-      </div>
-    </footer>
+      </footer>
+    </div>
   </main>
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue';
-import AverageChange from '@/components/Stats/AverageChange.vue';
-import BestWorst from '@/components/Stats/BestWorst.vue';
-import NetChange from '@/components/Stats/NetChange.vue';
-import PositiveNegative from '@/components/Stats/PositiveNegative.vue';
-import { getOptions, getChartData } from '@/composables/dummyGraph';
+import { getOptions, getChartData, getSampleStats } from '@/composables/dummyGraph';
 import LandingHeader from '@/components/Landing/LandingHeader.vue';
+import LoginButton from '@/components/Landing/LoginButton.vue';
+import SampleChart from '@/components/Landing/SampleChart.vue';
 import WorksWithYnabSvg from '@/assets/works_with_ynab.vue';
 import { useDummyDataApi } from '@/api/DummyDataApi';
+import { ynabReferral } from '@/api/constants';
+import NetWorthIcon from '~icons/ri/line-chart-line';
+import IncomeIcon from '~icons/ri/money-dollar-circle-line';
+import TrendsIcon from '~icons/ri/bar-chart-2-line';
+import ReadOnlyIcon from '~icons/ri/shield-check-line';
 
 const dummyData = useDummyDataApi();
 
-function getData() {
-  return getChartData(dummyData.generateNetWorth());
-}
+const features = [
+  {
+    icon: NetWorthIcon,
+    title: 'Net worth over time',
+    text: 'Every account in your plan, added up month by month, for whatever dates you pick.',
+  },
+  {
+    icon: IncomeIcon,
+    title: 'Recurring income',
+    text: 'Finds your paycheques and other steady deposits, then totals them by year.',
+  },
+  {
+    icon: TrendsIcon,
+    title: 'Trends',
+    text: 'Your best and worst months, your average change, and how often you come out ahead.',
+  },
+  {
+    icon: ReadOnlyIcon,
+    title: 'Read-only',
+    text: 'You sign in through YNAB, which only grants read access. Nothing in your plan is changed.',
+  },
+];
 
+const steps = [
+  {
+    title: 'Sign in with YNAB',
+    text: 'No new account or password. YNAB asks you to allow read-only access.',
+  },
+  { title: 'Pick a plan', text: 'Choose which of your YNAB plans to look at. You can switch any time.' },
+  { title: 'See the long view', text: 'Your net worth, income and trends, worked out from your own data.' },
+];
+
+// The sample chart gets new made-up numbers on a click, on "New numbers", and every 30 seconds
 let interval: ReturnType<typeof setInterval> | undefined;
 
+const series = dummyData.generateNetWorth();
+const chartData = ref(getChartData(series));
+const stats = ref(getSampleStats(series));
+const options = ref(getOptions(rebuild));
+
 function rebuild() {
-  chartData.value = getData();
+  const next = dummyData.generateNetWorth();
+  chartData.value = getChartData(next);
+  stats.value = getSampleStats(next);
 
   clearInterval(interval);
   interval = setInterval(rebuild, 30000);
 }
 
-const chartData = ref(getData());
-const options = ref(getOptions(rebuild));
-const data = dummyData.generateNetWorth();
-
-rebuild();
+interval = setInterval(rebuild, 30000);
 
 onBeforeUnmount(() => clearInterval(interval));
 </script>

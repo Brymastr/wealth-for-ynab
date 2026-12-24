@@ -1,24 +1,21 @@
 <template>
   <a
-    class="inline-block text-xl px-2 py-2 leading-none border rounded-sm hover:border-green-400 hover:text-green-400 border-blue-400 lg:mt-0 ml-5 transition duration-150"
+    class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-400 px-4 py-2.5 font-semibold text-slate-950 shadow-lg shadow-blue-500/20 transition duration-150 hover:bg-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300"
     :href="href"
-    >{{ text }}</a
   >
+    {{ text }}
+    <ArrowIcon class="text-lg" aria-hidden="true" />
+  </a>
 </template>
 
 <script setup lang="ts">
 import useSession from '@/composables/session';
-import { ref } from 'vue';
+import ArrowIcon from '~icons/ri/arrow-right-line';
 
-const href = ref('/login');
-const text = ref('Login');
-
+// Someone with a session goes straight to the app; everyone else signs in with YNAB
 const { quickVerify } = useSession();
+const signedIn = quickVerify();
 
-const verifiedSession = quickVerify();
-
-if (verifiedSession) {
-  href.value = '/app';
-  text.value = 'Get Started';
-}
+const href = signedIn ? '/app' : '/login';
+const text = signedIn ? 'Open the app' : 'Log in with YNAB';
 </script>
