@@ -43,7 +43,7 @@ const graphOptions = computed<ChartOptions>(() => ({
       mode: 'index',
       intersect: false,
       callbacks: {
-        label: item => `${item.dataset.label}: ${formatCurrencyCents(item.parsed.y)}`,
+        label: item => `${item.dataset.label}: ${formatCurrencyCents(item.parsed.y ?? 0)}`,
       },
     },
   },

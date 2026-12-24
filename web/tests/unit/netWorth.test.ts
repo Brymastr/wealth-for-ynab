@@ -1,4 +1,4 @@
-import { WorthDate } from '@/composables/types';
+import type { WorthDate } from '@/types';
 import { getDiffByMonth } from '@/services/helper';
 
 describe('getDiffByMonth', () => {

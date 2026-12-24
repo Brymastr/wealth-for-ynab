@@ -38,8 +38,10 @@ export function getOptions(onClick?: () => void) {
           z: 100,
           callback: tickValue => formatCurrency(tickValue),
         },
+        border: {
+          display: false,
+        },
         grid: {
-          drawBorder: false,
           display: true,
           lineWidth: 0.5,
         },
