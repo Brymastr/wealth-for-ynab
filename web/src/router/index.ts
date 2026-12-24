@@ -31,22 +31,22 @@ const routes: Array<RouteRecordRaw> = [
       {
         path: '/app',
         name: 'Net Worth',
-        component: () => import(/* webpackChunkName: "net-worth" */ '../views/NetWorth.vue'),
+        component: () => import('../views/NetWorth.vue'),
       },
       {
         path: '/app/test',
         name: 'Testing Page',
-        component: () => import(/* webpackChunkName: "testing-page" */ '../views/TestingPage.vue'),
+        component: () => import('../views/TestingPage.vue'),
       },
       {
         path: '/app/income',
         name: 'Income',
-        component: () => import(/* webpackChunkName: "income" */ '../views/Income.vue'),
+        component: () => import('../views/Income.vue'),
       },
       {
         path: '/app/forecast',
         name: 'Forecast',
-        component: () => import(/* webpackChunkName: "forecast" */ '../views/Forecast.vue'),
+        component: () => import('../views/Forecast.vue'),
       },
     ],
   },
@@ -58,12 +58,10 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  console.log('before each')
   const { quickVerify } = useSession();
   const { activeBackendType, setActiveBackend } = useBackend();
 
   const validSession = quickVerify();
-  console.log(validSession)
 
   if (to.meta.requiresLogin && !validSession) {
     return next('/');

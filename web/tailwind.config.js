@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./public/**/*.html', , 'src/**/*.vue'],
+  content: ['./index.html', './src/**/*.vue'],
   theme: {
     extend: {
       gridTemplateRows: {
@@ -51,12 +51,5 @@ export default {
       },
     },
   },
-  variants: {
-    margin: ['first', 'last', 'responsive'],
-    padding: ['first', 'last', 'responsive'],
-  },
   plugins: [],
-  future: {
-    removeDeprecatedGapUtilities: true,
-  },
 };
