@@ -20,9 +20,16 @@ const props = withDefaults(defineProps<Props>(), {
   level: '800',
 })
 
-const underlineColor = computed(() => {
-  return `bg-${props.color}-${props.level}`
-})
+// Tailwind only generates classes it can find written out in full in the
+// source, so a class built at runtime like `bg-${color}-${level}` is never
+// generated. List every colour used here in full.
+const underlineColors: Record<string, string> = {
+  'gray-800': 'bg-gray-800',
+  'green-400': 'bg-green-400',
+}
+
+const underlineColor = computed(() =>
+  underlineColors[`${props.color}-${props.level}`] ?? underlineColors['gray-800'])
 </script>
 
 <style scoped>
