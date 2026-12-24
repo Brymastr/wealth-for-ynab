@@ -120,7 +120,9 @@ for (const width of [360, 412, 768, 1280]) {
       titles.filter(t => !t.fits || !t.oneLine).map(t => t.text),
       'titles that wrap or overflow',
     ).toEqual([]);
-    expect(new Set(titles.map(t => t.fontSize)).size, 'title sizes').toBe(1);
+    // Cards can differ in width by a fraction of a pixel, and their titles' sizes with them
+    const sizes = titles.map(t => parseFloat(t.fontSize));
+    expect(Math.max(...sizes) - Math.min(...sizes), 'difference in title sizes (px)').toBeLessThan(0.5);
 
     // Stat values in the same row sit at the same height
     const values = await page.getByTestId('stat-value').evaluateAll(els =>
