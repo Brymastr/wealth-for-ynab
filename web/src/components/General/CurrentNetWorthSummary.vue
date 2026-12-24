@@ -1,43 +1,66 @@
 <template>
-  <Card class="flex flex-col text-lg sm:text-2xl">
-    <p class="text-2xl sm:text-3xl pb-4 pt-2 sm:pb-10 sm:pt-5">Summary</p>
-    <!-- Date -->
-    <div class="flex justify-between gap-4 pb-3 sm:pb-5">
-      <p class="self-center">Date:</p>
-      <p class="text-right text-2xl sm:text-4xl whitespace-nowrap">{{ date }}</p>
-    </div>
+  <Card class="flex flex-col">
+    <div class="text-sm font-medium text-slate-400">Selected month</div>
+    <div class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{{ date }}</div>
 
-    <!-- Current value -->
-    <div class="flex justify-between gap-4 pb-3 sm:pb-5">
-      <p class="self-center">Current:</p>
-      <Currency class="justify-end text-2xl sm:text-4xl" :number="worth" :arrow="false" :full="true" />
-    </div>
+    <dl
+      class="mt-4 flex flex-1 flex-col justify-between divide-y divide-white/10 border-t border-white/10 sm:mt-6"
+    >
+      <!-- Current value -->
+      <div class="flex items-center justify-between gap-4 py-3 sm:py-4">
+        <dt class="text-slate-400">Net worth</dt>
+        <dd>
+          <Currency
+            class="justify-end text-2xl font-semibold tabular-nums sm:text-3xl"
+            :number="worth"
+            :arrow="false"
+            :full="true"
+          />
+        </dd>
+      </div>
 
-    <!-- Change in value -->
-    <div class="flex justify-between gap-4 pb-3 sm:pb-5">
-      <p class="self-center">Change:</p>
-      <Currency
-        class="justify-end text-2xl sm:text-4xl"
-        v-if="difference"
-        :number="difference"
-        :arrow="true"
-        :full="true"
-      />
-      <Currency class="justify-end text-2xl sm:text-4xl" v-else :number="0" :arrow="false" :full="false" />
-    </div>
+      <!-- Change in value -->
+      <div class="flex items-center justify-between gap-4 py-3 sm:py-4">
+        <dt class="text-slate-400">Change</dt>
+        <dd>
+          <Currency
+            class="justify-end text-2xl font-semibold tabular-nums sm:text-3xl"
+            v-if="difference"
+            :number="difference"
+            :arrow="true"
+            :full="true"
+          />
+          <Currency
+            class="justify-end text-2xl font-semibold tabular-nums sm:text-3xl"
+            v-else
+            :number="0"
+            :arrow="false"
+            :full="false"
+          />
+        </dd>
+      </div>
 
-    <!-- Deviation from average change -->
-    <div class="flex justify-between gap-4">
-      <p class="self-center">Deviation from average:</p>
-      <Currency
-        class="justify-end text-2xl sm:text-4xl"
-        v-if="difference"
-        :number="deviationFromAverageChange"
-        :arrow="true"
-        :full="true"
-      />
-      <Currency class="justify-end text-2xl sm:text-4xl" v-else :number="0" :arrow="false" :full="false" />
-    </div>
+      <!-- Deviation from average change -->
+      <div class="flex items-center justify-between gap-4 py-3 sm:py-4">
+        <dt class="text-slate-400">Vs average change</dt>
+        <dd>
+          <Currency
+            class="justify-end text-2xl font-semibold tabular-nums sm:text-3xl"
+            v-if="difference"
+            :number="deviationFromAverageChange"
+            :arrow="true"
+            :full="true"
+          />
+          <Currency
+            class="justify-end text-2xl font-semibold tabular-nums sm:text-3xl"
+            v-else
+            :number="0"
+            :arrow="false"
+            :full="false"
+          />
+        </dd>
+      </div>
+    </dl>
   </Card>
 </template>
 

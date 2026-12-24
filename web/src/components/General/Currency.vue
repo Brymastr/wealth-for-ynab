@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      { 'text-red-600': number < 0, 'text-blue-600': number >= 0 },
+      number < 0 ? 'text-rose-300' : arrow === false ? 'text-white' : 'text-emerald-300',
       'flex',
       'items-center',
       'whitespace-nowrap',

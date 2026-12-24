@@ -1,7 +1,7 @@
 <template>
   <div class="nav-parent xl:container h-full hidden sm:grid mx-3 xl:mx-auto">
     <!-- left side -->
-    <div class="justify-start h-header flex links" :class="{ invisible: hideLeftSide }">
+    <div class="justify-start h-header flex items-center gap-1" :class="{ invisible: hideLeftSide }">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
     </div>
@@ -10,7 +10,7 @@
     <Title class="h-header" :class="{ invisible: hideTitle }" />
 
     <!-- right side -->
-    <div class="justify-end h-header flex links">
+    <div class="justify-end h-header flex items-center gap-1">
       <NavItem v-if="!hideLeftSide" @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
       <NavItem v-if="!hideLeftSide" @clicked="goToIncome" :selected="incomeSelected">Income</NavItem>
       <NavItem @clicked="logout">Logout</NavItem>
@@ -50,12 +50,5 @@ const incomeSelected = computed(() => navPage.value === null && route.name === '
 .nav-parent {
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: min-content auto min-content;
-}
-
-.links {
-  /* @apply -mx-1; */
-  > div {
-    @apply px-1;
-  }
 }
 </style>

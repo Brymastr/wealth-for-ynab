@@ -1,6 +1,6 @@
 <template>
   <Card>
-    <p class="text-2xl px-1 pb-2">Income by year</p>
+    <p class="px-1 pb-3 text-lg font-semibold text-white">Income by year</p>
     <div class="h-screen-2/5">
       <BarGraph chart-id="income-by-year-graph" :data="graphData" :options="graphOptions" />
     </div>

@@ -24,6 +24,7 @@ import {
 } from 'chart.js';
 
 import { onMounted, watch } from 'vue';
+import { GRID, TICK } from '@/colors';
 Chart.register(LinearScale);
 Chart.register(CategoryScale);
 Chart.register(LineController);
@@ -34,6 +35,20 @@ Chart.register(BarElement);
 // Tooltip and Legend are registered for the income charts; every other chart turns them off in its own options
 Chart.register(Tooltip);
 Chart.register(Legend);
+
+// The app is dark: chart text in slate-400, grid lines faint, tooltips like the landing page's
+Chart.defaults.color = TICK;
+Chart.defaults.borderColor = GRID;
+Object.assign(Chart.defaults.plugins.tooltip, {
+  backgroundColor: 'rgba(15, 23, 42, 0.95)',
+  borderColor: 'rgba(148, 163, 184, 0.25)',
+  borderWidth: 1,
+  titleColor: '#e2e8f0',
+  bodyColor: '#cbd5e1',
+  padding: 10,
+  cornerRadius: 8,
+});
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
 
 const props = defineProps<{
   data: ChartData;

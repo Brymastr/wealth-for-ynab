@@ -1,5 +1,5 @@
 <template>
-  <div class="font-light" v-if="isBudgetSelected">
+  <div v-if="isBudgetSelected">
     <!-- header fix -->
     <HeaderFix />
 

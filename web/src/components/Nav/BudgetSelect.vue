@@ -1,12 +1,12 @@
 <template>
   <div
-    class="flex flex-col sm:flex-row items-stretch divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-blue-400 w-full mx-auto sm:w-min"
+    class="flex flex-col sm:flex-row items-stretch divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-blue-400 w-full mx-auto sm:w-min font-thin text-slate-300"
   >
     <!-- left side -->
     <div class="flex sm:flex-col items-end justify-between sm:justify-start sm:pr-3 pb-3 sm:pb-0 px-3">
       <div class="flex flex-col sm:items-end">
-        <div class="text-5xl sm:text-6xl uppercase leading-none">Budgets</div>
-        <p>Select a budget to analyze</p>
+        <div class="text-5xl sm:text-6xl uppercase leading-none text-white">Budgets</div>
+        <p class="text-slate-400">Select a budget to analyze</p>
       </div>
       <!-- small -->
       <div class="flex sm:hidden overflow-hidden">
@@ -53,15 +53,18 @@
     <!-- right side -->
     <div class="pt-3 sm:pt-0 sm:pl-3 sm:w-72">
       <div
-        class="cursor-pointer transition duration-100 ease-out hover:bg-gray-900 p-3"
+        class="cursor-pointer transition duration-100 ease-out hover:bg-white/5 rounded-lg p-3"
         v-for="budget in sortedBudgets.value"
         :key="budget.id"
         @click="budgetSelected(budget)"
       >
-        <span class="text-3xl leading-none">{{ budget.name }}</span>
-        <CircleCheckIcon class="pl-2 -mt-2 inline-block" v-if="budget.id === selectedBudgetId.value" />
-        <p class="pl-5">Beginning: {{ formatDate(budget.firstMonth) }}</p>
-        <p class="pl-5">Last updated: {{ dateDifFormat(budget.lastModified) }}</p>
+        <span class="text-3xl leading-none text-white">{{ budget.name }}</span>
+        <CircleCheckIcon
+          class="pl-2 -mt-2 inline-block text-emerald-400"
+          v-if="budget.id === selectedBudgetId.value"
+        />
+        <p class="pl-5 text-slate-400">Beginning: {{ formatDate(budget.firstMonth) }}</p>
+        <p class="pl-5 text-slate-400">Last updated: {{ dateDifFormat(budget.lastModified) }}</p>
       </div>
     </div>
   </div>

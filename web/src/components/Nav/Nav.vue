@@ -1,7 +1,12 @@
 <template>
   <nav
-    class="fixed top-0 w-full transition-height duration-300 ease-in-out bg-gray-800 text-gray-300 font-thin overflow-y-hidden z-30"
-    :class="navVisibility"
+    class="fixed top-0 z-30 w-full overflow-y-hidden border-b border-white/10 text-slate-300 transition-height duration-300 ease-in-out"
+    :class="[
+      navVisibility,
+      navVisibility === 'open'
+        ? 'bg-slate-950 bg-[radial-gradient(60rem_30rem_at_70%_-10%,rgba(59,130,246,0.18),transparent),radial-gradient(40rem_24rem_at_10%_10%,rgba(16,185,129,0.08),transparent)]'
+        : 'bg-slate-950/90 backdrop-blur',
+    ]"
   >
     <DesktopNav v-if="width > 640" />
     <MobileNav v-else />

@@ -1,6 +1,6 @@
 <template>
-  <div class="h-full text-gray-900 bg-gray-300 text-3xl flex flex-col justify-center">
-    <ReloadIcon id="reload-icon" size="large" class="self-center cursor-wait" :rotate="true">
+  <div class="flex h-full flex-col justify-center py-16 text-xl text-slate-400">
+    <ReloadIcon id="reload-icon" size="small" class="self-center cursor-wait text-blue-300" :rotate="true">
       <slot></slot>
     </ReloadIcon>
   </div>

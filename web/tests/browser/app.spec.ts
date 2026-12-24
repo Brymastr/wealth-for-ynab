@@ -42,17 +42,19 @@ test('clicking the date range opens and closes the slider', async ({ page }) => 
   await expect(threeMonths).toBeHidden();
 });
 
-test('nav items show their underline on hover', async ({ page }) => {
+test('nav items light up on hover', async ({ page }) => {
   await openNetWorth(page);
-  // Income isn't the selected page, so its underline only shows on hover
+  // Income isn't the selected page, so it only gets a background on hover
   const income = page.locator('nav').getByText('Income', { exact: true });
-  const underline = income.locator('xpath=..').locator('.underline');
+  const background = () => income.evaluate(el => getComputedStyle(el).backgroundColor);
 
-  await expect.poll(() => underline.evaluate(el => el.getBoundingClientRect().width)).toBe(0);
+  expect(await background()).toBe('rgba(0, 0, 0, 0)');
   await income.hover();
-  await expect.poll(() => underline.evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(0);
-  const colour = await underline.evaluate(el => getComputedStyle(el).backgroundColor);
-  expect(colour, 'underline colour').not.toBe('rgba(0, 0, 0, 0)');
+  await expect.poll(background).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(page.locator('nav').getByText('Net Worth', { exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await screenshot(page, 'nav-hover');
 });
 

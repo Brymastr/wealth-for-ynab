@@ -19,6 +19,6 @@ import Nav from '@/components/Nav/Nav.vue';
 @reference '../assets/styles/index.css';
 
 html {
-  @apply bg-gray-300;
+  @apply bg-slate-950 text-slate-300 antialiased;
 }
 </style>
