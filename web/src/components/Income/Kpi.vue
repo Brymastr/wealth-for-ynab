@@ -2,7 +2,7 @@
   <Card class="flex flex-col justify-between">
     <div class="text-xl">{{ props.label }}</div>
     <div class="text-4xl text-blue-600 whitespace-nowrap py-2">{{ props.value }}</div>
-    <div class="text-base text-gray-600 min-h-[1.5rem]">{{ props.detail }}</div>
+    <div class="text-base text-gray-600 min-h-6">{{ props.detail }}</div>
   </Card>
 </template>
 

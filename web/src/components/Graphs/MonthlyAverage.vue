@@ -1,7 +1,7 @@
 <template>
-  <div class="flex flex-col text-xl gap-y-3 pb-3 bg-gray-200 shadow-lg rounded-sm min-h-300">
-    <div class="flex-grow-0 text-gray-200 bg-gray-800 p-2 rounded-t-sm">Average Change by Month</div>
-    <div class="flex-grow w-full">
+  <div class="flex flex-col text-xl gap-y-3 pb-3 bg-gray-200 shadow-lg rounded-xs min-h-300">
+    <div class="grow-0 text-gray-200 bg-gray-800 p-2 rounded-t-xs">Average Change by Month</div>
+    <div class="grow w-full">
       <BarGraph
         chart-id="monthly-average-diff-graph"
         class="bar-graph cursor-pointer"
@@ -108,7 +108,7 @@ const options = computed(() => {
 });
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .bar-graph {
   clip-path: inset(8px 0);
 }

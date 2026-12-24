@@ -19,12 +19,12 @@
           <!-- mobile signup / login -->
           <div class="sm:hidden text-center w-full mx-auto">
             <a
-              class="inline-block p-4 mx-5 mb-5 leading-none rounded border border-blue-400 w-11/12"
+              class="inline-block p-4 mx-5 mb-5 leading-none rounded-sm border border-blue-400 w-11/12"
               :href="ynabReferral"
               >Sign up for YNAB</a
             >
             <a
-              class="text-gray-800 inline-block p-4 mx-5 leading-none rounded bg-blue-400 w-11/12"
+              class="text-gray-800 inline-block p-4 mx-5 leading-none rounded-sm bg-blue-400 w-11/12"
               href="/login"
               >Login</a
             >

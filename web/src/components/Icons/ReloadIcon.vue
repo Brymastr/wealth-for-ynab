@@ -56,7 +56,7 @@ onMounted(() => {
 });
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .icon-parent:hover .ready {
   transform: rotate(-90deg);
 }

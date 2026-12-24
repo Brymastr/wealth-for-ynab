@@ -18,7 +18,7 @@
   </div>
 </template>
 
-<style lang="postcss" scoped>
+<style scoped>
 .logo {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, min-content));

@@ -15,7 +15,9 @@ import { RouterView } from 'vue-router';
 import Nav from '@/components/Nav/Nav.vue';
 </script>
 
-<style lang="postcss">
+<style>
+@reference '../assets/styles/index.css';
+
 html {
   @apply bg-gray-300;
 }

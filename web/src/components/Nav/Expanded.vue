@@ -17,7 +17,7 @@ const showBudgets = computed(() => navPage.value === 'budgets');
 const showSettings = computed(() => navPage.value === 'settings');
 </script>
 
-<style lang="postcss">
+<style>
 .navcontent-enter-active,
 .navcontent-leave-active {
   transition: opacity 0.2s ease;
