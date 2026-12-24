@@ -42,7 +42,8 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: `npm run preview -- --outDir dist-mock --port ${mockPort} --strictPort`,
+      // Vite allows one preview per project unless told otherwise; this second one serves a different folder.
+      command: `npm run preview -- --outDir dist-mock --port ${mockPort} --strictPort --bypass-lock`,
       url: `http://localhost:${mockPort}`,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
