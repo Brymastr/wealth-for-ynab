@@ -261,6 +261,23 @@ function showPipDate(index: number) {
   grid-area: pips;
 }
 
+/* Phones: the slider takes the whole width, and the buttons go on the line below it */
+@media (width < 40rem) {
+  .slider-grid {
+    grid-template-columns: 2rem auto 2rem;
+    grid-template-rows: 2rem 2rem auto;
+    grid-template-areas:
+      '. slider .'
+      '. pips .'
+      'buttons buttons buttons';
+  }
+
+  .buttons {
+    justify-content: center;
+    padding: 0.75rem 0;
+  }
+}
+
 .date-pips {
   flex: 1 1 0;
 

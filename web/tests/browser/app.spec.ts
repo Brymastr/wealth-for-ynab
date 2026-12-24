@@ -173,3 +173,23 @@ test('1Y on a plan with less than a year of history keeps the slider on screen',
   expect(range).not.toContain('Invalid');
   await expect(page.getByTestId('net-worth-main')).toBeVisible();
 });
+
+test('on a phone the date slider takes the whole width, with its buttons below it', async ({ page }) => {
+  await openNetWorth(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.bg-blue-400.h-header .h-header').first().click();
+  const slider = page.locator('.slider-grid .slider');
+  const buttons = page.locator('.slider-grid .buttons');
+  await expect(buttons).toBeVisible();
+
+  const track = (await slider.boundingBox())!;
+  const row = (await buttons.boundingBox())!;
+  expect(row.y, 'buttons below the slider').toBeGreaterThanOrEqual(track.y + track.height);
+  // the slider spans the screen, less a 2rem margin on each side for the handles
+  expect(track.width, 'slider width').toBeGreaterThan(390 - 2 * 32 - 30);
+
+  await page.getByText('1Y', { exact: true }).click();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await screenshot(page, 'date-range-phone');
+  expect(overflow, 'sideways scroll on a phone').toBeLessThanOrEqual(0);
+});
