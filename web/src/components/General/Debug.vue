@@ -1,5 +1,5 @@
 <template>
-  <div class="absolute top-10 left-5 z-50 text-white bg-gray-600 p-5 rounded-sm flex flex-col">
+  <div class="absolute top-10 left-5 z-50 text-white bg-gray-600 p-5 rounded-xs flex flex-col">
     <div class="flex">
       <p class="font-bold pr-24 pb-2">Debug component</p>
     </div>

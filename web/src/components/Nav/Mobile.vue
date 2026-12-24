@@ -42,6 +42,8 @@ const incomeSelected = computed(() => navPage.value === null && route.name === '
 </script>
 
 <style lang="postcss" scoped>
+@reference '../../assets/styles/index.css';
+
 .nav-top {
   grid-template-columns: repeat(3, 1fr);
 }

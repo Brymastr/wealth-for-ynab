@@ -1,5 +1,5 @@
 <template>
-  <section class="flex-grow">
+  <section class="grow">
     <ForecastGraph
       class="col-span-3 md:col-span-2 min-h-540 md:min-h-0 order-1 md:order-2"
       :netWorth="netWorth"
