@@ -65,6 +65,20 @@ test('income page loads', async ({ page }) => {
   await expect(page.getByText('Loading YNAB Data...')).toBeHidden({ timeout: 15_000 });
   await expect(page.getByText("Couldn't load income")).toHaveCount(0);
   await screenshot(page, 'income');
+
+  // Both charts have drawn their data, not just their axes: count the bright, saturated pixels on each canvas
+  for (const id of ['income-by-year-graph', 'regular-pay-graph']) {
+    const coloured = await page.locator(`#${id}`).evaluate((canvas: HTMLCanvasElement) => {
+      const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const [r, g, b, a] = [data[i], data[i + 1], data[i + 2], data[i + 3]];
+        if (a > 200 && Math.max(r, g, b) - Math.min(r, g, b) > 80) count++;
+      }
+      return count;
+    });
+    expect(coloured, `coloured pixels on ${id}`).toBeGreaterThan(500);
+  }
 });
 
 test('settings open from the nav and toggle', async ({ page }) => {
