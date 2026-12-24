@@ -140,7 +140,7 @@ function clearState() {
 }
 
 function clearNetWorthData() {
-  activeBackend.value;
+  activeBackend.value.clearNetWorthData();
 }
 
 function budgetSelected(budget: Budget) {

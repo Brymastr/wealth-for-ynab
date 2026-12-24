@@ -1,8 +1,6 @@
-import type { Budget, WorthDate, DateRangeIndices } from '@/types';
-import type { ComputedRef } from 'vue';
 import type { IBackend } from './backend';
 import BaseBackend from './BaseBackend';
-import { BackendType, LoadingStatus } from './types';
+import { BackendType } from './types';
 
 class NoneBackend extends BaseBackend implements IBackend {
   constructor() {
