@@ -23,7 +23,6 @@ import {
   type Plugin,
 } from 'chart.js';
 
-// import ChartNative from '@/components/ChartNative';
 import { onMounted, watch } from 'vue';
 Chart.register(LinearScale);
 Chart.register(CategoryScale);
