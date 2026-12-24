@@ -1,0 +1,14 @@
+t+0ms scroll=1926 income-by-year-graph 334x337 same=undefined coloured=2458 | regular-pay-graph 334x337 same=undefined coloured=937
+warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+warning: Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+t+500ms scroll=1926 income-by-year-graph 334x337 same=true coloured=45715 | regular-pay-graph 334x337 same=true coloured=2337
+t+1000ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
+t+1500ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
+t+2000ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
+t+2500ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
+t+3000ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
+t+3500ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
+t+4000ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
+t+4500ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
+t+5000ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
+t+5500ms scroll=1926 income-by-year-graph 334x337 same=true coloured=47645 | regular-pay-graph 334x337 same=true coloured=2316
