@@ -5,6 +5,7 @@ import { formatCurrency, formatCurrencyCents, formatDate, formatEndOfMonth } fro
 describe('formatCurrency', () => {
   test.each([
     [0, '$0'],
+    [-0.4, '$0'],
     [1, '$1'],
     [9.99, '$10'],
     [999, '$999'],
@@ -43,6 +44,7 @@ describe('formatCurrency', () => {
 describe('formatCurrencyCents', () => {
   test.each([
     [0, '$0.00'],
+    [-0.004, '$0.00'],
     [3714.789, '$3,714.79'],
     [4002.88, '$4,002.88'],
     [-761.54, '-$761.54'],

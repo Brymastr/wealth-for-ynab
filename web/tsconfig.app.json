@@ -6,6 +6,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["vitest/globals", "unplugin-icons/types/vue"]
+    "types": ["vitest/globals", "unplugin-icons/types/vue"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
   }
 }
