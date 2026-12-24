@@ -1,12 +1,14 @@
 <template>
-  <div class="font-light" v-if="isBudgetSelected">
+  <div v-if="isBudgetSelected">
     <!-- header fix -->
     <HeaderFix />
 
     <!-- loading replacement for utility bar -->
-    <section v-if="!loaded && failed" class="xl:container mx-3 xl:mx-auto py-10 text-2xl text-gray-700">
+    <section v-if="!loaded && failed" class="xl:container mx-3 xl:mx-auto py-10 text-lg text-slate-400">
       Couldn't load income from YNAB.
-      <button type="button" class="underline text-blue-600" @click="load">Try again</button>
+      <button type="button" class="font-medium text-blue-300 underline hover:text-blue-200" @click="load">
+        Try again
+      </button>
     </section>
     <Spinner v-else-if="!loaded">Loading YNAB Data...</Spinner>
 
@@ -15,7 +17,7 @@
       <IncomeUtilityBar />
 
       <!-- nothing recurring found -->
-      <section v-if="sources.length === 0" class="xl:container mx-3 xl:mx-auto py-10 text-2xl text-gray-700">
+      <section v-if="sources.length === 0" class="xl:container mx-3 xl:mx-auto py-10 text-lg text-slate-400">
         No recurring income found in this plan yet. A payee shows up here once it has paid into an on-budget
         account at least three times on a steady schedule.
       </section>

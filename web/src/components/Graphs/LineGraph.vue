@@ -1,5 +1,11 @@
 <template>
-  <Chart type="line" :chartId="props.chartId" :data="props.data" :options="props.options" />
+  <Chart
+    type="line"
+    :chartId="props.chartId"
+    :data="props.data"
+    :options="props.options"
+    :plugins="props.plugins"
+  />
 </template>
 
 <script setup lang="ts">

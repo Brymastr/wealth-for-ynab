@@ -1,10 +1,10 @@
 <template>
   <Card class="@container flex flex-col">
-    <Icon class="text-4xl sm:text-5xl mb-2 sm:mb-4" />
-    <div class="stat-title" data-testid="stat-title">Net Change</div>
+    <Icon class="mb-3 rounded-lg bg-blue-400/10 p-2 text-3xl text-blue-300 sm:mb-4 sm:text-4xl" />
+    <div class="stat-title font-medium text-slate-400" data-testid="stat-title">Net Change</div>
     <Currency
       data-testid="stat-value"
-      class="mt-auto text-3xl sm:text-4xl lg:text-5xl pb-3 sm:pb-5"
+      class="mt-auto pb-1 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl lg:text-5xl"
       :number="value"
     />
   </Card>

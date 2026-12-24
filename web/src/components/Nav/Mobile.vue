@@ -3,14 +3,16 @@
     <!-- top  -->
     <div class="nav-top grid" @click="toggleMobileNav">
       <!-- hamburger -->
-      <NavItem class="py-2 h-full w-10 pl-3" :underline="false"><Logo /></NavItem>
+      <NavItem class="py-3 h-header w-11 pl-3 text-blue-400" :underline="false" aria-label="Menu"
+        ><Logo
+      /></NavItem>
 
       <!-- title -->
       <NavTitle class="h-header" />
     </div>
 
     <!-- links -->
-    <div class="justify-center h-header flex links">
+    <div class="justify-center h-header flex items-center gap-0.5 links">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
@@ -48,9 +50,7 @@ const incomeSelected = computed(() => navPage.value === null && route.name === '
   grid-template-columns: repeat(3, 1fr);
 }
 
-.links {
-  > div {
-    @apply p-2;
-  }
+.links > .nav-item {
+  @apply px-2;
 }
 </style>

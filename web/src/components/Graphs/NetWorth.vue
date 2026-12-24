@@ -5,6 +5,7 @@
       class="cursor-pointer"
       :data="graphData"
       :options="graphOptions"
+      :plugins="plugins"
     />
   </Card>
 </template>
@@ -13,8 +14,31 @@
 import Card from '@/components/General/Card.vue';
 import LineGraph from '@/components/Graphs/LineGraph.vue';
 import { formatCurrency, formatDate } from '../../services/helper';
-import type { ChartData, ChartOptions, ChartDataset, ChartEvent, ActiveElement } from 'chart.js';
-import { BLUE } from '../../colors';
+import {
+  Filler,
+  type ChartData,
+  type ChartOptions,
+  type ChartDataset,
+  type ChartEvent,
+  type ActiveElement,
+  type ScriptableContext,
+} from 'chart.js';
+import { BLUE } from '@/colors';
+
+// The fill under the line needs Chart.js's Filler plugin
+const plugins = [Filler];
+
+// Fades the area under the line from blue to nothing, as on the landing page
+function areaFill(context: ScriptableContext<'line'>) {
+  const { ctx, chartArea } = context.chart;
+  if (!chartArea || !Number.isFinite(chartArea.top) || !Number.isFinite(chartArea.bottom)) {
+    return 'rgba(96, 165, 250, 0.15)';
+  }
+  const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+  gradient.addColorStop(0, 'rgba(96, 165, 250, 0.35)');
+  gradient.addColorStop(1, 'rgba(96, 165, 250, 0)');
+  return gradient;
+}
 import { computed, ref } from 'vue';
 import type { WorthDate } from '@/types';
 
@@ -62,12 +86,15 @@ const graphData = computed(() => {
     {
       label: 'Monthly Net Worth',
       data,
-      fill: 'origin',
-      backgroundColor: 'rgb(98, 179, 237, 0.5)',
-      pointBackgroundColor: 'rgb(98, 179, 237)',
-      pointRadius: 2.5,
+      fill: 'start',
+      backgroundColor: areaFill,
+      borderColor: BLUE,
+      borderWidth: 2.5,
+      pointBackgroundColor: BLUE,
+      pointRadius: 0,
       pointHoverRadius: 5,
-      pointBorderWidth: 0,
+      pointHoverBorderWidth: 2,
+      pointHoverBorderColor: '#0b1220',
       tension: 0.3,
     },
   ];
@@ -81,6 +108,7 @@ const graphOptions = computed(() => {
   const options: ChartOptions = {
     layout: {
       padding: {
+        top: 20,
         right: 10,
         left: 10,
       },
@@ -103,17 +131,26 @@ const graphOptions = computed(() => {
     scales: {
       y: {
         beginAtZero: false,
+        position: 'right',
         ticks: {
           callback: tickCallback,
           mirror: true,
-          labelOffset: -10,
-          padding: -5,
+          labelOffset: -9,
+          padding: 0,
+          maxTicksLimit: 5,
+          z: 100,
+          font: { size: 11 },
         },
+        border: { display: false },
+        grid: { drawTicks: false },
       },
       x: {
         ticks: {
-          display: false,
+          maxTicksLimit: 6,
+          maxRotation: 0,
+          font: { size: 11 },
         },
+        border: { display: false },
         grid: {
           display: false,
         },

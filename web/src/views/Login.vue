@@ -1,6 +1,6 @@
 <template>
   <div
-    class="h-screen bg-gray-800 text-white text-2xl uppercase whitespace-nowrap flex flex-col text-center justify-center"
+    class="flex h-screen flex-col justify-center bg-slate-950 text-center text-xl font-medium whitespace-nowrap text-slate-300"
   >
     <span>{{ text }}</span>
   </div>

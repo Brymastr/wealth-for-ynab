@@ -1,8 +1,14 @@
 <template>
   <Card class="@container flex flex-col">
-    <Icon class="text-4xl sm:text-5xl mb-2 sm:mb-4" style="transform: scaleY(-1)" />
-    <div class="stat-title" data-testid="stat-title">Negative Months</div>
-    <p data-testid="stat-value" class="mt-auto text-3xl sm:text-4xl lg:text-5xl pb-3 sm:pb-5 text-red-600">
+    <Icon
+      class="mb-3 rounded-lg bg-blue-400/10 p-2 text-3xl text-blue-300 sm:mb-4 sm:text-4xl"
+      style="transform: scaleY(-1)"
+    />
+    <div class="stat-title font-medium text-slate-400" data-testid="stat-title">Negative Months</div>
+    <p
+      data-testid="stat-value"
+      class="mt-auto text-3xl sm:text-4xl lg:text-5xl pb-1 font-semibold tracking-tight tabular-nums text-rose-300"
+    >
       {{ value }}
     </p>
   </Card>

@@ -1,12 +1,12 @@
 <template>
   <div
-    class="flex flex-col sm:flex-row items-stretch justify-end divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-blue-400 w-full mx-auto sm:w-min overflow-x-hidden"
+    class="flex flex-col sm:flex-row items-stretch justify-end divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-blue-400 w-full mx-auto sm:w-min overflow-x-hidden font-thin text-slate-300"
   >
     <!-- left side -->
     <div class="flex sm:flex-col items-end justify-between sm:pr-3 pb-3 sm:pb-0 px-3">
       <div class="flex flex-col sm:items-end">
-        <div class="text-5xl sm:text-6xl uppercase leading-none">Settings</div>
-        <p>Settings persist until logout</p>
+        <div class="text-5xl sm:text-6xl uppercase leading-none text-white">Settings</div>
+        <p class="text-slate-400">Settings persist until logout</p>
       </div>
       <ArrowRightCircleIcon class="text-3xl -mr-1" label="Done" :action="done" size="large" />
     </div>
@@ -14,7 +14,7 @@
     <!-- right side -->
     <div class="pt-3 sm:pt-0 sm:pl-3 sm:w-64">
       <div>
-        <span class="block text-3xl border-b border-blue-400 px-3">Misc.</span>
+        <span class="block text-3xl border-b border-blue-400 px-3 text-white">Misc.</span>
         <SettingsItem :action="toggleBrynab" label="brynab" :enabled="getBrynab" />
         <SettingsItem :action="toggleDummy" label="dummy data" :enabled="isDummy" />
       </div>

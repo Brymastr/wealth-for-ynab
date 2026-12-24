@@ -1,8 +1,12 @@
 <template>
   <Card class="flex flex-col justify-between">
-    <div class="text-xl">{{ props.label }}</div>
-    <div class="text-4xl text-blue-600 whitespace-nowrap py-2">{{ props.value }}</div>
-    <div class="text-base text-gray-600 min-h-6">{{ props.detail }}</div>
+    <div class="text-sm font-medium text-slate-400">{{ props.label }}</div>
+    <div
+      class="py-2 text-3xl font-semibold tracking-tight whitespace-nowrap text-white tabular-nums sm:text-4xl"
+    >
+      {{ props.value }}
+    </div>
+    <div class="min-h-5 text-sm text-slate-500">{{ props.detail }}</div>
   </Card>
 </template>
 

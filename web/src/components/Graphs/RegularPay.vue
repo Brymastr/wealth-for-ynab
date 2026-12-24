@@ -1,6 +1,6 @@
 <template>
   <Card>
-    <p class="text-2xl px-1 pb-2">Regular paycheque over time</p>
+    <p class="px-1 pb-3 text-lg font-semibold text-white">Regular paycheque over time</p>
     <div class="h-screen-2/5">
       <LineGraph chart-id="regular-pay-graph" :data="graphData" :options="graphOptions" />
     </div>
