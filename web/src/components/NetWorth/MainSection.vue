@@ -1,17 +1,17 @@
 <template>
   <section
-    class="grid grid-cols-3 xl:grid-cols-6 gap-5 xl:container py-5 mx-3 xl:mx-auto"
+    class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-5 xl:container py-5 mx-3 xl:mx-auto"
     data-testid="net-worth-main"
   >
     <!-- graph area -->
     <CurrentNetWorthSummary
-      class="col-span-3 order-2 xl:col-span-2 xl:order-1"
+      class="col-span-full order-2 xl:col-span-2 xl:order-1"
       v-if="selectedItem"
       :selectedItem="selectedItem"
       :netWorth="props.netWorth"
     />
     <NetWorthGraph
-      class="h-screen-2/5 col-span-3 order-1 xl:col-span-4 xl:order-2"
+      class="h-screen-2/5 col-span-full order-1 xl:col-span-4 xl:order-2"
       :netWorth="props.netWorth"
       v-on:dateHighlighted="dateHighlighted"
     />

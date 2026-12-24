@@ -1,42 +1,42 @@
 <template>
-  <Card class="flex flex-col text-2xl">
-    <p class="text-3xl pb-10 pt-5">Summary</p>
+  <Card class="flex flex-col text-lg sm:text-2xl">
+    <p class="text-2xl sm:text-3xl pb-4 pt-2 sm:pb-10 sm:pt-5">Summary</p>
     <!-- Date -->
-    <div class="flex justify-between pb-5">
+    <div class="flex justify-between gap-4 pb-3 sm:pb-5">
       <p class="self-center">Date:</p>
-      <p class="text-right text-4xl whitespace-no-wrap">{{ date }}</p>
+      <p class="text-right text-2xl sm:text-4xl whitespace-nowrap">{{ date }}</p>
     </div>
 
     <!-- Current value -->
-    <div class="flex justify-between pb-5">
+    <div class="flex justify-between gap-4 pb-3 sm:pb-5">
       <p class="self-center">Current:</p>
-      <Currency class="justify-end text-4xl" :number="worth" :arrow="false" :full="true" />
+      <Currency class="justify-end text-2xl sm:text-4xl" :number="worth" :arrow="false" :full="true" />
     </div>
 
     <!-- Change in value -->
-    <div class="flex justify-between pb-5">
+    <div class="flex justify-between gap-4 pb-3 sm:pb-5">
       <p class="self-center">Change:</p>
       <Currency
-        class="justify-end text-4xl"
+        class="justify-end text-2xl sm:text-4xl"
         v-if="difference"
         :number="difference"
         :arrow="true"
         :full="true"
       />
-      <Currency class="justify-end text-4xl" v-else :number="0" :arrow="false" :full="false" />
+      <Currency class="justify-end text-2xl sm:text-4xl" v-else :number="0" :arrow="false" :full="false" />
     </div>
 
     <!-- Deviation from average change -->
-    <div class="flex justify-between">
+    <div class="flex justify-between gap-4">
       <p class="self-center">Deviation from average:</p>
       <Currency
-        class="justify-end text-4xl"
+        class="justify-end text-2xl sm:text-4xl"
         v-if="difference"
         :number="deviationFromAverageChange"
         :arrow="true"
         :full="true"
       />
-      <Currency class="justify-end text-4xl" v-else :number="0" :arrow="false" :full="false" />
+      <Currency class="justify-end text-2xl sm:text-4xl" v-else :number="0" :arrow="false" :full="false" />
     </div>
   </Card>
 </template>

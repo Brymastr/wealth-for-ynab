@@ -4,7 +4,7 @@
       { 'text-red-600': number < 0, 'text-blue-600': number >= 0 },
       'flex',
       'items-center',
-      'whitespace-no-wrap',
+      'whitespace-nowrap',
     ]"
   >
     <Arrow class="-mx-1" :class="{ hidden: arrow === false }" :direction="number >= 0 ? 'up' : 'down'" />

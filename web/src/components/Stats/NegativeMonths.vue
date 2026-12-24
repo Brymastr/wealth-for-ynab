@@ -1,8 +1,8 @@
 <template>
-  <Card class="flex flex-col text-2xl">
-    <Icon class="text-5xl mb-4" style="transform: scaleY(-1)" />
-    <div class="text-2xl">Negative Months</div>
-    <p class="text-5xl pb-5 text-red-600">{{ value }}</p>
+  <Card class="flex flex-col">
+    <Icon class="text-4xl sm:text-5xl mb-2 sm:mb-4" style="transform: scaleY(-1)" />
+    <div class="text-lg sm:text-2xl leading-snug">Negative Months</div>
+    <p class="text-3xl sm:text-4xl lg:text-5xl pb-3 sm:pb-5 text-red-600">{{ value }}</p>
   </Card>
 </template>
 

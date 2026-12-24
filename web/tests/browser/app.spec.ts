@@ -89,6 +89,10 @@ for (const width of [360, 412]) {
     await page.setViewportSize({ width, height: 900 });
     const cards = page.getByTestId('net-worth-main').locator(':scope > div');
     await expect(cards.first()).toBeVisible();
+    // The graph redraws at the new width a moment after the resize; until then the page scrolls sideways
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width);
     await screenshot(page, `mobile-summary-${width}`);
 
     // A card whose text runs past its edge is wider inside than out
