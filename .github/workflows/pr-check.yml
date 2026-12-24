@@ -81,11 +81,6 @@ jobs:
       - name: Browser checks
         run: npm run test:browser
 
-      # TEMPORARY, removed before merge: prints the phone screenshots so they can be read from the log
-      - name: Print phone screenshots
-        if: always()
-        run: for f in tests/browser/screenshots/mobile-summary-*.png tests/browser/screenshots/net-worth.png; do echo "SHOT $f"; base64 -w0 "$f"; echo; done
-
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
