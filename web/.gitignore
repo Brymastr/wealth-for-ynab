@@ -9,3 +9,8 @@ npm-debug.log*
 *.suo
 *.ntvs*
 *.njsproj
+
+# browser checks
+/test-results
+/playwright-report
+/tests/browser/screenshots
