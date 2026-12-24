@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 // Browser checks, in Chromium, with no YNAB login or API.
 // - "prod" opens the production build (dist, vite preview on 4173) with the dummy data backend switched on in
@@ -6,9 +6,9 @@ import { defineConfig, devices } from '@playwright/test'
 // - "mock" opens the mock data build (dist-mock, on 4174) through its /mock page.
 // Run `npm run build && npm run build:mock` first, then `npm run test:browser`.
 // Screenshots go to tests/browser/screenshots; PR checks upload them as an artifact.
-const prodPort = 4173
-const mockPort = 4174
-const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } }
+const prodPort = 4173;
+const mockPort = 4174;
+const desktop = { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } };
 
 export default defineConfig({
   testDir: './tests/browser',
@@ -25,12 +25,12 @@ export default defineConfig({
   projects: [
     {
       name: 'prod',
-      testIgnore: /mock\.spec\.ts/,
+      testIgnore: /(^|[\\/])mock\.spec\.ts$/,
       use: { ...desktop, baseURL: `http://localhost:${prodPort}` },
     },
     {
       name: 'mock',
-      testMatch: /mock\.spec\.ts/,
+      testMatch: /(^|[\\/])mock\.spec\.ts$/,
       use: { ...desktop, baseURL: `http://localhost:${mockPort}` },
     },
   ],
@@ -49,4 +49,4 @@ export default defineConfig({
       timeout: 60_000,
     },
   ],
-})
+});

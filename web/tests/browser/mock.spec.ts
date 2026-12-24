@@ -17,7 +17,12 @@ async function openMock(page: Page) {
   await fixTheDate(page);
   await page.goto('/mock');
   await expect(page).toHaveURL(/\/app$/, { timeout: 15_000 });
-  await expect(page.getByText('Date Range:')).toBeVisible({ timeout: 15_000 });
+  await netWorthLoaded(page);
+}
+
+// The stat cards show once the plan's net worth has loaded (the Date Range label is hidden on phones).
+async function netWorthLoaded(page: Page) {
+  await expect(page.getByText('Net Change', { exact: true })).toBeVisible({ timeout: 15_000 });
 }
 
 const summary = (page: Page) => page.locator('main section').first();
@@ -38,7 +43,8 @@ test('mock data is the same every time', async ({ page }) => {
   const first = await summary(page).innerText();
 
   await page.goto('/mock');
-  await expect(page.getByText('Date Range:')).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/app$/, { timeout: 15_000 });
+  await netWorthLoaded(page);
   await expect.poll(() => summary(page).innerText()).toBe(first);
 });
 
@@ -56,13 +62,15 @@ test('income page works on mock data', async ({ page }) => {
 
 test('the second sample plan can be picked from Budgets', async ({ page }) => {
   await openMock(page);
+  const household = await summary(page).innerText();
   const nav = page.locator('nav');
   await nav.getByText('Budgets', { exact: true }).click();
   await screenshot(page, 'mock-budgets');
   await page.getByText('Sample Starter Plan').click();
   await page.getByText('Go!').click();
-  await expect(nav.getByText('Sample Starter Plan')).toBeVisible();
-  await expect(page.getByText('Date Range:')).toBeVisible({ timeout: 15_000 });
+  await expect(nav.getByText('Sample Starter Plan', { exact: true }).first()).toBeVisible();
+  await netWorthLoaded(page);
+  await expect.poll(() => summary(page).innerText(), { timeout: 15_000 }).not.toBe(household);
   await screenshot(page, 'mock-starter-plan');
 });
 
