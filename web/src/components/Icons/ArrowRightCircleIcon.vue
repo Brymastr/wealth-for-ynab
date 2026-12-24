@@ -31,7 +31,7 @@ const { size = 'large' } = defineProps<{
 }>();
 </script>
 
-<style scoped lang="postcss">
+<style scoped>
 .parent:hover svg {
   transform: rotate(-90deg);
 }

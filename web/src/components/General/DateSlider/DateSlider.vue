@@ -234,7 +234,7 @@ function showPipDate(index: number) {
 }
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .slider-grid {
   display: grid;
   grid-template-columns: 2rem auto 2.6rem min-content;

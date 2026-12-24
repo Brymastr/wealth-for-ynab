@@ -147,7 +147,7 @@ const graphOptions = computed(() => {
 });
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .line-graph {
   clip-path: inset(8px 0);
 }

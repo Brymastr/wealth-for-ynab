@@ -44,7 +44,7 @@ const netWorthSelected = computed(() => navPage.value === null && route.name ===
 const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 @reference '../../assets/styles/index.css';
 
 .nav-parent {

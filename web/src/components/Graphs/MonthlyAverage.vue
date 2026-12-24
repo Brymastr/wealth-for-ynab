@@ -108,7 +108,7 @@ const options = computed(() => {
 });
 </script>
 
-<style lang="postcss" scoped>
+<style scoped>
 .bar-graph {
   clip-path: inset(8px 0);
 }

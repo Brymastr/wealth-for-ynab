@@ -44,7 +44,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
-<style lang="postcss">
+<style>
 @reference '../../assets/styles/index.css';
 
 nav.open {
