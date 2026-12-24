@@ -31,7 +31,9 @@ const plugins = [Filler];
 // Fades the area under the line from blue to nothing, as on the landing page
 function areaFill(context: ScriptableContext<'line'>) {
   const { ctx, chartArea } = context.chart;
-  if (!chartArea) return 'rgba(96, 165, 250, 0.15)';
+  if (!chartArea || !Number.isFinite(chartArea.top) || !Number.isFinite(chartArea.bottom)) {
+    return 'rgba(96, 165, 250, 0.15)';
+  }
   const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
   gradient.addColorStop(0, 'rgba(96, 165, 250, 0.35)');
   gradient.addColorStop(1, 'rgba(96, 165, 250, 0)');
@@ -106,6 +108,7 @@ const graphOptions = computed(() => {
   const options: ChartOptions = {
     layout: {
       padding: {
+        top: 20,
         right: 10,
         left: 10,
       },

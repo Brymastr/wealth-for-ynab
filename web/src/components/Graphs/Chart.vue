@@ -23,7 +23,7 @@ import {
   type Plugin,
 } from 'chart.js';
 
-import { onMounted, watch } from 'vue';
+import { onBeforeUnmount, onMounted, watch } from 'vue';
 import { GRID, TICK } from '@/colors';
 Chart.register(LinearScale);
 Chart.register(CategoryScale);
@@ -72,6 +72,9 @@ onMounted(() => {
 
   chart = new Chart(props.chartId, chartConfig);
 });
+
+// Charts share one animation loop; a chart left behind on a page that's gone can stall the charts on the next one
+onBeforeUnmount(() => chart?.destroy());
 
 watch(
   () => props.data,
