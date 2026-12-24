@@ -46,12 +46,8 @@ jobs:
               cp shots/* "$GITHUB_WORKSPACE/out/" || true
             )
           }
-          shoot before origin/main
-          shoot bug-before origin/slider-short-plan-fix
-          shoot fix origin/slider-short-plan-fix
-          shoot slider origin/slider-restyle
-          shoot app origin/app-nav-restyle
-          shoot all origin/slider-restyle
+          shoot app-old 4c55b5d
+          shoot app-new origin/app-nav-restyle
           ls out
 
       - name: Commit screenshots
