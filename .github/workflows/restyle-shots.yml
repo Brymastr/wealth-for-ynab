@@ -48,6 +48,7 @@ jobs:
           }
           shoot before origin/main
           shoot bug-before origin/slider-short-plan-fix
+          shoot fix origin/slider-short-plan-fix
           shoot slider origin/slider-restyle
           shoot app origin/app-nav-restyle
           shoot all origin/slider-restyle
