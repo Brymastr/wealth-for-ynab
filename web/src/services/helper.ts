@@ -1,5 +1,3 @@
-import numeral from 'numeral';
-import { formatToTimeZone } from 'date-fns-timezone';
 import {
   differenceInHours,
   differenceInMinutes,
@@ -56,26 +54,45 @@ export function isSameDay(d1: Date, d2: Date) {
 }
 
 export function formatEndOfMonth(str?: string | null) {
-  const date = new Date(str ?? '');
-  const dateFormatted = formatToTimeZone(date, 'YYYY-MM-DD', {
-    timeZone: 'UTC',
-  });
+  // YYYY-MM-DD of the date in UTC
+  const dateFormatted = new Date(str ?? '').toISOString().substring(0, 10);
   const days = daysInMonth(dateFormatted);
   const end = `${dateFormatted.substring(0, 8)}${days}`;
 
   return end;
 }
 
+// halfCeil rounds -1234.5 to -1234, matching how amounts were shown before.
+// Browsers without roundingMode ignore it and round half away from zero instead.
+const currencyOptions: Intl.NumberFormatOptions = {
+  style: 'currency',
+  currency: 'USD',
+  roundingMode: 'halfCeil',
+};
+
+// A small negative amount that rounds to zero shows as $0, not -$0
+function dropNegativeZero(formatted: string) {
+  return formatted.replace(/^-(\$0(\.00)?)$/, '$1');
+}
+const wholeDollars = new Intl.NumberFormat('en-US', { ...currencyOptions, maximumFractionDigits: 0 });
+const compactDollars = new Intl.NumberFormat('en-US', {
+  ...currencyOptions,
+  notation: 'compact',
+  maximumFractionDigits: 0,
+});
+const dollarsAndCents = new Intl.NumberFormat('en-US', currencyOptions);
+
+/** Whole dollars, abbreviated from 10,000 ($12k, $2m) unless full is set. */
 export function formatCurrency(number: number | string, full = false) {
   if (typeof number === 'string') number = parseFloat(number);
-  if (full || Math.abs(number) < 10000) return numeral(number).format('$0,00');
-  else return numeral(number).format('$0a');
+  if (full || Math.abs(number) < 10000) return dropNegativeZero(wholeDollars.format(number));
+  else return compactDollars.format(number).toLowerCase();
 }
 
 /** Currency with cents, for single deposits such as a paycheque. */
 export function formatCurrencyCents(number: number | string) {
   if (typeof number === 'string') number = parseFloat(number);
-  return numeral(number).format('$0,0.00');
+  return dropNegativeZero(dollarsAndCents.format(number));
 }
 
 export function isBetween(test: Date, start: Date, end: Date) {
