@@ -1,8 +1,12 @@
 <template>
-  <Card class="flex flex-col text-2xl">
-    <Icon class="text-5xl mb-4" />
-    <div class="text-2xl">Worst Month</div>
-    <Currency class="text-5xl pb-5" :number="value" />
+  <Card class="@container flex flex-col">
+    <Icon class="text-4xl sm:text-5xl mb-2 sm:mb-4" />
+    <div class="stat-title" data-testid="stat-title">Worst Month</div>
+    <Currency
+      data-testid="stat-value"
+      class="mt-auto text-3xl sm:text-4xl lg:text-5xl pb-3 sm:pb-5"
+      :number="value"
+    />
   </Card>
 </template>
 

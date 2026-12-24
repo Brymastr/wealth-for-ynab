@@ -111,3 +111,16 @@
     border-color: var(--color-gray-200, currentcolor);
   }
 }
+
+@layer components {
+  /*
+    Stat card titles stay on one line at one size across every card. The size follows the card's
+    width (each stat card is a size container), so all cards in the grid get the same size, set
+    so the longest title, "Negative Months", fits: 7 to 8em wide depending on the font, so 12cqi.
+  */
+  .stat-title {
+    white-space: nowrap;
+    line-height: 1.375;
+    font-size: clamp(0.75rem, 12cqi, 1.5rem);
+  }
+}

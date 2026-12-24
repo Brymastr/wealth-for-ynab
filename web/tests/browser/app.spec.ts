@@ -82,3 +82,61 @@ test('mobile nav opens its links', async ({ page }) => {
   await expect(nav.getByText('Income', { exact: true })).toBeVisible();
   await screenshot(page, 'mobile-nav');
 });
+
+for (const width of [360, 412, 768, 1280]) {
+  test(`net worth summary and stat cards fit a ${width}px wide screen`, async ({ page }) => {
+    await openNetWorth(page);
+    await page.setViewportSize({ width, height: 900 });
+    const cards = page.getByTestId('net-worth-main').locator(':scope > div');
+    await expect(cards.first()).toBeVisible();
+    // The graph redraws at the new width a moment after the resize; until then the page scrolls sideways
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width);
+    await screenshot(page, `summary-cards-${width}`);
+
+    // A card whose text runs past its edge is wider inside than out
+    const overflowing = await cards.evaluateAll(els =>
+      els
+        .filter(el => el.scrollWidth > el.clientWidth + 1)
+        .map(el => (el.textContent ?? '').replace(/\s+/g, ' ').trim()),
+    );
+    expect(overflowing, 'cards whose text runs past their edge').toEqual([]);
+
+    // Every stat title fits on one line, and all of them are the same size
+    const titles = await page.getByTestId('stat-title').evaluateAll(els =>
+      els.map(el => {
+        const style = getComputedStyle(el);
+        return {
+          text: el.textContent?.trim(),
+          fontSize: style.fontSize,
+          fits: el.scrollWidth <= el.clientWidth + 1,
+          oneLine: el.getBoundingClientRect().height < parseFloat(style.lineHeight) * 1.5,
+        };
+      }),
+    );
+    expect(titles).toHaveLength(6);
+    expect(
+      titles.filter(t => !t.fits || !t.oneLine).map(t => t.text),
+      'titles that wrap or overflow',
+    ).toEqual([]);
+    // Cards can differ in width by a fraction of a pixel, and their titles' sizes with them
+    const sizes = titles.map(t => parseFloat(t.fontSize));
+    expect(Math.max(...sizes) - Math.min(...sizes), 'difference in title sizes (px)').toBeLessThan(0.5);
+
+    // Stat values in the same row sit at the same height
+    const values = await page.getByTestId('stat-value').evaluateAll(els =>
+      els.map(el => ({
+        cardTop: el.parentElement!.getBoundingClientRect().top,
+        top: el.getBoundingClientRect().top,
+      })),
+    );
+    for (const value of values) {
+      const row = values.filter(other => Math.abs(other.cardTop - value.cardTop) < 1);
+      expect(
+        Math.max(...row.map(v => v.top)) - Math.min(...row.map(v => v.top)),
+        'value heights in a row',
+      ).toBeLessThan(1);
+    }
+  });
+}
