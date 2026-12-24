@@ -1,17 +1,8 @@
 <template>
-  <nav class="
-      fixed
-      top-0
-      w-full
-      transition-height
-      duration-300
-      ease-in-out
-      bg-gray-800
-      text-gray-300
-      font-thin
-      overflow-y-hidden
-      z-30
-    " :class="navVisibility">
+  <nav
+    class="fixed top-0 w-full transition-height duration-300 ease-in-out bg-gray-800 text-gray-300 font-thin overflow-y-hidden z-30"
+    :class="navVisibility"
+  >
     <DesktopNav v-if="width > 640" />
     <MobileNav v-else />
   </nav>
@@ -27,9 +18,12 @@ import useBackend from '@/composables/backend';
 const { activeBackend } = useBackend();
 const { firstUse, navVisibility } = useNav();
 
-watch(() => activeBackend?.value.isThereASelectedBudget.value, (newValue) => {
-  if (newValue === false) firstUse()
-})
+watch(
+  () => activeBackend?.value.isThereASelectedBudget.value,
+  newValue => {
+    if (newValue === false) firstUse();
+  },
+);
 
 if (!activeBackend?.value?.isThereASelectedBudget.value) {
   firstUse();

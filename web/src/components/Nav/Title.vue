@@ -9,5 +9,5 @@ import useBackend from '@/composables/backend';
 import { computed } from 'vue';
 
 const { activeBackend } = useBackend();
-const name = computed(() => activeBackend.value.selectedBudgetName.value)
+const name = computed(() => activeBackend.value.selectedBudgetName.value);
 </script>

@@ -3,13 +3,22 @@
     <!-- headline numbers -->
     <Kpi label="All-time total" :value="short(summary.allTime)" :detail="`Since ${firstDate}`" />
     <Kpi :label="`${currentYear} so far`" :value="short(summary.thisYear)" />
-    <Kpi label="Latest paycheque" :value="summary.latest ? cents(summary.latest.amount) : '–'"
-      :detail="latestDetail" />
-    <Kpi :label="`Avg paycheque ${currentYear}`"
+    <Kpi
+      label="Latest paycheque"
+      :value="summary.latest ? cents(summary.latest.amount) : '–'"
+      :detail="latestDetail"
+    />
+    <Kpi
+      :label="`Avg paycheque ${currentYear}`"
       :value="summary.averageRegularThisYear === null ? '–' : cents(summary.averageRegularThisYear)"
-      :detail="`Untagged paycheques from ${props.primaryName}`" />
-    <Kpi class="col-span-2 xl:col-span-1" :label="comparisonLabel" :value="comparisonValue"
-      :detail="comparisonDetail" />
+      :detail="`Untagged paycheques from ${props.primaryName}`"
+    />
+    <Kpi
+      class="col-span-2 xl:col-span-1"
+      :label="comparisonLabel"
+      :value="comparisonValue"
+      :detail="comparisonDetail"
+    />
 
     <!-- charts -->
     <IncomeByYearGraph class="col-span-2 xl:col-span-2" :years="summary.years" />
@@ -58,7 +67,11 @@ const comparison = computed(() => {
   const first = props.summary.firstYear;
   const now = props.summary.averageRegularThisYear;
   if (!first || first.year === currentYear || first.averageRegular === null || now === null) return null;
-  return { year: first.year, change: (now - first.averageRegular) / first.averageRegular, from: first.averageRegular };
+  return {
+    year: first.year,
+    change: (now - first.averageRegular) / first.averageRegular,
+    from: first.averageRegular,
+  };
 });
 
 const comparisonLabel = computed(() =>
@@ -72,6 +85,8 @@ const comparisonValue = computed(() => {
 });
 
 const comparisonDetail = computed(() =>
-  comparison.value ? `${comparison.value.year} average was ${cents(comparison.value.from)}` : 'Needs a second year',
+  comparison.value
+    ? `${comparison.value.year} average was ${cents(comparison.value.from)}`
+    : 'Needs a second year',
 );
 </script>

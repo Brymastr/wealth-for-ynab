@@ -1,6 +1,7 @@
 <template>
   <div
-    class="h-screen bg-gray-800 text-white text-2xl uppercase whitespace-nowrap flex flex-col text-center justify-center">
+    class="h-screen bg-gray-800 text-white text-2xl uppercase whitespace-nowrap flex flex-col text-center justify-center"
+  >
     <span>{{ text }}</span>
   </div>
 </template>
@@ -20,9 +21,11 @@ const { setToken, setExpiration } = useSession();
 const loginStatus = ref<LoginStatus>('loggedOut');
 const text = computed(() => {
   switch (loginStatus.value) {
-    case 'loggedIn': return 'Success!'
+    case 'loggedIn':
+      return 'Success!';
     case 'loggedOut':
-    default: return 'Logging in...'
+    default:
+      return 'Logging in...';
   }
 });
 
@@ -31,7 +34,7 @@ const override = ref(false);
 function loggedIn(sessionToken: string, sessionExpiration: number) {
   setToken(sessionToken);
   setExpiration(sessionExpiration);
-  loginStatus.value = 'loggedIn'
+  loginStatus.value = 'loggedIn';
 
   setTimeout(() => router.push('/app'), 1500);
 }
@@ -51,5 +54,4 @@ onMounted(async () => {
     setTimeout(ynabLogin, 1000);
   }
 });
-
 </script>

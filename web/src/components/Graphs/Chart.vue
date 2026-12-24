@@ -36,12 +36,12 @@ Chart.register(Tooltip);
 Chart.register(Legend);
 
 const props = defineProps<{
-  data: ChartData,
-  chartId: string,
-  options: ChartOptions,
+  data: ChartData;
+  chartId: string;
+  options: ChartOptions;
   type: ChartType;
-  plugins?: Plugin[],
-}>()
+  plugins?: Plugin[];
+}>();
 
 let chart: Chart;
 

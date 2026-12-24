@@ -8,17 +8,18 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { WorthDate } from '@/types'; import Currency from '@/components/General/Currency.vue';
-import Card from '@/components/General/Card.vue'
-import Icon from '~icons/ri/currency-line'
+import type { WorthDate } from '@/types';
+import Currency from '@/components/General/Currency.vue';
+import Card from '@/components/General/Card.vue';
+import Icon from '~icons/ri/currency-line';
 
 const props = defineProps<{
-  netWorth: WorthDate[],
-}>()
+  netWorth: WorthDate[];
+}>();
 
 const value = computed(() => {
   const first = props.netWorth[0]?.worth ?? 0;
   const last = props.netWorth[props.netWorth.length - 1]?.worth ?? 0;
   return last - first;
-})
+});
 </script>

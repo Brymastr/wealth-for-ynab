@@ -10,12 +10,12 @@
 import { computed } from 'vue';
 import Currency from '@/components/General/Currency.vue';
 import type { WorthDate } from '@/types';
-import Card from '@/components/General/Card.vue'
-import Icon from '~icons/radix-icons/pin-top'
+import Card from '@/components/General/Card.vue';
+import Icon from '~icons/radix-icons/pin-top';
 
 const props = defineProps<{
-  netWorth: WorthDate[],
-}>()
+  netWorth: WorthDate[];
+}>();
 
 const diffs = computed(() => {
   const amounts = props.netWorth.map(({ worth }) => worth);

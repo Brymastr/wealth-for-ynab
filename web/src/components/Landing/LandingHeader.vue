@@ -1,4 +1,3 @@
-
 <template>
   <section class="bg-gray-900 mb-20 h-screen min-h-540 md:h-screen-1/2">
     <div class="lg:container mx-auto px-5 h-full flex flex-col">
@@ -19,10 +18,16 @@
 
           <!-- mobile signup / login -->
           <div class="sm:hidden text-center w-full mx-auto">
-            <a class="inline-block p-4 mx-5 mb-5 leading-none rounded border border-blue-400 w-11/12"
-              :href="ynabReferral">Sign up for YNAB</a>
-            <a class="text-gray-800 inline-block p-4 mx-5 leading-none rounded bg-blue-400 w-11/12"
-              href="/login">Login</a>
+            <a
+              class="inline-block p-4 mx-5 mb-5 leading-none rounded border border-blue-400 w-11/12"
+              :href="ynabReferral"
+              >Sign up for YNAB</a
+            >
+            <a
+              class="text-gray-800 inline-block p-4 mx-5 leading-none rounded bg-blue-400 w-11/12"
+              href="/login"
+              >Login</a
+            >
           </div>
         </div>
       </header>
@@ -56,11 +61,10 @@ import useSettings from '@/composables/settings';
 import { ynabReferral } from '@/api/constants';
 
 const props = defineProps<{
-  data: ChartData,
-  options: ChartOptions,
-}>()
+  data: ChartData;
+  options: ChartOptions;
+}>();
 
 const { state: settings } = useSettings();
 const brynab = computed(() => settings.brynab);
-
 </script>

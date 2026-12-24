@@ -1,7 +1,7 @@
 export enum LoadingStatus {
-  'loading',
-  'complete',
-  'ready',
+  loading,
+  complete,
+  ready,
 }
 
 export enum BackendType {

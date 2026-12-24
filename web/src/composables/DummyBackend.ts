@@ -37,7 +37,6 @@ export class DummyBackend extends BaseBackend implements IBackend {
     this.createOrUpdateBudget(budgets[0]);
     this.createOrUpdateBudget(budgets[1]);
 
-
     this.setLoadingBudgets(LoadingStatus.complete);
     this.setBudgetsUpdatedAt();
   }
@@ -63,7 +62,7 @@ export class DummyBackend extends BaseBackend implements IBackend {
 
     const budget = this.getBudgetById(budgetId) as Budget;
     const dateList = createDateList(monthlyNetWorth);
-    this.setBudgetDateRange({ startIndex: 0, endIndex: dateList.length - 1 })
+    this.setBudgetDateRange({ startIndex: 0, endIndex: dateList.length - 1 });
 
     const defaultStartDate = new Date(dateList[0]);
     const lastDayOfBudget = new Date(dateList[dateList.length - 1]);

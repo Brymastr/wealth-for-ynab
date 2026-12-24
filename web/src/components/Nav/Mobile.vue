@@ -36,7 +36,8 @@ export default defineComponent({
   name: 'Mobile',
   components: { NavTitle, NavItem, Expanded, Logo },
   setup() {
-    const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout, toggleMobileNav } = useNav();
+    const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout, toggleMobileNav } =
+      useNav();
     const route = useRoute();
 
     const settingsSelected = computed(() => navPage.value === 'settings');

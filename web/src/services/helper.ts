@@ -90,7 +90,7 @@ export function createDateList(input: WorthDate[]) {
 }
 
 const TimeUnits = ['year', 'month', 'week', 'day', 'hour', 'minute'] as const;
-type UnitOfTime = typeof TimeUnits[number];
+type UnitOfTime = (typeof TimeUnits)[number];
 
 export function diffX(date: Date, unit: UnitOfTime) {
   const now = new Date();

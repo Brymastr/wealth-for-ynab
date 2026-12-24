@@ -15,8 +15,8 @@ import type { WorthDate } from '@/types';
 import { computed } from 'vue';
 
 const props = defineProps<{
-  netWorth: WorthDate[],
-}>()
+  netWorth: WorthDate[];
+}>();
 
 const diffs = computed(() => {
   const amounts = props.netWorth.map(({ worth }) => worth);
@@ -29,5 +29,4 @@ const diffs = computed(() => {
 
 const best = computed(() => Math.max(...diffs.value));
 const worst = computed(() => Math.min(...diffs.value));
-
 </script>

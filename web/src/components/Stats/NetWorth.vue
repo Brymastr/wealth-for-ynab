@@ -17,7 +17,6 @@ import PositiveNegative from '@/components/Stats/PositiveNegative.vue';
 import BestWorst from '@/components/Stats/BestWorst.vue';
 
 const props = defineProps<{
-  netWorth: WorthDate[],
-}>()
-
+  netWorth: WorthDate[];
+}>();
 </script>

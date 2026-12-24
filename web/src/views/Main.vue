@@ -11,12 +11,12 @@
 </template>
 
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterView } from 'vue-router';
 import Nav from '@/components/Nav/Nav.vue';
 </script>
 
 <style lang="postcss">
 html {
-  @apply bg-gray-300
+  @apply bg-gray-300;
 }
 </style>

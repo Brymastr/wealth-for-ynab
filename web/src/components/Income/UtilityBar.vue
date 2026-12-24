@@ -5,16 +5,28 @@
         <!-- sources -->
         <div class="flex flex-wrap items-center gap-2 text-lg">
           <span>Income from</span>
-          <button v-for="source of sources" :key="source.payeeId" type="button"
+          <button
+            v-for="source of sources"
+            :key="source.payeeId"
+            type="button"
             class="rounded-full border border-white px-3 py-0.5 transition-colors"
             :class="isSelected(source.payeeId) ? 'bg-white text-blue-600' : 'bg-transparent text-white'"
-            :title="`${source.deposits} deposits, ${cadenceLabel[source.cadence]}`" @click="toggleSource(source.payeeId)">
+            :title="`${source.deposits} deposits, ${cadenceLabel[source.cadence]}`"
+            @click="toggleSource(source.payeeId)"
+          >
             {{ source.payeeName }}
           </button>
         </div>
 
-        <ReloadIcon class="h-full items-center" id="reload-income" :rotate="spinLoadingIcon" :ready="ready"
-          :action="reload" size="small">{{ spinLoadingIcon ? 'Loading...' : reloadText }}</ReloadIcon>
+        <ReloadIcon
+          class="h-full items-center"
+          id="reload-income"
+          :rotate="spinLoadingIcon"
+          :ready="ready"
+          :action="reload"
+          size="small"
+          >{{ spinLoadingIcon ? 'Loading...' : reloadText }}</ReloadIcon
+        >
       </div>
     </div>
   </div>

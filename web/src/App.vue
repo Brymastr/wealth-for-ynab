@@ -4,13 +4,11 @@
 </template>
 
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { RouterView } from 'vue-router';
 import useShortcuts from '@/composables/shortcuts';
-import DebugComponent from '@/components/General/Debug.vue'
-import useSettings from '@/composables/settings'
-
+import DebugComponent from '@/components/General/Debug.vue';
+import useSettings from '@/composables/settings';
 
 useShortcuts();
-const { isDebug } = useSettings()
-
+const { isDebug } = useSettings();
 </script>

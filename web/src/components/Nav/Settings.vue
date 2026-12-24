@@ -1,18 +1,6 @@
 <template>
   <div
-    class="
-      flex flex-col
-      sm:flex-row
-      items-stretch
-      justify-end
-      divide-y-2
-      sm:divide-y-0 sm:divide-x-2
-      divide-blue-400
-      w-full
-      mx-auto
-      sm:w-min
-      overflow-x-hidden
-    "
+    class="flex flex-col sm:flex-row items-stretch justify-end divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-blue-400 w-full mx-auto sm:w-min overflow-x-hidden"
   >
     <!-- left side -->
     <div class="flex sm:flex-col items-end justify-between sm:pr-3 pb-3 sm:pb-0 px-3">

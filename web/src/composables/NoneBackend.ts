@@ -7,16 +7,16 @@ class NoneBackend extends BaseBackend implements IBackend {
     super(BackendType.none);
   }
   loadBudgets(): Promise<void> {
-    console.error('Method not implemented.')
-    return Promise.resolve()
+    console.error('Method not implemented.');
+    return Promise.resolve();
   }
   loadNetWorth(): Promise<void> {
-    console.error('Method not implemented.')
-    return Promise.resolve()
+    console.error('Method not implemented.');
+    return Promise.resolve();
   }
   loadIncome(): Promise<void> {
-    console.error('Method not implemented.')
-    return Promise.resolve()
+    console.error('Method not implemented.');
+    return Promise.resolve();
   }
 }
 

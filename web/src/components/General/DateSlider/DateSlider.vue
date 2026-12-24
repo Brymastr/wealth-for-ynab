@@ -2,12 +2,24 @@
   <div class="slider-grid mt-3">
     <div class="slider w-full flex flex-col justify-center relative" ref="slider">
       <div class="h-2 bg-gray-500"></div>
-      <div class="absolute bg-blue-400 h-2" :style="{ left: `${thumb1Position}px`, width: `${middleWidth}px` }">
-      </div>
-      <DateSliderThumb id="left-slider-item" ref="sliderItemLeft" side="left" :position="thumb1Position"
-        :text="thumb1Date" />
-      <DateSliderThumb id="right-slider-item" ref="sliderItemRight" side="right" :position="thumb2Position"
-        :text="thumb2Date" />
+      <div
+        class="absolute bg-blue-400 h-2"
+        :style="{ left: `${thumb1Position}px`, width: `${middleWidth}px` }"
+      ></div>
+      <DateSliderThumb
+        id="left-slider-item"
+        ref="sliderItemLeft"
+        side="left"
+        :position="thumb1Position"
+        :text="thumb1Date"
+      />
+      <DateSliderThumb
+        id="right-slider-item"
+        ref="sliderItemRight"
+        side="right"
+        :position="thumb2Position"
+        :text="thumb2Date"
+      />
     </div>
     <div class="buttons flex items-center whitespace-nowrap">
       <DateSliderButton @click="setMonths(3)">3M</DateSliderButton>
@@ -17,16 +29,28 @@
     </div>
     <div class="pips text-gray-700 flex flex-col" ref="pips">
       <div class="h-3 flex justify-between w-full">
-        <div class="border-r-2 border-gray-500 h-1 transition-height" v-for="date, index in props.dates" :key="date"
-          :class="{ 'h-full': highlightPip(index) }"></div>
+        <div
+          class="border-r-2 border-gray-500 h-1 transition-height"
+          v-for="(date, index) in props.dates"
+          :key="date"
+          :class="{ 'h-full': highlightPip(index) }"
+        ></div>
       </div>
       <div class="h-full w-full relative">
-        <div class="date-pips absolute flex justify-between"
-          :style="{ width: `calc(${sliderWidth}px + 1.8rem)`, left: '-1.5rem' }">
-          <div class="h-full text-center whitespace-nowrap text-xs" v-for="date, index in props.dates" :key="date">
-            <div class="absolute" :class="{ 'font-bold': highlightPip(index), 'invisible': !showPipDate(index) }">{{
-              getYearMonth(date)
-            }}
+        <div
+          class="date-pips absolute flex justify-between"
+          :style="{ width: `calc(${sliderWidth}px + 1.8rem)`, left: '-1.5rem' }"
+        >
+          <div
+            class="h-full text-center whitespace-nowrap text-xs"
+            v-for="(date, index) in props.dates"
+            :key="date"
+          >
+            <div
+              class="absolute"
+              :class="{ 'font-bold': highlightPip(index), invisible: !showPipDate(index) }"
+            >
+              {{ getYearMonth(date) }}
             </div>
           </div>
         </div>
@@ -43,23 +67,26 @@ import DateSliderThumb from './DateSliderThumb.vue';
 import DateSliderButton from './DateSliderButton.vue';
 
 type Props = {
-  dates: string[]
-  selectedStartIndex: number
-  selectedEndIndex: number
-  visible?: boolean
-}
+  dates: string[];
+  selectedStartIndex: number;
+  selectedEndIndex: number;
+  visible?: boolean;
+};
 
-const props = withDefaults(defineProps<Props>(), { dates: () => [], visible: false })
+const props = withDefaults(defineProps<Props>(), { dates: () => [], visible: false });
 
-const emit = defineEmits(['dateSelected'])
+const emit = defineEmits(['dateSelected']);
 
-const pips = ref<HTMLElement | null>()
-const startIndex = ref(props.selectedStartIndex)
-const endIndex = ref(props.selectedEndIndex)
-const minMonths = 2
-watch([startIndex, endIndex], dateSelected)
-watch(() => props.visible, (newVisibility) =>
-  newVisibility && nextTick(setWidth), { flush: 'post', })
+const pips = ref<HTMLElement | null>();
+const startIndex = ref(props.selectedStartIndex);
+const endIndex = ref(props.selectedEndIndex);
+const minMonths = 2;
+watch([startIndex, endIndex], dateSelected);
+watch(
+  () => props.visible,
+  newVisibility => newVisibility && nextTick(setWidth),
+  { flush: 'post' },
+);
 
 function dateSelected() {
   const dateRange: DateRangeIndices = {
@@ -70,75 +97,73 @@ function dateSelected() {
   emit('dateSelected', dateRange);
 }
 
-const clientWidth = ref(document.querySelector('html')?.clientWidth)
-const slider = ref<HTMLElement | null>(null)
-const sliderWidth = ref(0)
-const sliderLeft = ref(0)
-let selectedItem: HTMLElement | null
+const clientWidth = ref(document.querySelector('html')?.clientWidth);
+const slider = ref<HTMLElement | null>(null);
+const sliderWidth = ref(0);
+const sliderLeft = ref(0);
+let selectedItem: HTMLElement | null;
 
-const sliderItemLeft = ref<{ thumb: HTMLElement } | null>(null)
-const sliderItemRight = ref<{ thumb: HTMLElement } | null>(null)
+const sliderItemLeft = ref<{ thumb: HTMLElement } | null>(null);
+const sliderItemRight = ref<{ thumb: HTMLElement } | null>(null);
 
-const thumb1Position = computed(() => calculatePosition(startIndex.value))
-const thumb1Date = computed(() => getYearMonth(props.dates[startIndex.value]))
-const thumb2Position = computed(() => calculatePosition(endIndex.value))
-const thumb2Date = computed(() => getYearMonth(props.dates[endIndex.value]))
-const middleWidth = computed(() => thumb2Position.value - thumb1Position.value)
+const thumb1Position = computed(() => calculatePosition(startIndex.value));
+const thumb1Date = computed(() => getYearMonth(props.dates[startIndex.value]));
+const thumb2Position = computed(() => calculatePosition(endIndex.value));
+const thumb2Date = computed(() => getYearMonth(props.dates[endIndex.value]));
+const middleWidth = computed(() => thumb2Position.value - thumb1Position.value);
 
-
-let allowMove = true
-let allowResize = true
+let allowMove = true;
+let allowResize = true;
 
 function dragStart(event: MouseEvent) {
   event.preventDefault();
-  selectedItem = event.target as HTMLElement
-  const parent = sliderItemRight.value?.thumb.parentElement as HTMLElement
-  clientWidth.value = document.querySelector('html')?.clientWidth as number
-  sliderWidth.value = parent.offsetWidth
-  sliderLeft.value = parent.offsetLeft
+  selectedItem = event.target as HTMLElement;
+  const parent = sliderItemRight.value?.thumb.parentElement as HTMLElement;
+  clientWidth.value = document.querySelector('html')?.clientWidth as number;
+  sliderWidth.value = parent.offsetWidth;
+  sliderLeft.value = parent.offsetLeft;
 
   document.onmouseup = closeDragElement;
   document.onmousemove = elementDrag;
 }
 
 function calculateIndex(clientX: number): number {
-  const x = clientX - sliderLeft.value
-  const items = props.dates.length
-  const itemSize = sliderWidth.value / (items - 1)
-  if (x <= 0) return 0
-  else if (x >= sliderWidth.value - 1) return items - 1
-  const rounded = Math.round((x) / itemSize) * itemSize
-  const index = Math.round(rounded / itemSize)
-  if (index > items - 1) return items - 1
-  return index
+  const x = clientX - sliderLeft.value;
+  const items = props.dates.length;
+  const itemSize = sliderWidth.value / (items - 1);
+  if (x <= 0) return 0;
+  else if (x >= sliderWidth.value - 1) return items - 1;
+  const rounded = Math.round(x / itemSize) * itemSize;
+  const index = Math.round(rounded / itemSize);
+  if (index > items - 1) return items - 1;
+  return index;
 }
 
 function calculatePosition(index: number) {
-  const items = props.dates.length
-  const itemSize = sliderWidth.value / (items - 1)
-  return index * itemSize
+  const items = props.dates.length;
+  const itemSize = sliderWidth.value / (items - 1);
+  return index * itemSize;
 }
 
 function elementDrag(event: MouseEvent) {
-  event.preventDefault()
-  if (!allowMove) return
-  allowMove = false
-  setTimeout(() => allowMove = true, 30)
+  event.preventDefault();
+  if (!allowMove) return;
+  allowMove = false;
+  setTimeout(() => (allowMove = true), 30);
 
-  const index = calculateIndex(event.clientX)
+  const index = calculateIndex(event.clientX);
 
   if (selectedItem?.id === 'left-slider-item') {
     if (index < endIndex.value - minMonths) {
       if (index !== startIndex.value) {
-        startIndex.value = index
+        startIndex.value = index;
       }
     }
   } else if (selectedItem?.id === 'right-slider-item') {
     if (index > startIndex.value + minMonths) {
       if (index !== endIndex.value) {
-        endIndex.value = index
+        endIndex.value = index;
       }
-
     }
   }
 }
@@ -147,65 +172,65 @@ function closeDragElement() {
   // stop moving when mouse button is released
   document.onmouseup = null;
   document.onmousemove = null;
-  selectedItem = null
+  selectedItem = null;
 }
 
 function setWidth() {
-  sliderWidth.value = slider.value?.offsetWidth as number
-  sliderLeft.value = slider.value?.offsetLeft as number
+  sliderWidth.value = slider.value?.offsetWidth as number;
+  sliderLeft.value = slider.value?.offsetLeft as number;
 }
 
 function onResize() {
-  if (!allowResize) return
-  allowResize = false
-  setTimeout(() => allowResize = true, 100)
+  if (!allowResize) return;
+  allowResize = false;
+  setTimeout(() => (allowResize = true), 100);
 
-  setWidth()
+  setWidth();
 }
 
 function start() {
   if (sliderItemRight.value !== null) {
-    sliderItemRight.value.thumb.onmousedown = dragStart
+    sliderItemRight.value.thumb.onmousedown = dragStart;
   }
   if (sliderItemLeft.value !== null) {
-    sliderItemLeft.value.thumb.onmousedown = dragStart
+    sliderItemLeft.value.thumb.onmousedown = dragStart;
   }
 
-  setWidth()
+  setWidth();
 
   window.addEventListener('resize', onResize);
 }
 
-onMounted(start)
+onMounted(start);
 
 function setMonths(months?: number) {
   if (months === undefined) {
-    startIndex.value = 0
-    endIndex.value = props.dates.length - 1
+    startIndex.value = 0;
+    endIndex.value = props.dates.length - 1;
   } else {
-    startIndex.value = props.dates.length - months - 1
-    endIndex.value = props.dates.length - 1
+    startIndex.value = props.dates.length - months - 1;
+    endIndex.value = props.dates.length - 1;
   }
 }
 
 function highlightPip(index: number) {
-  return index === startIndex.value || index === endIndex.value
+  return index === startIndex.value || index === endIndex.value;
 }
 
 function showPipDate(index: number) {
-  const items = props.dates.length
-  const width = sliderWidth.value
-  let show = false
-  if (index === 0 || index === items - 1) show = true
+  const items = props.dates.length;
+  const width = sliderWidth.value;
+  let show = false;
+  if (index === 0 || index === items - 1) show = true;
   else {
     if (width >= 500 && items >= 30) {
-      if (items % 6 <= 3 && index % 6 === 0) show = true
-      else if (items % 4 <= 2 && index % 4 === 0) show = true
+      if (items % 6 <= 3 && index % 6 === 0) show = true;
+      else if (items % 4 <= 2 && index % 4 === 0) show = true;
     } else {
-      show = index + 1 === Math.round(items / 2)
+      show = index + 1 === Math.round(items / 2);
     }
   }
-  return show
+  return show;
 }
 </script>
 
@@ -215,8 +240,8 @@ function showPipDate(index: number) {
   grid-template-columns: 2rem auto 2.6rem min-content;
   grid-template-rows: 2rem 2rem;
   grid-template-areas:
-    ". slider . buttons"
-    ". pips . .";
+    '. slider . buttons'
+    '. pips . .';
 }
 
 .space {
@@ -238,8 +263,8 @@ function showPipDate(index: number) {
 .date-pips {
   flex: 1 1 0;
 
-  >div {
-    width: 3rem
+  > div {
+    width: 3rem;
   }
 }
 </style>

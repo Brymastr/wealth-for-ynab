@@ -1,11 +1,16 @@
 <template>
   <Card>
-    <LineGraph chart-id="monthly-net-worth-graph" class="cursor-pointer" :data="graphData" :options="graphOptions" />
+    <LineGraph
+      chart-id="monthly-net-worth-graph"
+      class="cursor-pointer"
+      :data="graphData"
+      :options="graphOptions"
+    />
   </Card>
 </template>
 
 <script setup lang="ts">
-import Card from '@/components/General/Card.vue'
+import Card from '@/components/General/Card.vue';
 import LineGraph from '@/components/Graphs/LineGraph.vue';
 import { formatCurrency, formatDate } from '../../services/helper';
 import type { ChartData, ChartOptions, ChartDataset, ChartEvent, ActiveElement } from 'chart.js';
@@ -13,14 +18,12 @@ import { BLUE } from '../../colors';
 import { computed, ref } from 'vue';
 import type { WorthDate } from '@/types';
 
-
 const props = defineProps<{
-  netWorth: WorthDate[],
-  changeGraph?: boolean,
-}>()
+  netWorth: WorthDate[];
+  changeGraph?: boolean;
+}>();
 
-const emit = defineEmits(['dateHighlighted'])
-
+const emit = defineEmits(['dateHighlighted']);
 
 const selectedDate = ref<WorthDate>(props.netWorth[props.netWorth.length - 1]);
 const selectedDateIndex = ref<number>(props.netWorth.length - 1);
@@ -75,7 +78,6 @@ const graphData = computed(() => {
 });
 
 const graphOptions = computed(() => {
-
   const options: ChartOptions = {
     layout: {
       padding: {
@@ -129,6 +131,4 @@ const graphOptions = computed(() => {
 
   return options;
 });
-
-
 </script>
