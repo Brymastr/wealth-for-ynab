@@ -52,6 +52,8 @@
           </p>
         </Card>
 
+        <Questrade />
+
         <p v-if="isSample" class="text-sm text-slate-500">
           Mock mode: these trades are made up, and changes stay in this browser.
           <button type="button" class="text-blue-300 underline hover:text-blue-200" @click="resetSample">
@@ -79,6 +81,7 @@ import Ledger from '@/components/Gains/Ledger.vue';
 import Years from '@/components/Gains/Years.vue';
 import TxForm from '@/components/Gains/TxForm.vue';
 import ImportBox from '@/components/Gains/ImportBox.vue';
+import Questrade from '@/components/Gains/Questrade.vue';
 
 const { activeBackendType } = useBackend();
 const { list, transactions, loaded, loadFailed, saveFailed, ratesFailed, isSample, load, resetSample } =

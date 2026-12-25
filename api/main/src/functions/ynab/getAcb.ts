@@ -16,7 +16,7 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
   if (!user?.HashKey) throw { code: 401, message: 'Invalid session token' };
   const data = await acb.get(user.HashKey);
 
-  return { body: { transactions: data?.transactions ?? [] } };
+  return { body: { transactions: data?.transactions ?? [], names: data?.names ?? {} } };
 }
 
 export const handler = new Orchestrator()
