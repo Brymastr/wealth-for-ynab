@@ -190,7 +190,7 @@ async function forecastScreenshot(page: Page, name: string) {
     .poll(
       () =>
         page.evaluate(() =>
-          [...document.querySelectorAll('canvas')].every(canvas => {
+          Array.from(document.querySelectorAll('canvas')).every(canvas => {
             const context = canvas.getContext('2d');
             if (!context || canvas.width === 0 || canvas.height === 0) return false;
             const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
