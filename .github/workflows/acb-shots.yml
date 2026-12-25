@@ -1,6 +1,6 @@
 name: Capital gains screenshots (temporary)
 
-# Throwaway: before and after screenshots for the capital gains PR (#73), committed to this branch. Run 2.
+# Throwaway: before and after screenshots for the capital gains PR (#73), committed to this branch. Run 3.
 on:
   push:
     branches:
