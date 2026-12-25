@@ -1,7 +1,0 @@
-
-Running 2 tests using 1 worker
-
-  ✓  1 [mock] › tests/browser/mock.spec.ts:22:3 › debug Sample Starter Plan (27.1s)
-  ✓  2 [mock] › tests/browser/mock.spec.ts:22:3 › debug Sample New Plan (26.8s)
-
-  2 passed (55.2s)
