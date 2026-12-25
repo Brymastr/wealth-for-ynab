@@ -2,7 +2,22 @@
   <Card class="overflow-x-auto" data-testid="room-movements">
     <p class="px-1 pb-3 text-lg font-semibold text-white">What counted</p>
     <p v-if="counted.length === 0" class="px-1 text-slate-400">No contributions or withdrawals found yet.</p>
-    <table v-else class="w-full text-left whitespace-nowrap tabular-nums">
+    <!-- phones: one line pair per movement -->
+    <ul v-if="counted.length > 0" class="divide-y divide-white/5 sm:hidden">
+      <li v-for="row of shown" :key="row.id" class="flex items-start justify-between gap-3 px-1 py-2 text-sm">
+        <div class="min-w-0">
+          <p class="truncate text-slate-200">{{ row.accountName }}</p>
+          <p class="truncate text-slate-500">{{ day(row.date) }}{{ row.memo ? ` · ${row.memo}` : '' }}</p>
+        </div>
+        <div class="shrink-0 text-right tabular-nums">
+          <p class="text-slate-200">{{ money(Math.abs(row.amount)) }}</p>
+          <p :class="row.kind === 'contribution' ? 'text-blue-300' : 'text-amber-300'">
+            {{ row.kind === 'contribution' ? 'Contribution' : 'Withdrawal' }}{{ forYear(row) }}
+          </p>
+        </div>
+      </li>
+    </ul>
+    <table v-if="counted.length > 0" class="hidden w-full text-left whitespace-nowrap tabular-nums sm:table">
       <thead>
         <tr class="border-b border-white/10 text-xs tracking-wide text-slate-400 uppercase">
           <th class="font-medium px-2 py-2">Date</th>
@@ -20,9 +35,7 @@
             <span :class="row.kind === 'contribution' ? 'text-blue-300' : 'text-amber-300'">
               {{ row.kind === 'contribution' ? 'Contribution' : 'Withdrawal' }}
             </span>
-            <span v-if="row.roomType === 'rrsp' && row.roomYear !== year(row.date)" class="text-slate-500">
-              for {{ row.roomYear }}</span
-            >
+            <span class="text-slate-500">{{ forYear(row) }}</span>
           </td>
           <td class="px-2 py-2 text-right">{{ money(Math.abs(row.amount)) }}</td>
           <td class="max-w-64 truncate px-2 py-2 text-slate-500">{{ row.memo ?? '' }}</td>
@@ -52,6 +65,7 @@ import { format } from 'date-fns';
 import Card from '@/components/General/Card.vue';
 import useRoom from '@/composables/room';
 import { formatCurrencyCents } from '@/services/helper';
+import type { RoomMovement } from '@/types';
 
 const { movements } = useRoom();
 
@@ -68,4 +82,7 @@ const notCounted = computed(() => movements.value.length - counted.value.length)
 const money = (value: number) => formatCurrencyCents(value);
 const day = (date: string) => format(new Date(`${date}T12:00:00`), 'MMM d, yyyy');
 const year = (date: string) => Number(date.substring(0, 4));
+/** An RRSP contribution in January or February says which year it counts toward. */
+const forYear = (row: RoomMovement) =>
+  row.roomType === 'rrsp' && row.roomYear !== year(row.date) ? ` for ${row.roomYear}` : '';
 </script>

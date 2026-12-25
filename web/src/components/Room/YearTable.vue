@@ -1,15 +1,15 @@
 <template>
   <Card class="overflow-x-auto" data-testid="room-years">
     <p class="px-1 pb-3 text-lg font-semibold text-white">By year</p>
-    <table class="w-full text-left whitespace-nowrap tabular-nums">
+    <table class="w-full text-left text-sm whitespace-nowrap tabular-nums sm:text-base">
       <thead>
         <tr class="border-b border-white/10 text-xs tracking-wide text-slate-400 uppercase">
-          <th class="font-medium px-2 py-2">Account</th>
-          <th class="font-medium px-2 py-2">Year</th>
-          <th class="font-medium px-2 py-2 text-right">Room</th>
-          <th class="font-medium px-2 py-2 text-right">Contributed</th>
-          <th class="font-medium px-2 py-2 text-right">Withdrawn</th>
-          <th class="font-medium px-2 py-2 text-right">Left</th>
+          <th class="font-medium px-1.5 py-2 sm:px-2">Account</th>
+          <th class="font-medium px-1.5 py-2 sm:px-2">Year</th>
+          <th class="font-medium px-1.5 py-2 sm:px-2 text-right">Room</th>
+          <th class="font-medium px-1.5 py-2 sm:px-2 text-right">Contributed</th>
+          <th class="hidden font-medium px-2 py-2 text-right sm:table-cell">Withdrawn</th>
+          <th class="font-medium px-1.5 py-2 sm:px-2 text-right">Left</th>
         </tr>
       </thead>
       <tbody>
@@ -18,12 +18,17 @@
           :key="`${row.type}-${row.year}`"
           :class="{ 'bg-white/[0.03]': index % 2 === 1 }"
         >
-          <td class="px-2 py-2">{{ roomTypeLabel[row.type] }}</td>
-          <td class="px-2 py-2">{{ row.year }}</td>
-          <td class="px-2 py-2 text-right">{{ money(row.available) }}</td>
-          <td class="px-2 py-2 text-right">{{ money(row.contributions) }}</td>
-          <td class="px-2 py-2 text-right">{{ row.withdrawals ? money(row.withdrawals) : '–' }}</td>
-          <td class="px-2 py-2 text-right" :class="row.remaining < 0 ? 'text-rose-300' : 'text-white'">
+          <td class="px-1.5 py-2 sm:px-2">{{ roomTypeLabel[row.type] }}</td>
+          <td class="px-1.5 py-2 sm:px-2">{{ row.year }}</td>
+          <td class="px-1.5 py-2 sm:px-2 text-right">{{ money(row.available) }}</td>
+          <td class="px-1.5 py-2 sm:px-2 text-right">{{ money(row.contributions) }}</td>
+          <td class="hidden px-1.5 py-2 sm:px-2 text-right sm:table-cell">
+            {{ row.withdrawals ? money(row.withdrawals) : '–' }}
+          </td>
+          <td
+            class="px-1.5 py-2 sm:px-2 text-right"
+            :class="row.remaining < 0 ? 'text-rose-300' : 'text-white'"
+          >
             {{ money(row.remaining) }}
           </td>
         </tr>
