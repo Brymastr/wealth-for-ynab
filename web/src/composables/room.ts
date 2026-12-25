@@ -1,4 +1,4 @@
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import useBackend from '@/composables/backend';
 import { LoadingStatus } from './types';
 import {
@@ -12,6 +12,9 @@ import {
   trackedAccountIds,
 } from '@/services/room';
 import type { RegisteredAccount, RoomSettings, RoomSummary, RoomType } from '@/types';
+
+// Shared by every component on the page: true when the last change couldn't be saved to the account.
+const saveFailed = ref(false);
 
 export default function useRoom() {
   const { activeBackend } = useBackend();
@@ -62,8 +65,9 @@ export default function useRoom() {
     return activeBackend.value.loadRegistered();
   }
 
-  function save(changes: Partial<RoomSettings>) {
-    activeBackend.value.setRoomSettings({ ...settings.value, ...changes });
+  async function save(changes: Partial<RoomSettings>) {
+    const saved = await activeBackend.value.setRoomSettings({ ...settings.value, ...changes });
+    saveFailed.value = !saved;
   }
 
   /** Picks an account's type, and loads its transactions if they weren't loaded yet. */
@@ -86,6 +90,7 @@ export default function useRoom() {
     movements,
     summaries,
     shownTypes,
+    saveFailed,
     loadData,
     save,
     setAccountType,

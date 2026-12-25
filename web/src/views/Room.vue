@@ -15,6 +15,15 @@
       <RoomUtilityBar :accountsOpen="accountsOpen" @toggleAccounts="accountsOpen = !accountsOpen" />
 
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-5 xl:container py-5 mx-3 xl:mx-auto">
+        <p
+          v-if="saveFailed"
+          class="lg:col-span-3 rounded-lg bg-amber-400/10 px-3 py-2 text-sm text-amber-200 ring-1 ring-amber-400/30"
+          data-testid="room-save-failed"
+        >
+          Your last change is saved in this browser, but I couldn't save it to your account. It'll try again
+          the next time you change something.
+        </p>
+
         <AccountTypes v-if="accountsOpen || shownTypes.length === 0" class="lg:col-span-3" />
 
         <p v-if="shownTypes.length === 0" class="lg:col-span-3 px-1 text-slate-400">
@@ -51,7 +60,7 @@ const { activeBackend } = useBackend();
 
 const isBudgetSelected = activeBackend.value.isThereASelectedBudget;
 
-const { loaded, shownTypes, summaries, loadData } = useRoom();
+const { loaded, shownTypes, summaries, saveFailed, loadData } = useRoom();
 
 const accountsOpen = ref(false);
 const failed = ref(false);

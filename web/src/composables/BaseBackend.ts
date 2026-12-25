@@ -215,6 +215,18 @@ export default abstract class BaseBackend {
   }
 
   /**
+   * Room settings saved on the user's account, or null when there are none. Backends with no account (the
+   * dummy one) keep them in the browser only.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected async fetchRoomSettings(budgetId: string): Promise<RoomSettings | null> {
+    return null;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected async storeRoomSettings(budgetId: string, settings: RoomSettings): Promise<void> {}
+
+  /**
    * Loads the accounts, then the transactions of every account treated as TFSA, RRSP or FHSA. When the
    * accounts are already known it asks for those transactions straight away, and asks again only if the list
    * of tracked accounts turns out different.
@@ -225,7 +237,11 @@ export default abstract class BaseBackend {
     try {
       const budgetId = this.state.selectedBudgetId as string;
       const known = this.getBudgetById(budgetId);
-      const settings = known?.roomSettings ?? this.defaultRoomSettings(budgetId);
+      // the account's copy wins; a browser copy with nothing on the account (saved before settings moved to
+      // the account) is sent up so it isn't lost
+      const saved = await this.fetchRoomSettings(budgetId);
+      const settings = saved ?? known?.roomSettings ?? this.defaultRoomSettings(budgetId);
+      if (saved === null && known?.roomSettings) await this.storeRoomSettings(budgetId, settings);
 
       const firstAsk = known?.registered ? trackedAccountIds(known.registered.accounts, settings) : [];
       let registered = await this.fetchRegistered(budgetId, firstAsk);
@@ -243,12 +259,21 @@ export default abstract class BaseBackend {
     }
   }
 
-  /** Save the account types and starting figures for the selected budget. */
-  public setRoomSettings(settings: RoomSettings) {
+  /**
+   * Save the account types and starting figures for the selected budget: in the browser straight away, then on
+   * the user's account. Resolves false when the account copy couldn't be saved.
+   */
+  public async setRoomSettings(settings: RoomSettings) {
     const budget = this.budget.value as Budget;
-    this.createOrUpdateBudget(
-      Object.assign({}, budget, { roomSettings: JSON.parse(JSON.stringify(settings)) }),
-    );
+    const copy: RoomSettings = JSON.parse(JSON.stringify(settings));
+    this.createOrUpdateBudget(Object.assign({}, budget, { roomSettings: copy }));
+    try {
+      await this.storeRoomSettings(budget.id, copy);
+      return true;
+    } catch (e) {
+      console.warn('Could not save room settings to the account', e);
+      return false;
+    }
   }
 
   public setBudgetDateRange(dateRange: DateRangeIndices) {

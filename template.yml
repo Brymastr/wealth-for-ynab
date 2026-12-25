@@ -258,6 +258,50 @@ Resources:
             Path: /ynab/budgets/{budget_id}/registered
             Method: GET
 
+  YnabGetRoomSettings:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: api/main
+      Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: getRoomSettings
+        FUNCTION_SCOPE: ynab
+    Properties:
+      PackageType: Image
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ynab/budgets/{budget_id}/room-settings
+            Method: GET
+
+  YnabPutRoomSettings:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: api/main
+      Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: putRoomSettings
+        FUNCTION_SCOPE: ynab
+    Properties:
+      PackageType: Image
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ynab/budgets/{budget_id}/room-settings
+            Method: PUT
+
   YnabGetNetWorthForAccount:
     Type: AWS::Serverless::Function
     Metadata:

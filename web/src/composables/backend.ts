@@ -45,7 +45,7 @@ export interface IBackend {
   setSelectedIncomeSources(payeeIds: string[]): void;
   registered: ComputedRef<RegisteredData | undefined>;
   roomSettings: ComputedRef<RoomSettings | undefined>;
-  setRoomSettings(settings: RoomSettings): void;
+  setRoomSettings(settings: RoomSettings): Promise<boolean>;
 
   // dates
   selectedStartIndex: ComputedRef<number | undefined>;
