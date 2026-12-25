@@ -17,7 +17,7 @@
     </div>
 
     <!-- links -->
-    <div class="justify-center h-header flex items-center gap-0.5 links">
+    <div class="justify-center h-header flex items-center gap-0 min-[400px]:gap-0.5 links">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
