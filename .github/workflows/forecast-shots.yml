@@ -1,6 +1,6 @@
 name: Cash flow forecast screenshots (temporary)
 
-# Throwaway: before and after screenshots for the cash flow forecast PR (#72), committed to this branch. Run 2 (debug).
+# Throwaway: before and after screenshots for the cash flow forecast PR (#72), committed to this branch. Run 3 (debug).
 on:
   push:
     branches:
