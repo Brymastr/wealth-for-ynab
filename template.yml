@@ -81,6 +81,19 @@ Resources:
       Policies:
         - DynamoDBReadPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -130,6 +143,19 @@ Resources:
             ParameterName: YNAB/ClientId
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -154,6 +180,19 @@ Resources:
             ParameterName: YNAB/*
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -178,6 +217,19 @@ Resources:
             ParameterName: YNAB/*
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -202,6 +254,19 @@ Resources:
             ParameterName: YNAB/*
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -226,6 +291,19 @@ Resources:
             ParameterName: YNAB/*
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -250,6 +328,19 @@ Resources:
             ParameterName: YNAB/*
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -272,6 +363,19 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -294,6 +398,19 @@ Resources:
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -318,6 +435,19 @@ Resources:
             ParameterName: YNAB/*
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
@@ -344,11 +474,129 @@ Resources:
             Path: /forecast
             Method: POST
 
+  # Customer managed key for the Users table, which holds sessions with YNAB access and refresh tokens.
+  # Every use is logged in CloudTrail, and disabling the key cuts off all access to the table.
+  # Only this stack's Lambda roles (each also needs the UsersTableKey statement in its own policy)
+  # and the CloudFormation deploy role can use it, and only through DynamoDB.
+  # Admins can also read items through DynamoDB (AdminReadThroughDynamoDB).
+  # Kept if the stack is deleted, since the table can't be read without it.
+  UsersTableKey:
+    Type: AWS::KMS::Key
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      Description: !Sub Encrypts the Users-${Environment} DynamoDB table (wealth for ynab)
+      EnableKeyRotation: true
+      KeyPolicy:
+        Version: "2012-10-17"
+        Statement:
+          # account admins manage the key (and can change this policy) but can't decrypt with it
+          - Sid: KeyAdministration
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action:
+              - kms:Create*
+              - kms:Describe*
+              - kms:Enable*
+              - kms:List*
+              - kms:Put*
+              - kms:Update*
+              - kms:Revoke*
+              - kms:Disable*
+              - kms:Get*
+              - kms:Delete*
+              - kms:TagResource
+              - kms:UntagResource
+              - kms:ScheduleKeyDeletion
+              - kms:CancelKeyDeletion
+              - kms:RotateKeyOnDemand
+            Resource: "*"
+          - Sid: UseThroughDynamoDB
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action:
+              - kms:Encrypt
+              - kms:Decrypt
+              - kms:ReEncrypt*
+              - kms:GenerateDataKey*
+              - kms:DescribeKey
+            Resource: "*"
+            Condition:
+              StringEquals:
+                kms:CallerAccount: !Ref AWS::AccountId
+              StringLike:
+                kms:ViaService: dynamodb.*.amazonaws.com
+              ArnLike:
+                aws:PrincipalArn:
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AWS::StackName}-*
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/wealth-for-ynab-cloudformation
+          # admins (anyone in the account whose IAM policy allows kms:Decrypt, like AdministratorAccess)
+          # can read the table's items through DynamoDB, for example in the console
+          - Sid: AdminReadThroughDynamoDB
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action:
+              - kms:Decrypt
+              - kms:DescribeKey
+            Resource: "*"
+            Condition:
+              StringEquals:
+                kms:CallerAccount: !Ref AWS::AccountId
+              StringLike:
+                kms:ViaService: dynamodb.*.amazonaws.com
+          # DynamoDB keeps grants on the key for background work, like backups
+          - Sid: DynamoDBGrants
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action: kms:CreateGrant
+            Resource: "*"
+            Condition:
+              StringEquals:
+                kms:CallerAccount: !Ref AWS::AccountId
+              StringLike:
+                kms:ViaService: dynamodb.*.amazonaws.com
+              Bool:
+                kms:GrantIsForAWSResource: "true"
+              ArnLike:
+                aws:PrincipalArn:
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AWS::StackName}-*
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/wealth-for-ynab-cloudformation
+          - Sid: DynamoDBDescribeKey
+            Effect: Allow
+            Principal:
+              Service: dynamodb.amazonaws.com
+            Action:
+              - kms:Describe*
+              - kms:Get*
+              - kms:List*
+            Resource: "*"
+      Tags:
+        - Key: app
+          Value: wealth-for-ynab
+        - Key: environment
+          Value: !Ref Environment
+
+  UsersTableKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub alias/wealth-for-ynab-${Environment}-users
+      TargetKeyId: !Ref UsersTableKey
+
   SessionStore:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: !Sub Users-${Environment}
       BillingMode: PAY_PER_REQUEST
+      # Encrypted with this stack's own key (UsersTableKey) instead of the AWS owned default.
+      # Changing SSESpecification updates the table in place; CloudFormation doesn't replace it.
+      SSESpecification:
+        SSEEnabled: true
+        SSEType: KMS
+        KMSMasterKeyId: !GetAtt UsersTableKey.Arn
       AttributeDefinitions:
         - AttributeName: HashKey
           AttributeType: "S"

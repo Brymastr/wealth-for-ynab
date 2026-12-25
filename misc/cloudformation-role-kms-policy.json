@@ -1,0 +1,67 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CreateUsersTableKey",
+      "Effect": "Allow",
+      "Action": ["kms:CreateKey", "kms:TagResource"],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": { "aws:RequestTag/app": "wealth-for-ynab" }
+      }
+    },
+    {
+      "Sid": "ManageUsersTableKey",
+      "Effect": "Allow",
+      "Action": [
+        "kms:DescribeKey",
+        "kms:GetKeyPolicy",
+        "kms:PutKeyPolicy",
+        "kms:GetKeyRotationStatus",
+        "kms:EnableKeyRotation",
+        "kms:DisableKeyRotation",
+        "kms:ListResourceTags",
+        "kms:TagResource",
+        "kms:UntagResource",
+        "kms:UpdateKeyDescription",
+        "kms:EnableKey",
+        "kms:CreateAlias",
+        "kms:UpdateAlias",
+        "kms:DeleteAlias"
+      ],
+      "Resource": "arn:aws:kms:us-east-1:241743836035:key/*",
+      "Condition": {
+        "StringEquals": { "aws:ResourceTag/app": "wealth-for-ynab" }
+      }
+    },
+    {
+      "Sid": "UsersTableKeyAliases",
+      "Effect": "Allow",
+      "Action": ["kms:CreateAlias", "kms:UpdateAlias", "kms:DeleteAlias"],
+      "Resource": "arn:aws:kms:us-east-1:241743836035:alias/wealth-for-ynab-*"
+    },
+    {
+      "Sid": "ListKeys",
+      "Effect": "Allow",
+      "Action": ["kms:ListAliases", "kms:ListKeys"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "PointTableAtKey",
+      "Effect": "Allow",
+      "Action": [
+        "kms:Encrypt",
+        "kms:Decrypt",
+        "kms:ReEncrypt*",
+        "kms:GenerateDataKey*",
+        "kms:DescribeKey",
+        "kms:CreateGrant"
+      ],
+      "Resource": "arn:aws:kms:us-east-1:241743836035:key/*",
+      "Condition": {
+        "StringEquals": { "aws:ResourceTag/app": "wealth-for-ynab" },
+        "StringLike": { "kms:ViaService": "dynamodb.*.amazonaws.com" }
+      }
+    }
+  ]
+}
