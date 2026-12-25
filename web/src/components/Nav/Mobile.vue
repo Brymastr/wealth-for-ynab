@@ -12,7 +12,7 @@
     </div>
 
     <!-- links -->
-    <div class="justify-center h-header flex items-center gap-0.5 links">
+    <div class="justify-center h-header flex items-center gap-0 min-[400px]:gap-0.5 links">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
@@ -64,8 +64,8 @@ const gainsSelected = computed(() => navPage.value === null && route.name === 'C
   grid-template-columns: repeat(3, 1fr);
 }
 
-/* six links have to fit a 360px phone */
+/* seven links have to fit a 360px phone */
 .links > .nav-item {
-  @apply px-1 min-[400px]:px-2;
+  @apply px-1 text-[13px] min-[400px]:px-2 min-[400px]:text-sm;
 }
 </style>
