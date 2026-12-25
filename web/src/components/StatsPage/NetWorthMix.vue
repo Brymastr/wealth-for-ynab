@@ -102,7 +102,8 @@ const graphData = computed<ChartData>(() => ({
       backgroundColor: `${COLORS[group]}66`,
       borderWidth: 1,
       pointRadius: 0,
-      fill: 'stack',
+      // assets stack up from zero; debt fills down from zero instead of over the assets
+      fill: group === 'debt' ? 'origin' : 'stack',
       stack: 'groups',
     })),
   ],
