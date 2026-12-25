@@ -53,7 +53,8 @@ const roomSelected = computed(() => navPage.value === null && route.name === 'Co
   grid-template-columns: repeat(3, 1fr);
 }
 
+/* six links have to fit a 360px phone */
 .links > .nav-item {
-  @apply px-2;
+  @apply px-1.5 min-[400px]:px-2;
 }
 </style>
