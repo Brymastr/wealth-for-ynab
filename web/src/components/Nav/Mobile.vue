@@ -9,16 +9,21 @@
 
       <!-- title -->
       <NavTitle class="h-header" />
+
+      <!-- logout sits up here on phones, so the six page links fit a 360px screen below -->
+      <div class="flex h-header items-center justify-end pr-2" @click.stop>
+        <NavItem @clicked="logout">Logout</NavItem>
+      </div>
     </div>
 
     <!-- links -->
-    <div class="justify-center h-header flex items-center gap-0.5 links">
+    <div class="justify-center h-header flex items-center gap-0 min-[400px]:gap-0.5 links">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
       <NavItem @clicked="goToIncome" :selected="incomeSelected">Income</NavItem>
       <NavItem @clicked="goToRoom" :selected="roomSelected">Room</NavItem>
-      <NavItem @clicked="logout">Logout</NavItem>
+      <NavItem @clicked="goToStats" :selected="statsSelected">Stats</NavItem>
     </div>
 
     <!-- nav content -->
@@ -35,8 +40,17 @@ import Expanded from '@/components/Nav/Expanded.vue';
 import Logo from '@/assets/logo.vue';
 import { useRoute } from 'vue-router';
 
-const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, goToRoom, logout, toggleMobileNav } =
-  useNav();
+const {
+  navPage,
+  goToSettings,
+  goToBudgets,
+  goToNetWorth,
+  goToIncome,
+  goToRoom,
+  goToStats,
+  logout,
+  toggleMobileNav,
+} = useNav();
 const route = useRoute();
 
 const settingsSelected = computed(() => navPage.value === 'settings');
@@ -44,6 +58,7 @@ const budgetsSelected = computed(() => navPage.value === 'budgets');
 const netWorthSelected = computed(() => navPage.value === null && route.name === 'Net Worth');
 const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
 const roomSelected = computed(() => navPage.value === null && route.name === 'Contribution Room');
+const statsSelected = computed(() => navPage.value === null && route.name === 'Stats');
 </script>
 
 <style scoped>

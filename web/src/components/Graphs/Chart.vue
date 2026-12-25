@@ -18,6 +18,7 @@ import {
   BarController,
   Tooltip,
   Legend,
+  Filler,
   type ChartType,
   type ChartConfiguration,
   type Plugin,
@@ -35,6 +36,8 @@ Chart.register(BarElement);
 // Tooltip and Legend are registered for the income charts; every other chart turns them off in its own options
 Chart.register(Tooltip);
 Chart.register(Legend);
+// Filler draws the stacked areas on the stats page
+Chart.register(Filler);
 
 // The app is dark: chart text in slate-400, grid lines faint, tooltips like the landing page's
 Chart.defaults.color = TICK;
