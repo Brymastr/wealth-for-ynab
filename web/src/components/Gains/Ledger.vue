@@ -15,7 +15,7 @@
         <tr class="border-b border-white/10 text-xs tracking-wide text-slate-400 uppercase">
           <th class="font-medium px-1.5 py-2 sm:px-2">Date</th>
           <th class="font-medium px-1.5 py-2 sm:px-2">Type</th>
-          <th class="font-medium px-1.5 py-2 sm:px-2 text-right">Shares</th>
+          <th class="hidden font-medium px-2 py-2 text-right sm:table-cell">Shares</th>
           <th class="hidden font-medium px-2 py-2 text-right md:table-cell">Price</th>
           <th class="hidden font-medium px-2 py-2 text-right sm:table-cell">Amount (CAD)</th>
           <th class="font-medium px-1.5 py-2 sm:px-2 text-right">Gain</th>
@@ -49,7 +49,7 @@
               >!</span
             >
           </td>
-          <td class="px-1.5 py-2 sm:px-2 text-right">
+          <td class="hidden px-1.5 py-2 sm:px-2 text-right sm:table-cell">
             {{ row.tx.type === 'roc' ? '–' : shares(row.tx.shares) }}
           </td>
           <td class="hidden px-1.5 py-2 sm:px-2 text-right md:table-cell">{{ price(row) }}</td>

@@ -11,7 +11,7 @@
       <thead>
         <tr class="border-b border-white/10 text-xs tracking-wide text-slate-400 uppercase">
           <th class="font-medium px-1.5 py-2 sm:px-2">Security</th>
-          <th class="font-medium px-1.5 py-2 sm:px-2 text-right">Shares</th>
+          <th class="hidden font-medium px-2 py-2 text-right sm:table-cell">Shares</th>
           <th class="font-medium px-1.5 py-2 sm:px-2 text-right">ACB</th>
           <th class="font-medium px-1.5 py-2 sm:px-2 text-right">Per share</th>
           <th class="hidden font-medium px-2 py-2 text-right sm:table-cell">Realized</th>
@@ -40,7 +40,7 @@
               >{{ holding.problems }} to check</span
             >
           </td>
-          <td class="px-1.5 py-2 sm:px-2 text-right">{{ shares(holding.shares) }}</td>
+          <td class="hidden px-1.5 py-2 sm:px-2 text-right sm:table-cell">{{ shares(holding.shares) }}</td>
           <td class="px-1.5 py-2 sm:px-2 text-right">{{ formatCurrency(holding.acb, true) }}</td>
           <td class="px-1.5 py-2 sm:px-2 text-right">
             {{ holding.shares ? perShare(holding.acbPerShare) : '–' }}
