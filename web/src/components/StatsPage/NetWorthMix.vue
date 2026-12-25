@@ -85,16 +85,6 @@ const driver = computed(() => {
 const graphData = computed<ChartData>(() => ({
   labels: rows.value.map(({ month }) => monthLabel(month)),
   datasets: [
-    {
-      label: 'Net worth',
-      data: rows.value.map(({ total }) => total),
-      borderColor: '#f8fafc',
-      backgroundColor: '#f8fafc',
-      borderWidth: 2,
-      pointRadius: 0,
-      fill: false,
-      stack: 'total',
-    },
     ...BREAKDOWN_GROUPS.map(group => ({
       label: groupLabel[group],
       data: rows.value.map(row => row[group]),
@@ -106,6 +96,17 @@ const graphData = computed<ChartData>(() => ({
       fill: group === 'debt' ? 'origin' : 'stack',
       stack: 'groups',
     })),
+    // last, so the Filler plugin doesn't treat it as one of the stacked areas below the others
+    {
+      label: 'Net worth',
+      data: rows.value.map(({ total }) => total),
+      borderColor: '#f8fafc',
+      backgroundColor: '#f8fafc',
+      borderWidth: 2,
+      pointRadius: 0,
+      fill: false,
+      stack: 'total',
+    },
   ],
 }));
 
