@@ -1,6 +1,6 @@
 name: Contribution room screenshots (temporary)
 
-# Throwaway: before and after screenshots for the contribution room PR (#70), committed to this branch. Run 2.
+# Throwaway: before and after screenshots for the contribution room PR (#70), committed to this branch. Run 3.
 on:
   push:
     branches:
