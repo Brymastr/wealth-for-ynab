@@ -95,6 +95,9 @@ const graphData = computed<ChartData>(() => ({
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  // drawn at once: right after switching plans, the shared animation loop can run late and leave the cone
+  // squashed against the left edge for a while
+  animation: false,
   interaction: { mode: 'index', intersect: false },
   scales: {
     x: { ticks: { maxTicksLimit: 9, maxRotation: 0 }, grid: { display: false } },
