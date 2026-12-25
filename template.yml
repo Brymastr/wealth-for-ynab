@@ -326,23 +326,31 @@ Resources:
             Path: /ynab/budgets/{budget_id}/accounts/{account_id}/netWorth/{granularity}
             Method: GET
 
-  Forecast:
+  YnabGetCashFlow:
     Type: AWS::Serverless::Function
     Metadata:
       DockerTag: latest
-      DockerContext: api/forecast
+      DockerContext: api/main
       Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: getCashFlow
+        FUNCTION_SCOPE: ynab
     Properties:
       PackageType: Image
-      MemorySize: 2048
-      Timeout: 30
+      Timeout: 29
+      MemorySize: 512
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: YNAB/*
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
       Events:
         ApiEvent:
           Type: Api
           Properties:
             RestApiId: !Ref Api
-            Path: /forecast
-            Method: POST
+            Path: /ynab/budgets/{budget_id}/cash-flow
+            Method: GET
 
   SessionStore:
     Type: AWS::DynamoDB::Table

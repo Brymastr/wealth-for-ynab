@@ -1,4 +1,7 @@
 import type {
+  CashFlowData,
+  CashFlowKind,
+  CashFlowTransaction,
   IncomeTransaction,
   RegisteredAccount,
   RegisteredData,
@@ -274,6 +277,146 @@ export class DummyDataApi {
       accountIds: accounts.map(({ id }) => id),
       transactions: transactions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
     };
+  }
+
+  /**
+   * Made-up cash flow for the forecast: two years (or the plan's whole life, when it's newer) of a biweekly
+   * paycheque, rent, groceries and the rest, a monthly TFSA transfer, December gifts and summer travel.
+   * The household also bought a car about ten months ago, paid for partly from its brokerage account: two
+   * one-offs the forecast leaves out unless they're ticked. The starter plan runs close to zero.
+   * Same seed, same transactions.
+   */
+  public generateCashFlow(seed: number, profile: SampleProfile = 'household', planMonths = 60): CashFlowData {
+    const random: Random = seededRandom(seed + 2);
+    const now = new Date();
+    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
+      .toISOString()
+      .substring(0, 10);
+    const since = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 24, 1))
+      .toISOString()
+      .substring(0, 10);
+    // the sample plans begin on the 15th, as many months back as their history goes
+    const planStart = new Date(Date.UTC(now.getFullYear(), now.getMonth() - planMonths + 1, 15))
+      .toISOString()
+      .substring(0, 10);
+    const start = planStart > since ? planStart : since;
+    const starter = profile === 'starter';
+
+    const transactions: CashFlowTransaction[] = [];
+    let id = 0;
+    const add = (
+      date: string,
+      amount: number,
+      kind: CashFlowKind,
+      payeeName: string,
+      accountName = 'Chequing',
+    ) => {
+      if (date < start || date > today) return;
+      transactions.push({
+        id: `dummy-cash-${id++}`,
+        date,
+        amount: roundCents(amount),
+        kind,
+        payeeName,
+        accountName,
+      });
+    };
+    const day = (year: number, month: number, date: number) =>
+      new Date(Date.UTC(year, month, date)).toISOString().substring(0, 10);
+
+    // paycheques every two weeks
+    const DAY = 24 * 60 * 60 * 1000;
+    const base = starter ? randomInt(random, 1730, 1790) : randomInt(random, 3300, 3600);
+    let lastBonusYear = -1;
+    for (let time = Date.UTC(now.getFullYear() - 3, 0, 9); time <= now.getTime(); time += 14 * DAY) {
+      const date = new Date(time);
+      const iso = date.toISOString().substring(0, 10);
+      const paycheque = base * Math.pow(1.03, date.getUTCFullYear() - (now.getFullYear() - 3));
+      const month = date.getUTCMonth();
+      const espp = !starter && (month === 4 || month === 10) && date.getUTCDate() > 14;
+      add(iso, espp ? paycheque * 0.75 : paycheque, 'income', 'Employer Inc.');
+      if (!starter && month === 2 && lastBonusYear !== date.getUTCFullYear()) {
+        lastBonusYear = date.getUTCFullYear();
+        add(iso, paycheque * 2.2, 'income', 'Employer Inc.');
+      }
+    }
+
+    // every month's bills and spending
+    const first = new Date(`${start}T00:00:00Z`);
+    for (let m = 0; ; m++) {
+      const year = first.getUTCFullYear();
+      const month = first.getUTCMonth() + m;
+      if (day(year, month, 1) > today) break;
+      const calendarMonth = new Date(Date.UTC(year, month, 1)).getUTCMonth();
+
+      add(day(year, month, 1), starter ? -2050 : -3200, 'spending', starter ? 'Rent' : 'Mortgage');
+      add(day(year, month, 8), -randomInt(random, 150, 230), 'spending', 'BC Hydro');
+      add(day(year, month, 12), starter ? -65 : -140, 'spending', 'Phone and internet');
+      add(day(year, month, 3), starter ? -200 : -500, 'saving', 'Transfer : TFSA');
+      if (starter) add(day(year, month, 20), -400, 'spending', 'Student loan');
+      else add(day(year, month, 2), -650, 'spending', 'Daycare');
+      for (let week = 0; week < 4; week++) {
+        add(
+          day(year, month, 5 + week * 7),
+          -randomInt(random, starter ? 70 : 140, starter ? 130 : 240),
+          'spending',
+          'Grocery store',
+          'Visa',
+        );
+        add(
+          day(year, month, 6 + week * 7),
+          -randomInt(random, starter ? 20 : 40, starter ? 90 : 160),
+          'spending',
+          'Restaurants',
+          'Visa',
+        );
+      }
+      add(
+        day(year, month, 16),
+        -randomInt(random, starter ? 80 : 150, starter ? 200 : 330),
+        'spending',
+        'Gas station',
+        'Visa',
+      );
+      add(
+        day(year, month, 22),
+        -randomInt(random, starter ? 100 : 250, starter ? 450 : 900),
+        'spending',
+        'Shopping',
+        'Visa',
+      );
+      if (random() < 0.18)
+        add(day(year, month, 18), -randomInt(random, 300, 1400), 'spending', 'Car repair', 'Visa');
+      if (calendarMonth === 11)
+        add(
+          day(year, month, 10),
+          -randomInt(random, starter ? 300 : 900, starter ? 700 : 1800),
+          'spending',
+          'Gifts',
+          'Visa',
+        );
+      if (calendarMonth === 6 || (!starter && calendarMonth === 7 && random() < 0.5))
+        add(
+          day(year, month, 14),
+          -randomInt(random, starter ? 400 : 1500, starter ? 900 : 3200),
+          'spending',
+          'Travel',
+          'Visa',
+        );
+      if (random() < 0.3) add(day(year, month, 26), randomInt(random, 20, 180), 'income', 'Refund', 'Visa');
+    }
+
+    if (!starter) {
+      const carMonth = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 10, 1));
+      add(day(carMonth.getUTCFullYear(), carMonth.getUTCMonth(), 9), 12000, 'saving', 'Transfer : Brokerage');
+      add(day(carMonth.getUTCFullYear(), carMonth.getUTCMonth(), 11), -21500, 'spending', 'Car dealership');
+    }
+
+    transactions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    // what the accounts hold today: what they started with, plus everything since
+    const opening = starter ? 2200 : 4000;
+    const cashBalance = roundCents(opening + transactions.reduce((sum, { amount }) => sum + amount, 0));
+    return { since, cashBalance, accountCount: starter ? 2 : 3, transactions };
   }
 
   /** Starting figures for the sample household, as if copied from CRA. The starter plan starts with none. */

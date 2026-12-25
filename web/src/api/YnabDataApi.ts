@@ -1,7 +1,14 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 import type { BudgetDetail } from 'ynab';
 import { apiUrl } from './constants';
-import type { Budget, IncomeTransaction, RegisteredData, RoomSettings, WorthDate } from '@/types';
+import type {
+  Budget,
+  CashFlowData,
+  IncomeTransaction,
+  RegisteredData,
+  RoomSettings,
+  WorthDate,
+} from '@/types';
 
 export class YnabDataApi {
   private client: AxiosInstance;
@@ -54,6 +61,12 @@ export class YnabDataApi {
   public async getRegistered(budgetId: string, accountIds: string[]) {
     const query = accountIds.length > 0 ? `?accountIds=${accountIds.map(encodeURIComponent).join(',')}` : '';
     const response = await this.get<RegisteredData>(`/budgets/${budgetId}/registered${query}`);
+    return response.data;
+  }
+
+  /** The last two years of cash movements and today's cash balance, for the forecast. */
+  public async getCashFlow(budgetId: string) {
+    const response = await this.get<CashFlowData>(`/budgets/${budgetId}/cash-flow`);
     return response.data;
   }
 
