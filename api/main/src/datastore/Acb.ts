@@ -11,11 +11,11 @@ export default class AcbDatastore extends Datastore {
 
   public async get(userId: string): Promise<AcbData | null> {
     const item = await super.getItem({ HashKey: userId, RangeKey: this.rangeKey });
-    return (item?.Data as AcbData) ?? null;
+    return (item?.Trades as AcbData) ?? null;
   }
 
   public async put(userId: string, data: AcbData): Promise<AcbData> {
-    const item = await super.setItem({ HashKey: userId, RangeKey: this.rangeKey, Data: data, UpdatedAt: Date.now() });
-    return item.Data as AcbData;
+    const item = await super.setItem({ HashKey: userId, RangeKey: this.rangeKey, Trades: data, UpdatedAt: Date.now() });
+    return item.Trades as AcbData;
   }
 }
