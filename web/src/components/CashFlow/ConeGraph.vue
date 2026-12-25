@@ -11,7 +11,8 @@
         </span>
       </p>
     </div>
-    <div class="h-screen-2/5">
+    <!-- a fixed height: a height tied to the window redraws the chart whenever the window grows taller -->
+    <div class="h-72 sm:h-80">
       <LineGraph :chart-id="props.chartId" :data="graphData" :options="graphOptions" />
     </div>
   </Card>
