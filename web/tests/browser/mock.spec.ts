@@ -173,3 +173,62 @@ test('contribution room on a phone', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
   await screenshot(page, 'mock-room-phone');
 });
+
+// Capital gains (adjusted cost base). The sample has an employer's shares from RSU vests and ESPP purchases in
+// US dollars, with rates of their own, so the page asks nothing of the Bank of Canada in mock mode.
+async function openGains(page: Page) {
+  await page.locator('nav').getByText('Capital Gains', { exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/gains$/);
+  await expect(page.getByTestId('gains-holdings')).toBeVisible({ timeout: 15_000 });
+}
+
+test('capital gains page works on mock data', async ({ page }) => {
+  const outside = onlyLocalRequests(page);
+  await openMock(page);
+  await openGains(page);
+
+  const holdings = page.getByTestId('gains-holdings');
+  await expect(holdings).toContainText('Sample Motors (SMPL)');
+  await expect(holdings).toContainText('Index ETF (XYZ.TO)');
+  await expect(page.getByTestId('gains-summary')).toContainText('2026 capital gains');
+  const ledger = page.getByTestId('gains-ledger');
+  await expect(ledger).toContainText('Buy · RSU');
+  await expect(ledger).toContainText('Buy · ESPP');
+  // the November ESPP sale is at a loss with RSU and ESPP shares bought days before: superficial loss,
+  // still provisional on the screenshot day
+  await expect(ledger.getByText('SL?')).toBeVisible();
+  await expect(page.getByTestId('gains-years')).toContainText('2025');
+  await screenshot(page, 'mock-gains');
+  expect(outside, 'requests outside the app').toEqual([]);
+});
+
+test('capital gains takes a new trade', async ({ page }) => {
+  await openMock(page);
+  await openGains(page);
+  await page.getByTestId('gains-add-button').click();
+  const form = page.getByTestId('gains-form');
+  await expect(form).toBeVisible();
+  await form.getByLabel('Security').fill('New Co (NEW)');
+  await form.getByLabel('Shares').fill('10');
+  await form.getByLabel('Price per share').fill('12.50');
+  await form.getByLabel('Commission').fill('5');
+  await screenshot(page, 'mock-gains-form');
+  await form.getByText('Save', { exact: true }).click();
+  await expect(form).toBeHidden();
+  const row = page.getByTestId('gains-holdings').getByRole('row', { name: /New Co \(NEW\)/ });
+  await expect(row).toContainText('$130');
+  await expect(row).toContainText('$13.00');
+});
+
+test('capital gains on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openMock(page);
+  const nav = page.locator('nav');
+  await nav.locator('.nav-top').click();
+  await nav.getByText('Gains', { exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/gains$/);
+  await expect(page.getByTestId('gains-holdings')).toContainText('Sample Motors (SMPL)', { timeout: 15_000 });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await screenshot(page, 'mock-gains-phone');
+});
