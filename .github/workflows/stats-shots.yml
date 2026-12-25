@@ -1,6 +1,6 @@
 name: Stats page screenshots (temporary)
 
-# Throwaway: before and after screenshots for the stats PR (#75), committed to this branch. Run 4.
+# Throwaway: before and after screenshots for the stats PR (#75), committed to this branch. Run 5.
 on:
   push:
     branches:
