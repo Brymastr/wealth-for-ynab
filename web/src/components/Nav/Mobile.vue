@@ -66,6 +66,6 @@ const gainsSelected = computed(() => navPage.value === null && route.name === 'C
 
 /* seven links have to fit a 360px phone */
 .links > .nav-item {
-  @apply px-1 text-[13px] min-[400px]:px-2 min-[400px]:text-sm;
+  @apply px-[3px] text-[13px] min-[400px]:px-2 min-[400px]:text-sm;
 }
 </style>
