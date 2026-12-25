@@ -183,6 +183,28 @@ async function openForecast(page: Page) {
   await expect(page.getByText('Loading YNAB Data...')).toBeHidden({ timeout: 15_000 });
 }
 
+// Waits until every chart on the page has drawn, then takes the screenshot. Under load the charts' first frame
+// can come late, and a screenshot taken before it shows empty cards.
+async function forecastScreenshot(page: Page, name: string) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('canvas')].every(canvas => {
+            const context = canvas.getContext('2d');
+            if (!context || canvas.width === 0 || canvas.height === 0) return false;
+            const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+            let drawn = 0;
+            for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) drawn++;
+            return drawn > 1000;
+          }),
+        ),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+  await screenshot(page, name);
+}
+
 async function switchPlan(page: Page, name: string) {
   await page.locator('nav').getByText('Budgets', { exact: true }).click();
   await page.getByText(name).click();
@@ -205,7 +227,7 @@ test('cash flow forecast works on mock data', async ({ page }) => {
   await expect(oneOffs).toContainText('Transfer : Brokerage');
   await expect(oneOffs.getByRole('checkbox')).toHaveCount(2);
   await expect(page.getByTestId('cash-flow-months')).toContainText('November 2026');
-  await screenshot(page, 'mock-forecast');
+  await forecastScreenshot(page, 'mock-forecast');
   expect(outside, 'requests outside the app').toEqual([]);
 });
 
@@ -216,7 +238,7 @@ test('cash flow forecast looks further ahead and takes in a one-off', async ({ p
 
   await page.getByRole('button', { name: '12 months' }).click();
   await expect(likely).toHaveText('Likely by December 2027');
-  await screenshot(page, 'mock-forecast-12-months');
+  await forecastScreenshot(page, 'mock-forecast-12-months');
 
   // counting the car purchase makes February a big minus month
   const months = page.getByTestId('cash-flow-months');
@@ -236,7 +258,7 @@ test('cash flow forecast warns when cash could run out', async ({ page }) => {
   await expect(risk).toBeVisible();
   await expect(risk).toContainText('go below $0');
   await expect(risk).toContainText('January 2027');
-  await screenshot(page, 'mock-forecast-risk');
+  await forecastScreenshot(page, 'mock-forecast-risk');
 });
 
 test('cash flow forecast says when history is short', async ({ page }) => {
@@ -244,7 +266,7 @@ test('cash flow forecast says when history is short', async ({ page }) => {
   await switchPlan(page, 'Sample New Plan');
   await openForecast(page);
   await expect(page.getByTestId('cash-flow-short')).toContainText('6 months of history');
-  await screenshot(page, 'mock-forecast-short');
+  await forecastScreenshot(page, 'mock-forecast-short');
 });
 
 test('cash flow forecast on a phone', async ({ page }) => {
@@ -258,5 +280,5 @@ test('cash flow forecast on a phone', async ({ page }) => {
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
     .toBeLessThanOrEqual(0);
-  await screenshot(page, 'mock-forecast-phone');
+  await forecastScreenshot(page, 'mock-forecast-phone');
 });
