@@ -1,6 +1,6 @@
 name: Cash flow forecast screenshots (temporary)
 
-# Throwaway: before and after screenshots for the cash flow forecast PR (#72), committed to this branch. Run 5 (debug).
+# Throwaway: before and after screenshots for the cash flow forecast PR (#72), committed to this branch. Run 6.
 on:
   push:
     branches:
@@ -40,20 +40,12 @@ jobs:
               for f in tests/browser/screenshots/*.png; do cp "$f" "$GITHUB_WORKSPACE/out/$name-$(basename "$f")"; done
             )
           }
-          git worktree add --detach ../debug origin/cash-flow-forecast
-          cp .github/debug.spec.ts ../debug/web/tests/browser/mock.spec.ts
-          (
-            cd ../debug/web
-            npm ci
-            npm run build
-            npm run build:mock
-            npx playwright test --project=mock --workers=1 > "$GITHUB_WORKSPACE/out/debug-results.txt" 2>&1 || true
-            cp /tmp/dbg-* "$GITHUB_WORKSPACE/out/" || true
-          )
+          shoot before origin/main
+          shoot after origin/cash-flow-forecast
           ls out
 
       - name: Commit screenshots
         run: |
           git add out
-          git commit -m "Cash flow forecast debug"
+          git commit -m "Cash flow forecast screenshots"
           git push

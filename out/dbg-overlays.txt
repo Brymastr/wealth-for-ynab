@@ -1,2 +1,0 @@
-CANVAS.absolute h-full w-full {"x":20,"y":395,"width":1240,"height":320,"top":395,"right":1260,"bottom":715,"left":20} op=1 bf=none z=auto
-CANVAS.absolute h-full w-full {"x":20,"y":815,"width":590,"height":320,"top":815,"right":610,"bottom":1135,"left":20} op=1 bf=none z=auto

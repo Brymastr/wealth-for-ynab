@@ -1,6 +1,0 @@
-
-Running 1 test using 1 worker
-
-  ✓  1 [mock] › tests/browser/mock.spec.ts:4:1 › debug starter screenshots (10.1s)
-
-  1 passed (12.5s)
