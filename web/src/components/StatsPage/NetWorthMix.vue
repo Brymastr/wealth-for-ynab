@@ -92,8 +92,8 @@ const graphData = computed<ChartData>(() => ({
       backgroundColor: `${COLORS[group]}66`,
       borderWidth: 1,
       pointRadius: 0,
-      // assets stack up from zero; debt fills down from zero instead of over the assets
-      fill: group === 'debt' ? 'origin' : 'stack',
+      // the first asset and debt fill from zero; the other assets fill down to the one below them
+      fill: group === 'debt' || group === 'cash' ? 'origin' : 'stack',
       stack: 'groups',
     })),
     // last, so the Filler plugin doesn't treat it as one of the stacked areas below the others
