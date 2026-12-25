@@ -1,7 +1,7 @@
 import { useDummyDataApi, DummyDataApi, type SampleProfile } from '@/api/DummyDataApi';
 import { newSeed } from '@/api/random';
 import { createDateList, formatEndOfMonth, wait } from '@/services/helper';
-import type { Budget } from '@/types';
+import type { Budget, RegisteredData, RoomSettings } from '@/types';
 import type { IBackend } from './backend';
 import BaseBackend from './BaseBackend';
 import { BackendType, LoadingStatus } from './types';
@@ -83,6 +83,23 @@ export class DummyBackend extends BaseBackend implements IBackend {
     );
     this.setLoadingIncome(LoadingStatus.complete);
     this.setIncomeUpdatedAt();
+  }
+
+  protected async fetchRegistered(budgetId: string, accountIds: string[]): Promise<RegisteredData> {
+    await wait(800);
+    const plan = this.planFor(budgetId);
+    // the same seed for both asks in one load, so the accounts match
+    const all = this.client.generateRegistered(plan.seed, plan.profile);
+    const ids = accountIds.filter(id => all.accounts.some(account => account.id === id));
+    return {
+      accounts: all.accounts,
+      accountIds: ids,
+      transactions: all.transactions.filter(({ accountId }) => ids.includes(accountId)),
+    };
+  }
+
+  protected defaultRoomSettings(budgetId: string): RoomSettings {
+    return this.client.sampleRoomSettings(this.planFor(budgetId).profile);
   }
 
   public async loadNetWorth(): Promise<void> {

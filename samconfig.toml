@@ -25,6 +25,7 @@ image_repositories = [
   "YnabGetNetWorth=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-net-worth",
   "YnabGetNetWorthForAccount=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-net-worth-for-account",
   "YnabGetIncome=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-income",
+  "YnabGetRegistered=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-registered",
   "Forecast=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/forecast"
 ]
 
@@ -56,5 +57,6 @@ image_repositories = [
   "YnabGetNetWorth=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-net-worth",
   "YnabGetNetWorthForAccount=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-net-worth-for-account",
   "YnabGetIncome=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-income",
+  "YnabGetRegistered=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-registered",
   "Forecast=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/forecast"
 ]

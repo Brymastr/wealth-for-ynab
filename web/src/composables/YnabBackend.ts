@@ -43,6 +43,10 @@ export class YnabBackend extends BaseBackend implements IBackend {
     }
   }
 
+  protected fetchRegistered(budgetId: string, accountIds: string[]) {
+    return this.client.getRegistered(budgetId, accountIds);
+  }
+
   public async loadNetWorth(): Promise<void> {
     this.setLoadingNetWorth();
 

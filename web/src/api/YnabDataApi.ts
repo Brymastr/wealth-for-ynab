@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 import type { BudgetDetail } from 'ynab';
 import { apiUrl } from './constants';
-import type { Budget, IncomeTransaction, WorthDate } from '@/types';
+import type { Budget, IncomeTransaction, RegisteredData, WorthDate } from '@/types';
 
 export class YnabDataApi {
   private client: AxiosInstance;
@@ -43,6 +43,13 @@ export class YnabDataApi {
 
   public async getIncome(budgetId: string) {
     const response = await this.get<IncomeTransaction[]>(`/budgets/${budgetId}/income`);
+    return response.data;
+  }
+
+  /** Every account, and the transactions of the accounts named (none when the list is empty). */
+  public async getRegistered(budgetId: string, accountIds: string[]) {
+    const query = accountIds.length > 0 ? `?accountIds=${accountIds.map(encodeURIComponent).join(',')}` : '';
+    const response = await this.get<RegisteredData>(`/budgets/${budgetId}/registered${query}`);
     return response.data;
   }
 }
