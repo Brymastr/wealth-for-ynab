@@ -7,6 +7,8 @@ export interface Result {
   includePrevious: boolean;
   granularity?: Granularity;
   body: Record<string, string | number | boolean> | null;
+  /** The request's query string values, as API Gateway passed them. */
+  query: Record<string, string | undefined>;
   sessionToken: string;
 }
 
@@ -21,5 +23,13 @@ export default async function sessionMiddleware(input: SessionTokenResult): Prom
   const accountId = pathParameters.account_id ?? null;
   const includePrevious = queryStringParameters.includePrevious == 'true';
 
-  return { budgetId, accountId, includePrevious, granularity, body, sessionToken };
+  return {
+    budgetId,
+    accountId,
+    includePrevious,
+    granularity,
+    body,
+    query: queryStringParameters,
+    sessionToken,
+  };
 }

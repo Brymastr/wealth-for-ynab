@@ -59,6 +59,12 @@ function goToIncome() {
   router.push({ name: 'Income' });
 }
 
+function goToRoom() {
+  navPage.value = null;
+  closeNav();
+  router.push({ name: 'Contribution Room' });
+}
+
 function firstUse() {
   goToBudgets();
 }
@@ -72,6 +78,7 @@ export default function useNav() {
     goToBudgets,
     goToNetWorth,
     goToIncome,
+    goToRoom,
     firstUse,
     toggleMobileNav,
   };

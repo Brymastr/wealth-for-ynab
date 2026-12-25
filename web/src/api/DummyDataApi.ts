@@ -1,4 +1,11 @@
-import type { IncomeTransaction, WorthDate } from '@/types';
+import type {
+  IncomeTransaction,
+  RegisteredAccount,
+  RegisteredData,
+  RegisteredTransaction,
+  RoomSettings,
+  WorthDate,
+} from '@/types';
 import { newSeed, randomInt, randomNormal, seededRandom, type Random } from './random';
 
 /** The kind of household a sample plan belongs to. */
@@ -137,6 +144,149 @@ export class DummyDataApi {
     }
 
     return income.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  }
+
+  /**
+   * Made-up registered accounts. The household has a TFSA with monthly transfers and one withdrawal, a group
+   * RRSP paid from payroll (the YNAB memo says contribution), an RRSP topped up before each March deadline,
+   * and an FHSA opened two years ago. The starter plan has a TFSA alone. Market gains come in as plain inflows,
+   * which don't count. Same seed, same transactions.
+   */
+  public generateRegistered(seed: number, profile: SampleProfile = 'household'): RegisteredData {
+    const random: Random = seededRandom(seed + 1);
+    const now = new Date();
+    const thisYear = now.getUTCFullYear();
+    const today = now.toISOString().substring(0, 10);
+    const day = (year: number, month: number, date: number) =>
+      new Date(Date.UTC(year, month, date)).toISOString().substring(0, 10);
+
+    const account = (id: string, name: string, type: string, onBudget: boolean): RegisteredAccount => ({
+      id,
+      name,
+      type,
+      onBudget,
+      closed: false,
+      balance: 0,
+    });
+
+    const accounts =
+      profile === 'starter'
+        ? [
+            account('dummy-chequing', 'Chequing', 'checking', true),
+            account('dummy-tfsa', 'TFSA', 'otherAsset', false),
+          ]
+        : [
+            account('dummy-chequing', 'Chequing', 'checking', true),
+            account('dummy-savings', 'Savings', 'savings', true),
+            account('dummy-tfsa', 'Wealthsimple TFSA', 'otherAsset', false),
+            account('dummy-group-rrsp', 'Group RRSP', 'otherAsset', false),
+            account('dummy-rrsp', 'Questrade RRSP', 'otherAsset', false),
+            account('dummy-fhsa', 'Wealthsimple FHSA', 'otherAsset', false),
+            account('dummy-visa', 'Visa', 'creditCard', true),
+          ];
+
+    const transactions: RegisteredTransaction[] = [];
+    let id = 0;
+    const add = (
+      accountId: string,
+      date: string,
+      amount: number,
+      transferAccountId: string | null,
+      payeeName: string | null,
+      memo: string | null = null,
+    ) => {
+      if (date > today) return;
+      transactions.push({
+        id: `dummy-room-${id++}`,
+        date,
+        amount: roundCents(amount),
+        accountId,
+        transferAccountId,
+        payeeName,
+        memo,
+      });
+    };
+    const fromChequing = (accountId: string, date: string, amount: number, memo: string | null = null) =>
+      add(accountId, date, amount, 'dummy-chequing', 'Transfer : Chequing', memo);
+
+    const tfsaMonthly = profile === 'starter' ? 200 : randomInt(random, 4, 6) * 100;
+    const tfsaFrom = profile === 'starter' ? thisYear - 1 : thisYear - 2;
+    for (let year = tfsaFrom; year <= thisYear; year++) {
+      for (let month = 0; month < 12; month++) {
+        fromChequing('dummy-tfsa', day(year, month, 3), tfsaMonthly);
+        add(
+          'dummy-tfsa',
+          day(year, month + 1, 0),
+          randomNormal(random, tfsaMonthly * 0.06, tfsaMonthly * 0.2),
+          null,
+          'Market gains',
+        );
+      }
+    }
+
+    if (profile === 'household') {
+      // a TFSA withdrawal last summer, for a car repair: the room comes back on January 1
+      add(
+        'dummy-tfsa',
+        day(thisYear - 1, 7, 14),
+        -3000,
+        'dummy-chequing',
+        'Transfer : Chequing',
+        'Car repair',
+      );
+
+      // group RRSP from payroll, recorded as an inflow from the employer
+      for (let year = thisYear - 1; year <= thisYear; year++) {
+        for (let month = 0; month < 12; month++) {
+          add(
+            'dummy-group-rrsp',
+            day(year, month, 15),
+            350,
+            null,
+            'Employer Inc.',
+            'Group RRSP contribution',
+          );
+        }
+      }
+
+      // an RRSP top-up before each March deadline, which counts toward the year before
+      fromChequing('dummy-rrsp', day(thisYear - 1, 1, 20), randomInt(random, 30, 45) * 100, 'RRSP deadline');
+      fromChequing('dummy-rrsp', day(thisYear, 1, 18), randomInt(random, 40, 55) * 100, 'RRSP deadline');
+      add('dummy-rrsp', day(thisYear, 5, 30), 820, null, 'Market gains');
+
+      // an FHSA opened two years ago
+      const fhsaYear = Math.max(thisYear - 2, 2023);
+      fromChequing('dummy-fhsa', day(fhsaYear, 3, 10), 4000);
+      fromChequing('dummy-fhsa', day(fhsaYear, 9, 10), 2000);
+      fromChequing('dummy-fhsa', day(fhsaYear + 1, 2, 10), 8000);
+      fromChequing('dummy-fhsa', day(thisYear, 0, 12), 6000);
+      // moving money between the two RRSPs doesn't touch room
+      add('dummy-rrsp', day(thisYear, 8, 2), 1500, 'dummy-group-rrsp', 'Transfer : Group RRSP');
+      add('dummy-group-rrsp', day(thisYear, 8, 2), -1500, 'dummy-rrsp', 'Transfer : Questrade RRSP');
+    }
+
+    const balances = new Map<string, number>();
+    for (const t of transactions) balances.set(t.accountId, (balances.get(t.accountId) ?? 0) + t.amount);
+    for (const a of accounts) a.balance = roundCents(balances.get(a.id) ?? 0);
+
+    return {
+      accounts,
+      accountIds: accounts.map(({ id }) => id),
+      transactions: transactions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
+    };
+  }
+
+  /** Starting figures for the sample household, as if copied from CRA. The starter plan starts with none. */
+  public sampleRoomSettings(profile: SampleProfile = 'household'): RoomSettings {
+    if (profile === 'starter') return { accountTypes: {}, tfsa: null, rrsp: null, fhsa: null };
+    const thisYear = new Date().getUTCFullYear();
+    const fhsaYear = Math.max(thisYear - 2, 2023);
+    return {
+      accountTypes: {},
+      tfsa: { year: thisYear - 2, room: 24500 },
+      rrsp: { year: thisYear - 1, limit: 21400, earnedIncome: { [String(thisYear - 1)]: 104000 } },
+      fhsa: { year: fhsaYear, room: 8000, contributedBefore: 0 },
+    };
   }
 }
 

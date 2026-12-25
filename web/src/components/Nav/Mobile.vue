@@ -17,6 +17,7 @@
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
       <NavItem @clicked="goToIncome" :selected="incomeSelected">Income</NavItem>
+      <NavItem @clicked="goToRoom" :selected="roomSelected">Room</NavItem>
       <NavItem @clicked="logout">Logout</NavItem>
     </div>
 
@@ -34,13 +35,15 @@ import Expanded from '@/components/Nav/Expanded.vue';
 import Logo from '@/assets/logo.vue';
 import { useRoute } from 'vue-router';
 
-const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout, toggleMobileNav } = useNav();
+const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, goToRoom, logout, toggleMobileNav } =
+  useNav();
 const route = useRoute();
 
 const settingsSelected = computed(() => navPage.value === 'settings');
 const budgetsSelected = computed(() => navPage.value === 'budgets');
 const netWorthSelected = computed(() => navPage.value === null && route.name === 'Net Worth');
 const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
+const roomSelected = computed(() => navPage.value === null && route.name === 'Contribution Room');
 </script>
 
 <style scoped>
@@ -50,7 +53,8 @@ const incomeSelected = computed(() => navPage.value === null && route.name === '
   grid-template-columns: repeat(3, 1fr);
 }
 
+/* six links have to fit a 360px phone */
 .links > .nav-item {
-  @apply px-2;
+  @apply px-1 min-[400px]:px-2;
 }
 </style>

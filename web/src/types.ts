@@ -34,6 +34,8 @@ export interface Budget {
   dateList?: string[];
   income?: IncomeTransaction[];
   selectedIncomeSourceIds?: string[];
+  registered?: RegisteredData;
+  roomSettings?: RoomSettings;
 }
 
 /** An inflow that could be income, as the API returns it. Amounts are in the budget's currency. */
@@ -98,4 +100,113 @@ export interface IncomeSummary {
   years: IncomeYear[];
   /** Regular paycheques (including ESPP and RSU) from the main source, oldest first. */
   regularPay: ClassifiedIncome[];
+}
+
+/** The registered account types the contribution room page tracks. */
+export type RoomType = 'tfsa' | 'rrsp' | 'fhsa';
+
+/** An account as the registered endpoint returns it. Balances are in the budget's currency. */
+export interface RegisteredAccount {
+  id: string;
+  name: string;
+  /** YNAB's account type, such as checking, savings or otherAsset. */
+  type: string;
+  onBudget: boolean;
+  closed: boolean;
+  balance: number;
+}
+
+/** Money moving into or out of an account. Positive is money in. */
+export interface RegisteredTransaction {
+  id: string;
+  date: string;
+  amount: number;
+  accountId: string;
+  transferAccountId: string | null;
+  payeeName: string | null;
+  memo: string | null;
+}
+
+export interface RegisteredData {
+  accounts: RegisteredAccount[];
+  /** The accounts whose transactions were loaded. */
+  accountIds: string[];
+  transactions: RegisteredTransaction[];
+}
+
+/** TFSA room on January 1 of `year`, before that year's contributions, as CRA My Account shows it. */
+export interface TfsaStart {
+  year: number;
+  room: number;
+}
+
+/**
+ * The RRSP deduction limit for `year` from a notice of assessment, and optionally earned income and pension
+ * adjustments by year (to estimate the next year's limit).
+ */
+export interface RrspStart {
+  year: number;
+  limit: number;
+  earnedIncome?: Record<string, number>;
+  pensionAdjustment?: Record<string, number>;
+}
+
+/** FHSA participation room for `year`, and contributions (and RRSP transfers) made in years before it. */
+export interface FhsaStart {
+  year: number;
+  room: number;
+  contributedBefore: number;
+}
+
+export interface RoomSettings {
+  /** The type the user picked for each account. Accounts not listed fall back to a guess from their name. */
+  accountTypes: Record<string, RoomType | 'none'>;
+  tfsa: TfsaStart | null;
+  rrsp: RrspStart | null;
+  fhsa: FhsaStart | null;
+}
+
+/**
+ * How one movement in a registered account counts:
+ * - contribution / withdrawal: money moved in from, or out to, an account of another type (or a memo says so)
+ * - internal: a transfer between two accounts of the same type, which doesn't touch room
+ * - other: interest, gains, fees and balance adjustments, which don't touch room either
+ */
+export type MovementKind = 'contribution' | 'withdrawal' | 'internal' | 'other';
+
+export interface RoomMovement extends RegisteredTransaction {
+  roomType: RoomType;
+  accountName: string;
+  kind: MovementKind;
+  /** The year whose room it counts against: the calendar year, or for RRSP the deduction year. */
+  roomYear: number;
+}
+
+export interface RoomYear {
+  year: number;
+  /** Room available at the start of the year (for RRSP, the deduction limit). */
+  available: number;
+  /** The new room the year added (for the first year, the figure entered). */
+  added: number;
+  contributions: number;
+  withdrawals: number;
+  /** available minus contributions; negative means over. */
+  remaining: number;
+  /** False when the year's dollar limit isn't published yet and last year's was used. */
+  limitPublished: boolean;
+  /** RRSP only: the year before had no earned income entered, so `added` leaves its new room out. */
+  missingIncome?: boolean;
+}
+
+export interface RoomSummary {
+  type: RoomType;
+  years: RoomYear[];
+  /** The year the room is open for today (for RRSP, the deduction year whose deadline hasn't passed). */
+  current: RoomYear | null;
+  /** An estimate of next year's starting room, or null when it can't be worked out. */
+  next: RoomYear | null;
+  /** Something the person should know, such as an over-contribution, in plain words. */
+  warning: string | null;
+  /** FHSA only: how much of the $40,000 lifetime limit is left after this year's contributions. */
+  lifetimeLeft?: number;
 }

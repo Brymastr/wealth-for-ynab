@@ -13,6 +13,7 @@
     <div class="justify-end h-header flex items-center gap-1">
       <NavItem v-if="!hideLeftSide" @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
       <NavItem v-if="!hideLeftSide" @clicked="goToIncome" :selected="incomeSelected">Income</NavItem>
+      <NavItem v-if="!hideLeftSide" @clicked="goToRoom" :selected="roomSelected">Contribution Room</NavItem>
       <NavItem @clicked="logout">Logout</NavItem>
     </div>
 
@@ -32,7 +33,7 @@ import NavItem from '@/components/Nav/NavTopItem.vue';
 import useBackend from '@/composables/backend';
 import { useRoute } from 'vue-router';
 
-const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, logout } = useNav();
+const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, goToRoom, logout } = useNav();
 const route = useRoute();
 const { activeBackend } = useBackend();
 
@@ -42,6 +43,7 @@ const settingsSelected = computed(() => navPage.value === 'settings');
 const budgetsSelected = computed(() => navPage.value === 'budgets');
 const netWorthSelected = computed(() => navPage.value === null && route.name === 'Net Worth');
 const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
+const roomSelected = computed(() => navPage.value === null && route.name === 'Contribution Room');
 </script>
 
 <style scoped>

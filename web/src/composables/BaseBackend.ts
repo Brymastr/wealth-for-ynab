@@ -1,6 +1,7 @@
 import { useForecastApi } from '@/api/forecast';
 import { formatEndOfMonth, getUnixTime, isAfter } from '@/services/helper';
-import type { Budget, DateRangeIndices, WorthDate } from '@/types';
+import type { Budget, DateRangeIndices, RegisteredData, RoomSettings, WorthDate } from '@/types';
+import { emptyRoomSettings, trackedAccountIds } from '@/services/room';
 import { reactive, computed } from 'vue';
 import type { BackendState } from './backend';
 import useComposition from './base';
@@ -9,7 +10,7 @@ import { BackendType, LoadingStatus } from './types';
 
 const { persist, getModule } = useComposition();
 
-export default class BaseBackend {
+export default abstract class BaseBackend {
   public readonly name: BackendType;
   private forecastClient = useForecastApi();
   constructor(private readonly namespace: BackendType) {
@@ -28,6 +29,7 @@ export default class BaseBackend {
     loadingNetWorthStatus: LoadingStatus.ready,
     loadingForecastStatus: LoadingStatus.ready,
     loadingIncomeStatus: LoadingStatus.ready,
+    loadingRegisteredStatus: LoadingStatus.ready,
   };
 
   protected state = reactive<BackendState>(this.defaultState);
@@ -92,6 +94,13 @@ export default class BaseBackend {
       setTimeout(() => this.setLoadingIncome(LoadingStatus.ready), loadingReadyDelay);
     }
   }
+  protected setLoadingRegistered(status: LoadingStatus = LoadingStatus.loading) {
+    this.state.loadingRegisteredStatus = status;
+
+    if (status === LoadingStatus.complete) {
+      setTimeout(() => this.setLoadingRegistered(LoadingStatus.ready), loadingReadyDelay);
+    }
+  }
   protected setIncomeUpdatedAt(date: number | null = getUnixTime()) {
     this.state.incomeUpdatedAt = date;
     this.setState();
@@ -128,6 +137,8 @@ export default class BaseBackend {
   public forecast = computed(() => this.budget.value?.forecast);
   public income = computed(() => this.budget.value?.income);
   public selectedIncomeSourceIds = computed(() => this.budget.value?.selectedIncomeSourceIds);
+  public registered = computed(() => this.budget.value?.registered);
+  public roomSettings = computed(() => this.budget.value?.roomSettings);
   public selectedStartIndex = computed(() => this.budget.value?.selectedStartIndex ?? 0);
   public selectedEndIndex = computed(() => this.budget.value?.selectedEndIndex);
   public selectedStartDate = computed(() => this.dateList.value[this.selectedStartIndex.value]);
@@ -145,6 +156,7 @@ export default class BaseBackend {
   public loadingNetWorthStatus = computed(() => this.state.loadingNetWorthStatus);
   public loadingForecastStatus = computed(() => this.state.loadingForecastStatus);
   public loadingIncomeStatus = computed(() => this.state.loadingIncomeStatus);
+  public loadingRegisteredStatus = computed(() => this.state.loadingRegisteredStatus);
 
   protected createOrUpdateBudget(input: Budget) {
     const index = this.budgets.value.findIndex(({ id }) => id === input.id);
@@ -191,6 +203,77 @@ export default class BaseBackend {
     const budget = this.budget.value as Budget;
     budget.selectedIncomeSourceIds = [...payeeIds];
     this.setState();
+  }
+
+  /** Accounts and, for the accounts named, their transactions. Each backend gets them its own way. */
+  protected abstract fetchRegistered(budgetId: string, accountIds: string[]): Promise<RegisteredData>;
+
+  /** Room settings for a budget that has none yet. The dummy backend fills in sample figures. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected defaultRoomSettings(budgetId: string): RoomSettings {
+    return emptyRoomSettings();
+  }
+
+  /**
+   * Room settings saved on the user's account, or null when there are none. Backends with no account (the
+   * dummy one) keep them in the browser only.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected async fetchRoomSettings(budgetId: string): Promise<RoomSettings | null> {
+    return null;
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected async storeRoomSettings(budgetId: string, settings: RoomSettings): Promise<void> {}
+
+  /**
+   * Loads the accounts, then the transactions of every account treated as TFSA, RRSP or FHSA. When the
+   * accounts are already known it asks for those transactions straight away, and asks again only if the list
+   * of tracked accounts turns out different.
+   */
+  public async loadRegistered(): Promise<void> {
+    this.setLoadingRegistered();
+
+    try {
+      const budgetId = this.state.selectedBudgetId as string;
+      const known = this.getBudgetById(budgetId);
+      // the account's copy wins; a browser copy with nothing on the account (saved before settings moved to
+      // the account) is sent up so it isn't lost
+      const saved = await this.fetchRoomSettings(budgetId);
+      const settings = saved ?? known?.roomSettings ?? this.defaultRoomSettings(budgetId);
+      if (saved === null && known?.roomSettings) await this.storeRoomSettings(budgetId, settings);
+
+      const firstAsk = known?.registered ? trackedAccountIds(known.registered.accounts, settings) : [];
+      let registered = await this.fetchRegistered(budgetId, firstAsk);
+      const wanted = trackedAccountIds(registered.accounts, settings);
+      if (wanted.some(id => !registered.accountIds.includes(id))) {
+        registered = await this.fetchRegistered(budgetId, wanted);
+      }
+
+      const budget = this.getBudgetById(budgetId) as Budget;
+      this.createOrUpdateBudget(Object.assign({}, budget, { registered, roomSettings: settings }));
+      this.setLoadingRegistered(LoadingStatus.complete);
+    } catch (e) {
+      console.error(e);
+      this.setLoadingRegistered(LoadingStatus.ready);
+    }
+  }
+
+  /**
+   * Save the account types and starting figures for the selected budget: in the browser straight away, then on
+   * the user's account. Resolves false when the account copy couldn't be saved.
+   */
+  public async setRoomSettings(settings: RoomSettings) {
+    const budget = this.budget.value as Budget;
+    const copy: RoomSettings = JSON.parse(JSON.stringify(settings));
+    this.createOrUpdateBudget(Object.assign({}, budget, { roomSettings: copy }));
+    try {
+      await this.storeRoomSettings(budget.id, copy);
+      return true;
+    } catch (e) {
+      console.warn('Could not save room settings to the account', e);
+      return false;
+    }
   }
 
   public setBudgetDateRange(dateRange: DateRangeIndices) {

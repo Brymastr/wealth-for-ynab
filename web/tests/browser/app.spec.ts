@@ -107,7 +107,29 @@ test('mobile nav opens its links', async ({ page }) => {
   await nav.locator('.nav-top').click();
   await expect.poll(height).toBe(100);
   await expect(nav.getByText('Income', { exact: true })).toBeVisible();
+  await expect(nav.getByText('Room', { exact: true })).toBeVisible();
   await screenshot(page, 'mobile-nav');
+});
+
+test('the mobile nav links fit a 360px wide phone', async ({ page }) => {
+  await openNetWorth(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  const nav = page.locator('nav');
+  await nav.locator('.nav-top').click();
+  const links = nav.locator('.links');
+  await expect(links.getByText('Room', { exact: true })).toBeVisible();
+  const overflow = await links.evaluate(el => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  const box = await links.getByText('Logout', { exact: true }).boundingBox();
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+});
+
+test('contribution room page loads on dummy data', async ({ page }) => {
+  await openNetWorth(page);
+  await page.locator('nav').getByText('Contribution Room', { exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/room$/);
+  await expect(page.getByTestId('room-card-tfsa')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('room-card-tfsa').getByTestId('room-left')).toHaveText('$19,900');
 });
 
 for (const width of [360, 412, 768, 1280]) {

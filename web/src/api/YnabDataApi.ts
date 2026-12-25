@@ -1,7 +1,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 import type { BudgetDetail } from 'ynab';
 import { apiUrl } from './constants';
-import type { Budget, IncomeTransaction, WorthDate } from '@/types';
+import type { Budget, IncomeTransaction, RegisteredData, RoomSettings, WorthDate } from '@/types';
 
 export class YnabDataApi {
   private client: AxiosInstance;
@@ -15,6 +15,10 @@ export class YnabDataApi {
 
   private async get<T>(url: string) {
     return this.client.get<T>(url);
+  }
+
+  private async put<T>(url: string, body: unknown) {
+    return this.client.put<T>(url, body);
   }
 
   private mapToWealthBudget(budgetDetail: BudgetDetail): Budget {
@@ -44,6 +48,27 @@ export class YnabDataApi {
   public async getIncome(budgetId: string) {
     const response = await this.get<IncomeTransaction[]>(`/budgets/${budgetId}/income`);
     return response.data;
+  }
+
+  /** Every account, and the transactions of the accounts named (none when the list is empty). */
+  public async getRegistered(budgetId: string, accountIds: string[]) {
+    const query = accountIds.length > 0 ? `?accountIds=${accountIds.map(encodeURIComponent).join(',')}` : '';
+    const response = await this.get<RegisteredData>(`/budgets/${budgetId}/registered${query}`);
+    return response.data;
+  }
+
+  /** The contribution room settings saved for this plan on the user's account, or null. */
+  public async getRoomSettings(budgetId: string) {
+    const response = await this.get<{ settings: RoomSettings | null }>(`/budgets/${budgetId}/room-settings`);
+    return response.data.settings;
+  }
+
+  public async putRoomSettings(budgetId: string, settings: RoomSettings) {
+    const response = await this.put<{ settings: RoomSettings }>(
+      `/budgets/${budgetId}/room-settings`,
+      settings,
+    );
+    return response.data.settings;
   }
 }
 

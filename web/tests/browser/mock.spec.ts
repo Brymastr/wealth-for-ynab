@@ -91,3 +91,85 @@ test('turning dummy data off in a mock session signs out', async ({ page }) => {
   );
   expect(session?.token ?? null).toBeNull();
 });
+
+// Contribution room. The sample household has a TFSA, two RRSPs and an FHSA with starting figures already
+// filled in; the sample starter plan has a TFSA and no figures yet. Numbers are for the fixed screenshot day.
+async function openRoom(page: Page) {
+  await page.locator('nav').getByText('Contribution Room', { exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/room$/);
+  await expect(page.getByText('Loading YNAB Data...')).toBeHidden({ timeout: 15_000 });
+}
+
+test('contribution room page works on mock data', async ({ page }) => {
+  const outside = onlyLocalRequests(page);
+  await openMock(page);
+  await openRoom(page);
+
+  const tfsa = page.getByTestId('room-card-tfsa');
+  const rrsp = page.getByTestId('room-card-rrsp');
+  const fhsa = page.getByTestId('room-card-fhsa');
+  await expect(tfsa.getByTestId('room-left')).toHaveText('$19,900');
+  await expect(tfsa).toContainText('About $27,400 on January 1, 2027.');
+  await expect(rrsp.getByTestId('room-left')).toHaveText('$26,920');
+  await expect(rrsp).toContainText('Contributions until March 1, 2027 count toward 2026.');
+  await expect(rrsp).toContainText('Add your 2026 earned income to include it.');
+  await expect(fhsa.getByTestId('room-left')).toHaveText('$4,000');
+  await expect(fhsa).toContainText('$20,000 of the $40,000 lifetime limit is left.');
+  await expect(page.getByTestId('room-movements')).toContainText('Group RRSP contribution');
+  await screenshot(page, 'mock-room');
+  expect(outside, 'requests outside the app').toEqual([]);
+});
+
+test('contribution room accounts can change type', async ({ page }) => {
+  await openMock(page);
+  await openRoom(page);
+  await page.getByTestId('room-accounts-button').click();
+  const accounts = page.getByTestId('room-accounts');
+  await expect(accounts).toBeVisible();
+  await screenshot(page, 'mock-room-accounts');
+
+  // treat the group RRSP as nothing: its payroll contributions stop counting
+  await accounts
+    .getByRole('group', { name: 'Type of Group RRSP' })
+    .getByText('None', { exact: true })
+    .click();
+  await expect(page.getByTestId('room-card-rrsp').getByTestId('room-left')).not.toHaveText('$26,920');
+  await expect(page.getByTestId('room-movements')).not.toContainText('Group RRSP contribution');
+});
+
+test('contribution room asks for starting figures on a new plan', async ({ page }) => {
+  await openMock(page);
+  const nav = page.locator('nav');
+  await nav.getByText('Budgets', { exact: true }).click();
+  await page.getByText('Sample Starter Plan').click();
+  await page.getByText('Go!').click();
+  await netWorthLoaded(page);
+  await openRoom(page);
+
+  const tfsa = page.getByTestId('room-card-tfsa');
+  const form = page.getByTestId('room-form-tfsa');
+  await expect(form).toBeVisible();
+  await expect(page.getByTestId('room-card-rrsp')).toHaveCount(0);
+  await screenshot(page, 'mock-room-setup');
+
+  await form.getByLabel('TFSA room on January 1').fill('$7,000');
+  await form.getByText('Save', { exact: true }).click();
+  // $200 a month went in this year
+  await expect(tfsa.getByTestId('room-left')).toHaveText('$4,600');
+  await screenshot(page, 'mock-room-saved');
+});
+
+test('contribution room on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openMock(page);
+  const nav = page.locator('nav');
+  await nav.locator('.nav-top').click();
+  await nav.getByText('Room', { exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/room$/);
+  await expect(page.getByTestId('room-card-tfsa').getByTestId('room-left')).toHaveText('$19,900', {
+    timeout: 15_000,
+  });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await screenshot(page, 'mock-room-phone');
+});

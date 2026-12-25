@@ -1,0 +1,98 @@
+/**
+ * Contribution room settings as the web app sends them. Everything is checked and rebuilt here before it is
+ * saved, so only these fields, with sensible values, reach the database.
+ */
+export type RoomType = 'tfsa' | 'rrsp' | 'fhsa';
+
+export interface RoomSettings {
+  accountTypes: Record<string, RoomType | 'none'>;
+  tfsa: { year: number; room: number } | null;
+  rrsp: {
+    year: number;
+    limit: number;
+    earnedIncome: Record<string, number>;
+    pensionAdjustment: Record<string, number>;
+  } | null;
+  fhsa: { year: number; room: number; contributedBefore: number } | null;
+}
+
+const MAX_ACCOUNTS = 200;
+const MAX_AMOUNT = 100_000_000;
+const ACCOUNT_TYPES = ['tfsa', 'rrsp', 'fhsa', 'none'];
+
+const bad = (message: string) => ({ code: 400, message });
+
+/** A plan id from the URL: YNAB uses UUIDs, and "last-used" or "default" stand in for one. */
+export function isBudgetId(value: unknown): value is string {
+  return typeof value === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(value);
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function year(value: unknown, name: string) {
+  if (!Number.isInteger(value) || (value as number) < 1957 || (value as number) > 2100) {
+    throw bad(`${name} must be a year`);
+  }
+  return value as number;
+}
+
+function amount(value: unknown, name: string) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > MAX_AMOUNT) {
+    throw bad(`${name} must be a dollar amount`);
+  }
+  return Math.round(value * 100) / 100;
+}
+
+function amountsByYear(value: unknown, name: string) {
+  if (value === undefined || value === null) return {};
+  if (!isObject(value) || Object.keys(value).length > 100) throw bad(`${name} must be amounts by year`);
+  const result: Record<string, number> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    result[String(year(Number(key), name))] = amount(entry, name);
+  }
+  return result;
+}
+
+export function parseRoomSettings(input: unknown): RoomSettings {
+  if (!isObject(input)) throw bad('Settings must be an object');
+
+  const accountTypes: Record<string, RoomType | 'none'> = {};
+  const types = input.accountTypes ?? {};
+  if (!isObject(types) || Object.keys(types).length > MAX_ACCOUNTS)
+    throw bad('accountTypes must be an object');
+  for (const [accountId, type] of Object.entries(types)) {
+    if (!/^[A-Za-z0-9-]{1,64}$/.test(accountId)) throw bad('Account ids must be YNAB ids');
+    if (typeof type !== 'string' || !ACCOUNT_TYPES.includes(type))
+      throw bad('Account types are tfsa, rrsp, fhsa or none');
+    accountTypes[accountId] = type as RoomType | 'none';
+  }
+
+  const { tfsa, rrsp, fhsa } = input;
+  if (tfsa !== null && tfsa !== undefined && !isObject(tfsa)) throw bad('tfsa must be an object or null');
+  if (rrsp !== null && rrsp !== undefined && !isObject(rrsp)) throw bad('rrsp must be an object or null');
+  if (fhsa !== null && fhsa !== undefined && !isObject(fhsa)) throw bad('fhsa must be an object or null');
+
+  return {
+    accountTypes,
+    tfsa: isObject(tfsa)
+      ? { year: year(tfsa.year, 'tfsa.year'), room: amount(tfsa.room, 'tfsa.room') }
+      : null,
+    rrsp: isObject(rrsp)
+      ? {
+          year: year(rrsp.year, 'rrsp.year'),
+          limit: amount(rrsp.limit, 'rrsp.limit'),
+          earnedIncome: amountsByYear(rrsp.earnedIncome, 'rrsp.earnedIncome'),
+          pensionAdjustment: amountsByYear(rrsp.pensionAdjustment, 'rrsp.pensionAdjustment'),
+        }
+      : null,
+    fhsa: isObject(fhsa)
+      ? {
+          year: year(fhsa.year, 'fhsa.year'),
+          room: amount(fhsa.room, 'fhsa.room'),
+          contributedBefore: amount(fhsa.contributedBefore ?? 0, 'fhsa.contributedBefore'),
+        }
+      : null,
+  };
+}

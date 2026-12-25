@@ -1,4 +1,11 @@
-import type { Budget, DateRangeIndices, IncomeTransaction, WorthDate } from '@/types';
+import type {
+  Budget,
+  DateRangeIndices,
+  IncomeTransaction,
+  RegisteredData,
+  RoomSettings,
+  WorthDate,
+} from '@/types';
 import { computed, type ComputedRef, reactive, readonly, nextTick } from 'vue';
 import useComposition from './base';
 import { DummyBackend } from './DummyBackend';
@@ -14,10 +21,12 @@ export interface IBackend {
   loadingNetWorthStatus: ComputedRef<LoadingStatus>;
   loadingForecastStatus: ComputedRef<LoadingStatus>;
   loadingIncomeStatus: ComputedRef<LoadingStatus>;
+  loadingRegisteredStatus: ComputedRef<LoadingStatus>;
   loadBudgets(): Promise<void>;
   loadNetWorth(): Promise<void>;
   loadForecast(): Promise<void>;
   loadIncome(): Promise<void>;
+  loadRegistered(): Promise<void>;
 
   // budgets
   budgets: ComputedRef<Budget[]>;
@@ -34,6 +43,9 @@ export interface IBackend {
   income: ComputedRef<IncomeTransaction[] | undefined>;
   selectedIncomeSourceIds: ComputedRef<string[] | undefined>;
   setSelectedIncomeSources(payeeIds: string[]): void;
+  registered: ComputedRef<RegisteredData | undefined>;
+  roomSettings: ComputedRef<RoomSettings | undefined>;
+  setRoomSettings(settings: RoomSettings): Promise<boolean>;
 
   // dates
   selectedStartIndex: ComputedRef<number | undefined>;
@@ -58,6 +70,7 @@ export interface BackendState {
   loadingNetWorthStatus: LoadingStatus;
   loadingForecastStatus: LoadingStatus;
   loadingIncomeStatus: LoadingStatus;
+  loadingRegisteredStatus: LoadingStatus;
   budgetsUpdatedAt: number | null;
   netWorthUpdatedAt: number | null;
   forecastUpdatedAt: number | null;

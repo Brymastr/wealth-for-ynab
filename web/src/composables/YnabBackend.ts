@@ -1,6 +1,6 @@
 import { YnabDataApi, useYnabDataApi } from '@/api/YnabDataApi';
 import { createDateList, formatEndOfMonth } from '@/services/helper';
-import type { Budget } from '@/types';
+import type { Budget, RoomSettings } from '@/types';
 import type { IBackend } from './backend';
 import BaseBackend from './BaseBackend';
 import useSession from './session';
@@ -41,6 +41,18 @@ export class YnabBackend extends BaseBackend implements IBackend {
       console.error(e);
       this.setLoadingIncome(LoadingStatus.ready);
     }
+  }
+
+  protected fetchRegistered(budgetId: string, accountIds: string[]) {
+    return this.client.getRegistered(budgetId, accountIds);
+  }
+
+  protected fetchRoomSettings(budgetId: string) {
+    return this.client.getRoomSettings(budgetId);
+  }
+
+  protected async storeRoomSettings(budgetId: string, settings: RoomSettings) {
+    await this.client.putRoomSettings(budgetId, settings);
   }
 
   public async loadNetWorth(): Promise<void> {
