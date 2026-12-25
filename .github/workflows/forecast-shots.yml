@@ -1,0 +1,51 @@
+name: Cash flow forecast screenshots (temporary)
+
+# Throwaway: before and after screenshots for the cash flow forecast PR (#72), committed to this branch. Run 1.
+on:
+  push:
+    branches:
+      - forecast-shots
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Screenshots
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p out
+          npx --yes playwright@1.66.1 install --with-deps chromium
+          shoot() {
+            name=$1; ref=$2
+            git worktree add --detach "../$name" "$ref"
+            (
+              cd "../$name/web"
+              npm ci
+              npm run build
+              npm run build:mock
+              npx playwright test --workers=2 > "$GITHUB_WORKSPACE/out/$name-results.txt" 2>&1 || true
+              for f in tests/browser/screenshots/*.png; do cp "$f" "$GITHUB_WORKSPACE/out/$name-$(basename "$f")"; done
+            )
+          }
+          shoot before origin/main
+          shoot after origin/cash-flow-forecast
+          ls out
+
+      - name: Commit screenshots
+        run: |
+          git add out
+          git commit -m "Cash flow forecast screenshots"
+          git push
