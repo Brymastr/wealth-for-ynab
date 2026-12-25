@@ -478,6 +478,7 @@ Resources:
   # Every use is logged in CloudTrail, and disabling the key cuts off all access to the table.
   # Only this stack's Lambda roles (each also needs the UsersTableKey statement in its own policy)
   # and the CloudFormation deploy role can use it, and only through DynamoDB.
+  # Admins can also read items through DynamoDB (AdminReadThroughDynamoDB).
   # Kept if the stack is deleted, since the table can't be read without it.
   UsersTableKey:
     Type: AWS::KMS::Key
@@ -531,6 +532,21 @@ Resources:
                 aws:PrincipalArn:
                   - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AWS::StackName}-*
                   - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/wealth-for-ynab-cloudformation
+          # admins (anyone in the account whose IAM policy allows kms:Decrypt, like AdministratorAccess)
+          # can read the table's items through DynamoDB, for example in the console
+          - Sid: AdminReadThroughDynamoDB
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action:
+              - kms:Decrypt
+              - kms:DescribeKey
+            Resource: "*"
+            Condition:
+              StringEquals:
+                kms:CallerAccount: !Ref AWS::AccountId
+              StringLike:
+                kms:ViaService: dynamodb.*.amazonaws.com
           # DynamoDB keeps grants on the key for background work, like backups
           - Sid: DynamoDBGrants
             Effect: Allow
