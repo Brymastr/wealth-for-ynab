@@ -52,9 +52,9 @@ import Kpi from '@/components/Income/Kpi.vue';
 import LineGraph from '@/components/Graphs/LineGraph.vue';
 import useStats from '@/composables/stats';
 import { monthlyNetWorth, realNetWorth } from '@/services/stats';
-import { formatCurrency, formatCurrencyCents } from '@/services/helper';
+import { formatCurrencyCents } from '@/services/helper';
 import { BLUE, GREEN } from '@/colors';
-import { money, monthLabel, percent, signedPercent } from './format';
+import { axisMoney, money, monthLabel, percent, signedPercent } from './format';
 
 const { data, groups } = useStats();
 
@@ -92,10 +92,12 @@ const graphData = computed<ChartData>(() => ({
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  // tabs swap charts in and out; drawing straight away keeps a late animation from leaving one blank
+  animation: false,
   interaction: { mode: 'index', intersect: false },
   scales: {
     x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
-    y: { ticks: { callback: value => formatCurrency(value) } },
+    y: { ticks: { callback: value => axisMoney(Number(value)) } },
   },
   plugins: {
     legend: { display: true, position: 'bottom' },

@@ -71,9 +71,9 @@ import Card from '@/components/General/Card.vue';
 import BarGraph from '@/components/Graphs/BarGraph.vue';
 import useStats from '@/composables/stats';
 import { categorySeries, categoryTrends } from '@/services/stats';
-import { formatCurrency, formatCurrencyCents } from '@/services/helper';
+import { formatCurrencyCents } from '@/services/helper';
 import { BLUE, GREEN } from '@/colors';
-import { money, monthLabel, signedPercent } from './format';
+import { axisMoney, money, monthLabel, signedPercent } from './format';
 
 const LIMIT = 10;
 const { data } = useStats();
@@ -126,10 +126,12 @@ const graphData = computed<ChartData>(() => ({
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  // tabs swap charts in and out; drawing straight away keeps a late animation from leaving one blank
+  animation: false,
   interaction: { mode: 'index', intersect: false },
   scales: {
     x: { grid: { display: false }, ticks: { maxTicksLimit: 6 } },
-    y: { beginAtZero: true, ticks: { callback: value => formatCurrency(value) } },
+    y: { beginAtZero: true, ticks: { callback: value => axisMoney(Number(value)) } },
   },
   plugins: {
     legend: { display: true, position: 'bottom' },

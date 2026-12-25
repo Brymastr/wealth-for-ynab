@@ -9,7 +9,7 @@
     <Kpi
       label="Base pay"
       :value="result.label"
-      :detail="`Varies ${percent(result.baseVariation)} month to month`"
+      :detail="paychequeDetail"
       data-testid="income-stability-label"
     />
     <Kpi
@@ -30,9 +30,9 @@
     <Card class="lg:col-span-3">
       <p class="px-1 text-lg font-semibold text-white">Income each month</p>
       <p class="px-1 pb-3 text-sm text-slate-400">
-        From {{ sourceNames }}. A paycheque with RSU tax righting counts its usual amount as base pay and the
-        rest as extra. Averages cover the last 12 finished months, and you can change the payees on the Income
-        page.
+        From {{ sourceNames }}{{ sourceNames.endsWith('.') ? '' : '.' }} A paycheque with RSU tax righting
+        counts its usual amount as base pay and the rest as extra. Averages cover the last 12 finished months,
+        and you can change the payees on the Income page.
       </p>
       <div class="h-screen-2/5">
         <BarGraph chart-id="income-stability-graph" :data="graphData" :options="graphOptions" />
@@ -52,9 +52,9 @@ import useBackend from '@/composables/backend';
 import useIncome from '@/composables/income';
 import { LoadingStatus } from '@/composables/types';
 import { incomeStability } from '@/services/stats';
-import { formatCurrency, formatCurrencyCents } from '@/services/helper';
+import { formatCurrencyCents } from '@/services/helper';
 import { BLUE, GREEN } from '@/colors';
-import { money, monthLabel, percent } from './format';
+import { axisMoney, money, monthLabel, percent } from './format';
 
 const { activeBackend } = useBackend();
 const { loaded: incomeLoaded, deposits, selectedSources, loadData } = useIncome();
@@ -70,6 +70,12 @@ watch(
 );
 
 const result = computed(() => incomeStability(deposits.value));
+
+const paychequeDetail = computed(() => {
+  const r = result.value;
+  if (!r || r.paychequeVariation === null) return '';
+  return `Each paycheque varies ${percent(r.paychequeVariation)}; by month, ${percent(r.baseVariation)} with third-paycheque months`;
+});
 const sourceNames = computed(
   () => selectedSources.value.map(({ payeeName }) => payeeName).join(' and ') || 'your paycheques',
 );
@@ -89,10 +95,12 @@ const graphData = computed<ChartData>(() => ({
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  // tabs swap charts in and out; drawing straight away keeps a late animation from leaving one blank
+  animation: false,
   interaction: { mode: 'index', intersect: false },
   scales: {
     x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 8 } },
-    y: { stacked: true, ticks: { callback: value => formatCurrency(value) } },
+    y: { stacked: true, ticks: { callback: value => axisMoney(Number(value)) } },
   },
   plugins: {
     legend: { display: true, position: 'bottom' },

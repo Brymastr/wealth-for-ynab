@@ -124,11 +124,11 @@ import Card from '@/components/General/Card.vue';
 import LineGraph from '@/components/Graphs/LineGraph.vue';
 import useStats from '@/composables/stats';
 import { debtRows, simulatePayoff, type Debt } from '@/services/debt';
-import { formatCurrency, formatCurrencyCents } from '@/services/helper';
+import { formatCurrencyCents } from '@/services/helper';
 import { monthKey } from '@/services/stats';
 import { BLUE, GREEN } from '@/colors';
 import type { DebtTerms } from '@/statsTypes';
-import { duration, money, monthLabel } from './format';
+import { axisMoney, duration, money, monthLabel } from './format';
 
 const { data, settings, save } = useStats();
 
@@ -175,9 +175,10 @@ const subline = computed(() => {
   return `${money(owed)} owed, paying the minimums plus ${money(settings.value.extraPayment)} a month.${note}`;
 });
 
+/** The month `months` payments from now: the first payment is next month. */
 function monthFromNow(months: number) {
   const now = new Date();
-  return monthKey(new Date(now.getFullYear(), now.getMonth() + months - 1, 15));
+  return monthKey(new Date(now.getFullYear(), now.getMonth() + months, 15));
 }
 
 function finish(months: number | null) {
@@ -234,10 +235,12 @@ const graphData = computed<ChartData>(() => {
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  // tabs swap charts in and out; drawing straight away keeps a late animation from leaving one blank
+  animation: false,
   interaction: { mode: 'index', intersect: false },
   scales: {
     x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
-    y: { beginAtZero: true, ticks: { callback: value => formatCurrency(value) } },
+    y: { beginAtZero: true, ticks: { callback: value => axisMoney(Number(value)) } },
   },
   plugins: {
     legend: { display: true, position: 'bottom' },

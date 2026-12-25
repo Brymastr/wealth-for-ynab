@@ -51,3 +51,15 @@ export function duration(months: number | null) {
   const rest = Math.round(months - years * 12);
   return rest === 0 ? `${years} years` : `${years} years ${rest} months`;
 }
+
+const axisFormat = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+/** Chart axis labels: $800k, $1.2m. */
+export function axisMoney(value: number) {
+  return axisFormat.format(value).toLowerCase();
+}

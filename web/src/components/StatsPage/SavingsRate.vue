@@ -47,7 +47,7 @@ const last12Detail = computed(() => {
   if (last12 === null || yearBefore === null) return 'The 12 months before this one';
   const points = Math.round((last12 - yearBefore) * 100);
   if (points === 0) return 'The same as the year before';
-  return `${Math.abs(points)} points ${points > 0 ? 'higher' : 'lower'} than the year before`;
+  return `${Math.abs(points)} point${Math.abs(points) === 1 ? '' : 's'} ${points > 0 ? 'higher' : 'lower'} than the year before`;
 });
 
 const graphData = computed<ChartData>(() => ({
@@ -75,6 +75,8 @@ const graphData = computed<ChartData>(() => ({
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  // tabs swap charts in and out; drawing straight away keeps a late animation from leaving one blank
+  animation: false,
   interaction: { mode: 'index', intersect: false },
   scales: {
     x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },

@@ -34,7 +34,7 @@ import AccountGroups from './AccountGroups.vue';
 import useStats from '@/composables/stats';
 import { BREAKDOWN_GROUPS, groupLabel, netWorthBreakdown, type BreakdownGroup } from '@/services/stats';
 import { formatCurrency, formatCurrencyCents } from '@/services/helper';
-import { money, monthLabel, shortMoney, signedMoney } from './format';
+import { axisMoney, money, monthLabel, shortMoney, signedMoney } from './format';
 
 const { data, groups } = useStats();
 
@@ -111,10 +111,12 @@ const graphData = computed<ChartData>(() => ({
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,
   maintainAspectRatio: false,
+  // tabs swap charts in and out; drawing straight away keeps a late animation from leaving one blank
+  animation: false,
   interaction: { mode: 'index', intersect: false },
   scales: {
     x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } },
-    y: { stacked: true, ticks: { callback: value => formatCurrency(value) } },
+    y: { stacked: true, ticks: { callback: value => axisMoney(Number(value)) } },
   },
   plugins: {
     legend: { display: true, position: 'bottom' },

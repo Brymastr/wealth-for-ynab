@@ -123,6 +123,7 @@ export function generateStats(seed: number, months: number, profile: SampleProfi
         account('sample-visa', 'Visa', 'creditCard', -1200),
         account('sample-mortgage', 'Mortgage', 'mortgage', -468000, true, 4.79, 2900),
         account('sample-car-loan', 'Car loan', 'autoLoan', 0, true, 6.49, 640),
+        account('sample-furniture', 'Furniture financing', 'personalLoan', -7600, true, 0, 95),
         account('sample-tfsa', 'TFSA', 'otherAsset', 21000, false),
         account('sample-rrsp', 'RRSP', 'otherAsset', 38000, false),
         account('sample-brokerage', 'Brokerage', 'otherAsset', 9000, false),
@@ -173,6 +174,11 @@ export function generateStats(seed: number, months: number, profile: SampleProfi
       add('sample-mortgage', (2900 - interest) * share);
       add('sample-chequing', -2900 * share);
       if (ago === carLoanAt) add('sample-car-loan', -34000);
+      const furniture = -(balances.get('sample-furniture') ?? 0);
+      if (furniture > 0) {
+        add('sample-furniture', Math.min(furniture, 95) * share);
+        add('sample-chequing', -Math.min(furniture, 95) * share);
+      }
       const car = -(balances.get('sample-car-loan') ?? 0);
       if (car > 0 && ago < carLoanAt) {
         const carInterest = (car * 0.0649) / 12;

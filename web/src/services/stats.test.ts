@@ -224,6 +224,9 @@ describe('income stability', () => {
     ]);
     expect(result?.averageBase).toBe(4000);
     expect(result?.baseVariation).toBeNull();
+    // the RSU cheque counts its usual $2,000, so every paycheque is the same
+    expect(result?.paychequeVariation).toBe(0);
+    expect(result?.label).toBe('Very steady');
   });
 
   test('labels', () => {

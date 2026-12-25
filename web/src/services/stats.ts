@@ -464,8 +464,10 @@ export interface IncomeStability {
   averageVariable: number;
   /** Standard deviation of base pay, month to month. */
   baseSpread: number;
-  /** baseSpread / averageBase. */
+  /** baseSpread / averageBase. Months with a third biweekly paycheque push this up. */
   baseVariation: number | null;
+  /** How much one paycheque's base pay varies from the next (standard deviation over average). */
+  paychequeVariation: number | null;
   /** The same for base plus variable. */
   totalVariation: number | null;
   variableShare: number | null;
@@ -501,6 +503,11 @@ export function incomeStability(deposits: ClassifiedIncome[], today = new Date()
   // a paycheque with RSU tax righting added is a usual paycheque plus extra: split it at the usual amount
   const usual = median(done.filter(({ kind }) => kind === 'regular').map(({ amount }) => amount));
 
+  const basePart = (deposit: ClassifiedIncome) => {
+    if (deposit.kind === 'rsu' && usual > 0) return Math.min(deposit.amount, usual);
+    return isRegularPay(deposit.kind) ? deposit.amount : 0;
+  };
+
   const byMonth = new Map<string, IncomeMonth>();
   const first = done.map(({ date }) => date.slice(0, 7)).sort()[0];
   for (let [y, m] = first.split('-').map(Number); `${y}-${String(m).padStart(2, '0')}` < current;) {
@@ -515,11 +522,9 @@ export function incomeStability(deposits: ClassifiedIncome[], today = new Date()
   for (const deposit of done) {
     const row = byMonth.get(deposit.date.slice(0, 7));
     if (!row) continue;
-    if (deposit.kind === 'rsu' && usual > 0) {
-      row.base += Math.min(deposit.amount, usual);
-      row.variable += Math.max(0, deposit.amount - usual);
-    } else if (isRegularPay(deposit.kind)) row.base += deposit.amount;
-    else row.variable += deposit.amount;
+    const base = basePart(deposit);
+    row.base += base;
+    row.variable += deposit.amount - base;
   }
 
   const months = [...byMonth.values()].map(row => ({
@@ -534,6 +539,12 @@ export function incomeStability(deposits: ClassifiedIncome[], today = new Date()
   const averageTotal = mean(totals);
   const baseSpread = spread(base);
   const baseVariation = window.length >= 3 && averageBase > 0 ? baseSpread / averageBase : null;
+  const firstWindowMonth = window[0]?.month ?? current;
+  const cheques = done
+    .filter(deposit => isRegularPay(deposit.kind) && deposit.date.slice(0, 7) >= firstWindowMonth)
+    .map(basePart);
+  const paychequeVariation =
+    cheques.length >= 3 && mean(cheques) > 0 ? spread(cheques) / mean(cheques) : null;
 
   return {
     months: months.slice(-24),
@@ -541,10 +552,11 @@ export function incomeStability(deposits: ClassifiedIncome[], today = new Date()
     averageVariable: round(mean(window.map(({ variable }) => variable))),
     baseSpread: round(baseSpread),
     baseVariation,
+    paychequeVariation,
     totalVariation: window.length >= 3 && averageTotal > 0 ? spread(totals) / averageTotal : null,
     variableShare: averageTotal > 0 ? (averageTotal - averageBase) / averageTotal : null,
     lowestBase: window.length > 0 ? window.reduce((low, row) => (row.base < low.base ? row : low)) : null,
-    label: stabilityLabel(baseVariation),
+    label: stabilityLabel(paychequeVariation),
   };
 }
 
