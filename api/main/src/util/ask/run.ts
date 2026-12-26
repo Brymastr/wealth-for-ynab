@@ -8,7 +8,7 @@ import { askTools, describeAskTool, runAskTool } from './tools';
  * its tool calls return. Nothing is stored.
  */
 
-export const DEFAULT_MODEL = 'claude-opus-5-6';
+export const DEFAULT_MODEL = 'claude-sonnet-5-6';
 export const MAX_QUESTION_LENGTH = 500;
 export const MAX_HISTORY = 3;
 /** Model calls per question, at most. The last one has to answer. */

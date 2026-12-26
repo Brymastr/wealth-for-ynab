@@ -1,7 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { oidcFederationProvider } from '@anthropic-ai/sdk/lib/credentials/oidc-federation';
 import { ynabClientFactory } from 'util/helpers';
-import { askHistoryStart, toAskData } from 'util/ask/data';
+import { toAskData } from 'util/ask/data';
+import TransactionCache from 'util/ask/transactionCache';
 import { askQuestion, DEFAULT_MODEL } from 'util/ask/run';
 import { parseAskRequest } from 'util/ask/request';
 import {
@@ -28,6 +29,8 @@ const environment = process.env.Environment ?? 'dev';
 const settings = new Parameters([...FEDERATION_PARAMETERS], `wealth-for-ynab/${environment}`, 300);
 const sessions = new SessionDatastore();
 const usage = new AskUsageDatastore();
+// Lives as long as this Lambda instance; see TransactionCache. Nothing is written to disk or the database.
+const transactionCache = new TransactionCache();
 
 const model = process.env.AskModel || DEFAULT_MODEL;
 const effort = (['low', 'medium', 'high'] as const).find(x => x === process.env.AskEffort) ?? 'low';
@@ -59,9 +62,10 @@ async function claude() {
 }
 
 /**
- * Answers a plain-language question about one plan. Loads the plan's accounts, categories and recent
- * transactions from YNAB, lets Claude look at them through read-only tools, and returns the answer. The question,
- * the data and the answer are not stored; only a count of today's questions is, for the daily limit.
+ * Answers a plain-language question about one plan. Loads the plan's accounts, categories and whole transaction
+ * history from YNAB (transactions from this instance's memory plus YNAB's changes, when it has them), lets Claude
+ * look at them through read-only tools, and returns the answer. The question, the data and the answer are not
+ * stored; only a count of today's questions is, for the daily limit.
  */
 async function main(input: ParametersResult): Promise<ApiResponse> {
   const { sessionToken, budgetId, body } = input;
@@ -82,13 +86,14 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
 
   try {
     const { ynab, accessToken } = await ynabClientFactory(sessionToken);
-    const since = askHistoryStart();
-    const [transactions, accounts, groups] = await Promise.all([
-      ynab.getTransactions(budgetId, accessToken, since),
+    const [{ transactions, delta }, accounts, groups] = await Promise.all([
+      transactionCache.get(user.HashKey, budgetId, knowledge =>
+        ynab.getTransactionsDelta(budgetId, accessToken, knowledge),
+      ),
       ynab.getAccounts(budgetId, accessToken),
       ynab.getCategoryGroups(budgetId, accessToken),
     ]);
-    const data = toAskData(transactions, accounts, groups, since);
+    const data = toAskData(transactions, accounts, groups);
 
     const result = await askQuestion(
       params => anthropic.beta.messages.create(params),
@@ -103,7 +108,14 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
 
     // Token counts for cost tracking. No question, answer or plan data goes in the logs.
     console.log(
-      JSON.stringify({ event: 'ask', model: result.model, ...result.usage, steps: result.steps.length }),
+      JSON.stringify({
+        event: 'ask',
+        model: result.model,
+        ...result.usage,
+        steps: result.steps.length,
+        transactions: transactions.length,
+        delta,
+      }),
     );
 
     return {

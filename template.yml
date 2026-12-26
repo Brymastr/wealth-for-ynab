@@ -909,7 +909,7 @@ Resources:
       Environment:
         Variables:
           # Which Claude model answers, how hard it thinks, and how many questions each user gets per day (UTC)
-          AskModel: claude-opus-5-6
+          AskModel: claude-sonnet-5-6
           AskEffort: low
           AskDailyLimit: "20"
       Events:
