@@ -105,7 +105,10 @@ test('mobile nav opens its links', async ({ page }) => {
 
   await expect.poll(height).toBe(50);
   await nav.locator('.nav-top').click();
-  await expect.poll(height).toBe(126);
+  // the open menu is as tall as its two rows of links
+  const linksBottom = () => nav.locator('.links').evaluate(el => el.getBoundingClientRect().bottom);
+  await expect.poll(async () => (await height()) - (await linksBottom())).toBeGreaterThanOrEqual(0);
+  expect(await height()).toBeGreaterThan(100);
   await expect(nav.getByText('Income', { exact: true })).toBeVisible();
   await expect(nav.getByText('Room', { exact: true })).toBeVisible();
   await screenshot(page, 'mobile-nav');
@@ -118,13 +121,24 @@ test('the mobile nav links fit a 360px wide phone', async ({ page }) => {
   await nav.locator('.nav-top').click();
   const links = nav.locator('.links');
   await expect(links.getByText('Room', { exact: true })).toBeVisible();
+  // wait for the menu to finish opening
+  let last = -1;
+  await expect
+    .poll(async () => {
+      const h = await nav.evaluate(el => el.getBoundingClientRect().height);
+      const settled = h === last;
+      last = h;
+      return settled;
+    })
+    .toBe(true);
+  const navBottom = await nav.evaluate(el => el.getBoundingClientRect().bottom);
   const overflow = await links.evaluate(el => el.scrollWidth - el.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   for (const name of ['Income', 'Stats']) {
     const box = await links.getByText(name, { exact: true }).boundingBox();
     expect((box?.x ?? 0) + (box?.width ?? 0), name).toBeLessThanOrEqual(360);
     // every link shows inside the open nav, none cut off at the bottom
-    expect((box?.y ?? 0) + (box?.height ?? 0), name).toBeLessThanOrEqual(126);
+    expect((box?.y ?? 0) + (box?.height ?? 0), name).toBeLessThanOrEqual(navBottom);
   }
   // logout moved up beside the title
   const logout = await nav.locator('.nav-top').getByText('Logout', { exact: true }).boundingBox();

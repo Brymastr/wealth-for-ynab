@@ -1,5 +1,5 @@
 <template>
-  <div class="sm:hidden flex flex-col h-full">
+  <div class="lg:hidden flex flex-col h-full">
     <!-- top  -->
     <div class="nav-top grid" @click="toggleMobileNav">
       <!-- hamburger -->
@@ -17,8 +17,8 @@
       </div>
     </div>
 
-    <!-- links: eight don't fit one row on a 360px phone, so they take two rows of four -->
-    <div class="links grid grid-cols-4 gap-1 px-2 pb-2">
+    <!-- links: eight don't fit one row on a 360px phone, so they take two rows of four; tablets fit one row -->
+    <div class="links grid grid-cols-4 sm:grid-cols-8 gap-1 px-2 pb-2">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
@@ -78,8 +78,9 @@ const statsSelected = computed(() => navPage.value === null && route.name === 'S
 <style scoped>
 @reference '../../assets/styles/index.css';
 
+/* the sides keep their full width and the title shrinks (and cuts off) between them, so it never covers them */
 .nav-top {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
 }
 
 .links > .nav-item {

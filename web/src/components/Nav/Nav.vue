@@ -8,7 +8,8 @@
         : 'bg-slate-950/90 backdrop-blur',
     ]"
   >
-    <DesktopNav v-if="width > 640" />
+    <!-- the full menu needs about 1000px; narrower screens (phones, tablets, phones turned sideways) get the menu button -->
+    <DesktopNav v-if="width >= 1024" />
     <MobileNav v-else />
   </nav>
 </template>
@@ -52,14 +53,20 @@ onBeforeUnmount(() => {
 <style>
 @reference '../../assets/styles/index.css';
 
+nav {
+  /* lets the height animate to and from auto, where the browser supports it */
+  interpolate-size: allow-keywords;
+}
+
 nav.open {
   height: 100%;
   /* the visible screen on phones, whether or not the browser's address bar is showing */
   height: 100dvh;
 }
 
+/* as tall as the links: a fixed height cut off the second row with a bigger text size */
 nav.mobile {
-  height: 126px;
+  height: auto;
 }
 
 nav.closed {
