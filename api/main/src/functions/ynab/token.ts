@@ -9,7 +9,7 @@ import { Orchestrator } from 'midtown';
 import apiGatewayMiddleware, { Result as ApiGatewayParsedResult } from 'middleware/apiGateway';
 import redirect, { Redirect } from 'middleware/redirect';
 import { Tokens } from 'datastore/Ynab';
-import { addSeconds } from 'date-fns';
+import { tokensFromResponse } from 'util/ynabTokens';
 
 const parameterKeys = ['ClientId', 'ClientSecret'];
 const parameters = new Parameters(parameterKeys, 'YNAB', 5000);
@@ -32,16 +32,7 @@ async function main({ headers, queryStringParameters }: ApiGatewayParsedResult):
 
   const ynab = new YNAB(config);
 
-  const { access_token, refresh_token, token_type, expires_in } = await ynab.getAccessToken(code);
-
-  const date = new Date();
-
-  const tokens: Tokens = {
-    AccessToken: access_token,
-    RefreshToken: refresh_token,
-    TokenType: token_type,
-    Expiration: +addSeconds(date, expires_in),
-  };
+  const tokens: Tokens = tokensFromResponse(await ynab.getAccessToken(code));
 
   // Check if user with this ynab user id exists
   const ynabUser = await ynab.getUser(tokens.AccessToken);

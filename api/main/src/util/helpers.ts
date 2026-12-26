@@ -1,12 +1,12 @@
 import axios from 'axios';
-import { getUnixTime } from 'date-fns';
 import YNAB, { WorthDate, Transaction, PeriodicTransactions } from './Ynab';
-import { TokenResponse, ClientConfig } from './OAuth2Client';
+import { ClientConfig } from './OAuth2Client';
 import { Granularity } from './types';
 import { APIGatewayProxyResult } from 'aws-lambda/trigger/api-gateway-proxy';
 import Parameters from 'util/ParameterStoreCache';
 import SessionDatastore from 'datastore/Session';
-import YnabDatastore, { Schema as YnabSchema, Tokens } from 'datastore/Ynab';
+import YnabDatastore, { Schema as YnabSchema } from 'datastore/Ynab';
+import { isTokenFresh, tokensFromResponse } from './ynabTokens';
 
 const parameterKeys = ['ClientId', 'ClientSecret'];
 const parameters = new Parameters(parameterKeys, 'YNAB', 5000);
@@ -219,16 +219,6 @@ export function sortDates(transactions: PeriodicTransactions): [string, Transact
   return Array.from(ordered.entries());
 }
 
-export function parseOAuthTokens(tokenResponse: TokenResponse): Tokens {
-  const date = new Date();
-  return {
-    AccessToken: tokenResponse.access_token,
-    RefreshToken: tokenResponse.refresh_token,
-    TokenType: tokenResponse.token_type,
-    Expiration: getUnixTime(date) + tokenResponse.expires_in / 1000,
-  };
-}
-
 export async function getForecast(dailyNetWorth: WorthDate[]) {
   let result: WorthDate[];
 
@@ -265,15 +255,11 @@ export async function refreshYnabTokenAndSave(
   ynabTokens: YnabSchema,
 ) {
   const refreshedTokens = await client.refreshAccessToken(ynabTokens.RefreshToken);
-  const date = new Date();
   const schema: YnabSchema = {
     HashKey: ynabTokens.HashKey,
     RangeKey: ynabTokens.RangeKey,
     UserId: ynabTokens.UserId,
-    AccessToken: refreshedTokens.access_token,
-    RefreshToken: refreshedTokens.refresh_token,
-    TokenType: refreshedTokens.token_type,
-    Expiration: getUnixTime(date) + refreshedTokens.expires_in / 1000,
+    ...tokensFromResponse(refreshedTokens),
   };
 
   return datastore.upsert(schema);
@@ -283,16 +269,25 @@ export async function ynabClientFactory(sessionToken: string) {
   const [clientId, clientSecret] = await parameters.get(parameterKeys);
   const user = await sessionStore.getUserBySession(sessionToken);
   let ynabSchema = await ynabDatastore.getByUserId(user.HashKey);
+  if (!ynabSchema) throw { code: 401, message: 'Sign in to YNAB again.' };
 
   const config: ClientConfig = { clientId, clientSecret };
 
   const ynab = new YNAB(config);
 
-  const tokenValid = getUnixTime(new Date()) < ynabSchema.Expiration - 100;
-
-  if (!tokenValid) {
-    const refreshedToken = await refreshYnabTokenAndSave(ynab, ynabDatastore, ynabSchema);
-    ynabSchema = refreshedToken;
+  if (!isTokenFresh(ynabSchema.Expiration)) {
+    try {
+      ynabSchema = await refreshYnabTokenAndSave(ynab, ynabDatastore, ynabSchema);
+    } catch (error) {
+      // A page loads several endpoints at once, so another request may have just used this refresh token and
+      // saved a new access token. If so, use that one.
+      const latest = await ynabDatastore.getByUserId(user.HashKey);
+      if (latest && latest.AccessToken !== ynabSchema.AccessToken && isTokenFresh(latest.Expiration)) {
+        ynabSchema = latest;
+      } else {
+        throw error;
+      }
+    }
   }
 
   return { ynab, accessToken: ynabSchema.AccessToken };
