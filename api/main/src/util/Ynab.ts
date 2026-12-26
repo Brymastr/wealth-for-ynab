@@ -3,6 +3,8 @@ import {
   TransactionsResponse,
   TransactionDetail,
   AccountsResponse,
+  CategoriesResponse,
+  CategoryGroupWithCategories,
   UserResponse,
   BudgetDetail,
   Account,
@@ -93,6 +95,15 @@ export default class YNAB extends OAuth2Client {
     });
     const transactions = response.data.data.transactions;
     return transactions;
+  }
+
+  /** Every category group in the budget, with its categories. */
+  public async getCategoryGroups(budgetId: string, accessToken: string): Promise<CategoryGroupWithCategories[]> {
+    const url = `/budgets/${budgetId}/categories`;
+    const response = await this.api.get<CategoriesResponse>(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    return response.data.data.category_groups;
   }
 
   public async getAccessToken(code: string): Promise<TokenResponse> {
