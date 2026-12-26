@@ -4,7 +4,7 @@
     <div class="justify-start h-header flex items-center gap-1" :class="{ invisible: hideLeftSide }">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
-      <NavItem v-if="!hideLeftSide" @clicked="goToAsk" :selected="askSelected">Ask</NavItem>
+      <NavItem v-if="!hideLeftSide && features.ask" @clicked="goToAsk" :selected="askSelected">Ask</NavItem>
     </div>
 
     <!-- title -->
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { features } from '@/features';
 import { computed } from 'vue';
 import useNav from '@/composables/nav';
 

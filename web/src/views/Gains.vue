@@ -52,7 +52,7 @@
           </p>
         </Card>
 
-        <Questrade />
+        <Questrade v-if="features.questrade" />
 
         <p v-if="isSample" class="text-sm text-slate-500">
           Mock mode: these trades are made up, and changes stay in this browser.
@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import { features } from '@/features';
 import { computed, ref, watch } from 'vue';
 import useAcb from '@/composables/acb';
 import useBackend from '@/composables/backend';

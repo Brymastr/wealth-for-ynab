@@ -15,6 +15,20 @@ Parameters:
     Description: dev | prod
     Default: dev
     Type: String
+
+  # Features that can be switched off per stack. Off, the menu hides them (the web build has its own switches,
+  # VITE_APP_FEATURE_*) and their API routes answer 404. prod turns both off in samconfig.toml.
+  FeatureAsk:
+    Description: on | off. Ask your money (Claude)
+    Default: "on"
+    AllowedValues: ["on", "off"]
+    Type: String
+
+  FeatureQuestrade:
+    Description: on | off. Questrade sync on the Capital Gains page
+    Default: "on"
+    AllowedValues: ["on", "off"]
+    Type: String
     
 
 Globals:
@@ -33,6 +47,8 @@ Globals:
     Environment:
       Variables:
         Environment: !Ref Environment
+        FeatureAsk: !Ref FeatureAsk
+        FeatureQuestrade: !Ref FeatureQuestrade
     
 
 Resources:

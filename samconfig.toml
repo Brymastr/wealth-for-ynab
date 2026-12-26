@@ -4,7 +4,9 @@ version = 0.1
 parameter_overrides = [
   "HostedZoneId=Z05558683FC949RPHCKBP",
   "DomainName=wealth.dorsay.dev",
-  "Environment=dev"
+  "Environment=dev",
+  "FeatureAsk=on",
+  "FeatureQuestrade=on"
 ]
 [dev.deploy]
 [dev.deploy.parameters]
@@ -49,7 +51,9 @@ image_repositories = [
 parameter_overrides = [
   "HostedZoneId=Z04959741ZMYR4OI07S2",
   "DomainName=wealthforynab.com",
-  "Environment=prod"
+  "Environment=prod",
+  "FeatureAsk=off",
+  "FeatureQuestrade=off"
 ]
 [prod.deploy]
 [prod.deploy.parameters]

@@ -12,7 +12,7 @@
 
       <!-- Ask and Logout sit up here on phones, beside the title -->
       <div class="flex h-header items-center justify-end pr-2" @click.stop>
-        <NavItem v-if="hasBudget" @clicked="goToAsk" :selected="askSelected">Ask</NavItem>
+        <NavItem v-if="hasBudget && features.ask" @clicked="goToAsk" :selected="askSelected">Ask</NavItem>
         <NavItem @clicked="logout">Logout</NavItem>
       </div>
     </div>
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { features } from '@/features';
 import { computed } from 'vue';
 import useNav from '@/composables/nav';
 import NavTitle from '@/components/Nav/Title.vue';
