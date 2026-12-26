@@ -83,6 +83,25 @@ export default class YNAB extends OAuth2Client {
     return transactions;
   }
 
+  /**
+   * Every transaction in the budget, or, given the `serverKnowledge` of an earlier call, only those added, changed or
+   * deleted since then (deleted ones come back with `deleted: true`). Returns the new server knowledge to pass next time.
+   */
+  public async getTransactionsDelta(
+    budgetId: string,
+    accessToken: string,
+    serverKnowledge?: number,
+  ): Promise<{ transactions: TransactionDetail[]; serverKnowledge: number }> {
+    const query = serverKnowledge === undefined ? '' : `?last_knowledge_of_server=${serverKnowledge}`;
+    const url = `/budgets/${budgetId}/transactions${query}`;
+
+    const response = await this.api.get<TransactionsResponse>(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    const { transactions, server_knowledge } = response.data.data;
+    return { transactions, serverKnowledge: server_knowledge };
+  }
+
   public async getTransactionsByAccount(
     budgetId: string,
     accountId: string,
@@ -98,7 +117,10 @@ export default class YNAB extends OAuth2Client {
   }
 
   /** Every category group in the budget, with its categories. */
-  public async getCategoryGroups(budgetId: string, accessToken: string): Promise<CategoryGroupWithCategories[]> {
+  public async getCategoryGroups(
+    budgetId: string,
+    accessToken: string,
+  ): Promise<CategoryGroupWithCategories[]> {
     const url = `/budgets/${budgetId}/categories`;
     const response = await this.api.get<CategoriesResponse>(url, {
       headers: { Authorization: `Bearer ${accessToken}` },

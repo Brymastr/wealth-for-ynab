@@ -1,5 +1,5 @@
 import { Account, CategoryGroupWithCategories, TransactionDetail } from 'ynab';
-import { askHistoryStart, toAskData, AskData } from './data';
+import { toAskData, AskData } from './data';
 import { describeAskTool, runAskTool } from './tools';
 import { askQuestion, buildMessages, MAX_ROUNDS } from './run';
 import { parseAskRequest } from './request';
@@ -80,7 +80,7 @@ const groups = [
 
 const accounts = [account('chq', 'Chequing', true, 2500000), account('tfsa', 'TFSA', false, 40000000)];
 
-function sample(): AskData {
+function sample(since = '2023-01-01'): AskData {
   return toAskData(
     [
       transaction({ date: '2026-09-05', amount: -45000, payee_name: 'Uber Eats' }),
@@ -139,14 +139,16 @@ function sample(): AskData {
     ],
     accounts,
     groups,
-    '2023-01-01',
     new Date('2026-12-26T06:00:00Z'),
+    since,
   );
 }
 
 describe('toAskData', () => {
-  it('starts history three years back on January 1', () => {
-    expect(askHistoryStart(new Date('2026-12-26T00:00:00Z'))).toBe('2023-01-01');
+  it('keeps the whole history when no start day is given, starting at the first transaction', () => {
+    const data = sample('');
+    expect(data.since).toBe('2022-12-31');
+    expect(data.transactions).toHaveLength(10);
   });
 
   it('expands splits, drops deleted and old rows, and converts to dollars', () => {
@@ -272,7 +274,7 @@ function fakeClaude(replies: Array<Record<string, unknown>>) {
     calls.push(JSON.parse(JSON.stringify(params)));
     const reply = replies[Math.min(calls.length - 1, replies.length - 1)];
     return {
-      model: 'claude-opus-5-6',
+      model: 'claude-sonnet-5-6',
       usage: {
         input_tokens: 100,
         output_tokens: 20,
@@ -318,9 +320,10 @@ describe('askQuestion', () => {
     const toolResult = (second[second.length - 1].content as any[])[0];
     expect(toolResult.type).toBe('tool_result');
     expect(JSON.parse(toolResult.content).total).toBe(-120.5);
-    expect(calls[0].model).toBe('claude-opus-5-6');
+    expect(calls[0].model).toBe('claude-sonnet-5-6');
     expect(calls[0].tool_choice).toEqual({ type: 'auto' });
     expect(calls[0].fallbacks).toBe('default');
+    expect(calls[0].max_tokens).toBe(2000);
   });
 
   it('makes Claude answer once the time budget is spent', async () => {

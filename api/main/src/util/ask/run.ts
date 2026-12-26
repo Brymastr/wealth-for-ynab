@@ -8,11 +8,16 @@ import { askTools, describeAskTool, runAskTool } from './tools';
  * its tool calls return. Nothing is stored.
  */
 
-export const DEFAULT_MODEL = 'claude-opus-5-6';
+export const DEFAULT_MODEL = 'claude-sonnet-5-6';
 export const MAX_QUESTION_LENGTH = 500;
 export const MAX_HISTORY = 3;
 /** Model calls per question, at most. The last one has to answer. */
 export const MAX_ROUNDS = 5;
+/**
+ * Output tokens per model call, thinking included. A plan answer is under 120 words, so this leaves room for
+ * thinking and tool calls while keeping an off-topic request from getting a long essay or code out of Ask.
+ */
+export const MAX_OUTPUT_TOKENS = 2000;
 /** After this long, Claude answers with what it has, so the whole request stays under API Gateway's 29 seconds. */
 export const DEFAULT_TIME_BUDGET_MS = 19_000;
 
@@ -45,6 +50,8 @@ export interface AskResult {
   /** What each tool call looked at, in plain words. */
   steps: string[];
   model: string;
+  /** Why the last model call stopped: end_turn, max_tokens (answer cut off) or refusal. */
+  stopReason: string;
   usage: {
     rounds: number;
     inputTokens: number;
@@ -117,7 +124,7 @@ export async function askQuestion(
 
     const response = await createMessage({
       model,
-      max_tokens: 8000,
+      max_tokens: MAX_OUTPUT_TOKENS,
       system: [{ type: 'text', text: SYSTEM_PROMPT }],
       tools: askTools as Anthropic.Beta.Messages.BetaTool[],
       tool_choice: { type: mustAnswer ? 'none' : 'auto' },
@@ -142,7 +149,7 @@ export async function askQuestion(
       case 'max_tokens': {
         const answer = textOf(response);
         if (!answer) throw { code: 502, message: "Claude didn't write an answer. Try asking again." };
-        return { answer, steps, model: response.model, usage };
+        return { answer, steps, model: response.model, stopReason: response.stop_reason, usage };
       }
       case 'refusal':
         return {
@@ -150,6 +157,7 @@ export async function askQuestion(
             "I can't help with that question. Try asking about your spending, income, accounts or categories.",
           steps,
           model: response.model,
+          stopReason: 'refusal',
           usage,
         };
       case 'pause_turn':
