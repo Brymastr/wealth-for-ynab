@@ -32,6 +32,12 @@ export interface PeriodicWorth {
   [date: string]: WorthDate[];
 }
 
+/**
+ * Since May 2026 (API v1.85) YNAB's transaction lists leave out anything older than a year unless `since_date` is
+ * given, so every request here asks for the whole history unless the caller wants less.
+ */
+export const ALL_HISTORY = '1900-01-01';
+
 export default class YNAB extends OAuth2Client {
   constructor(config: ClientConfig) {
     const authConfig: AuthClientConfig = Object.assign({}, config, {
@@ -73,7 +79,7 @@ export default class YNAB extends OAuth2Client {
     accessToken: string,
     sinceDate?: string,
   ): Promise<TransactionDetail[]> {
-    const query = sinceDate ? `?since_date=${encodeURIComponent(sinceDate)}` : '';
+    const query = `?since_date=${encodeURIComponent(sinceDate || ALL_HISTORY)}`;
     const url = `/budgets/${budgetId}/transactions${query}`;
 
     const response = await this.api.get<TransactionsResponse>(url, {
@@ -92,8 +98,8 @@ export default class YNAB extends OAuth2Client {
     accessToken: string,
     serverKnowledge?: number,
   ): Promise<{ transactions: TransactionDetail[]; serverKnowledge: number }> {
-    const query = serverKnowledge === undefined ? '' : `?last_knowledge_of_server=${serverKnowledge}`;
-    const url = `/budgets/${budgetId}/transactions${query}`;
+    const knowledge = serverKnowledge === undefined ? '' : `&last_knowledge_of_server=${serverKnowledge}`;
+    const url = `/budgets/${budgetId}/transactions?since_date=${ALL_HISTORY}${knowledge}`;
 
     const response = await this.api.get<TransactionsResponse>(url, {
       headers: { Authorization: `Bearer ${accessToken}` },
@@ -107,7 +113,7 @@ export default class YNAB extends OAuth2Client {
     accountId: string,
     accessToken: string,
   ): Promise<TransactionDetail[]> {
-    const url = `/budgets/${budgetId}/accounts/${accountId}/transactions`;
+    const url = `/budgets/${budgetId}/accounts/${accountId}/transactions?since_date=${ALL_HISTORY}`;
 
     const response = await this.api.get<TransactionsResponse>(url, {
       headers: { Authorization: `Bearer ${accessToken}` },

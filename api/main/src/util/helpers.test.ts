@@ -706,3 +706,23 @@ describe('getLatestTransaction', () => {
     expect(actual).toEqual(expected);
   });
 });
+
+describe('net worth counts tracking accounts', () => {
+  // Every account's transactions come back in one list: a chequing account on the plan and an RRSP tracked off it.
+  test('starting balances and transfers into a tracking account all count', () => {
+    const transactions: Transaction[] = [
+      { id: 'chequing-start', date: '2021-03-01', amount: 5000000 }, // chequing starting balance, $5,000
+      { id: 'rrsp-start', date: '2021-03-01', amount: 100000000 }, // tracking account starting balance
+      { id: 'to-rrsp', date: '2021-04-02', amount: -1000000 }, // chequing side of a transfer to the RRSP
+      { id: 'from-chequing', date: '2021-04-02', amount: 1000000 }, // RRSP side of the same transfer
+      { id: 'market', date: '2021-04-19', amount: -2500000 }, // RRSP market change
+    ];
+
+    const actual = createPeriodicNetWorth(transactions, 'month');
+
+    expect(actual).toStrictEqual([
+      { date: '2021-03-31', worth: 105000 },
+      { date: '2021-04-30', worth: 102500 },
+    ]);
+  });
+});
