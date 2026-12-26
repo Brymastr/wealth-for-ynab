@@ -9,8 +9,10 @@ export interface AskResponse {
   answer: string;
   /** What each look at the plan covered, in plain words. */
   steps: string[];
+  /** Questions left under whichever limit is closer, today's or this month's. */
   questionsLeft: number;
-  dailyLimit: number;
+  limit: number;
+  period: 'day' | 'month';
 }
 
 /** A question on the Ask page, from the moment it's sent. */

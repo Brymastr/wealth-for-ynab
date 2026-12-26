@@ -911,7 +911,8 @@ Resources:
           # Which Claude model answers, how hard it thinks, and how many questions each user gets per day (UTC)
           AskModel: claude-sonnet-5-6
           AskEffort: low
-          AskDailyLimit: "20"
+          AskDailyLimit: "10"
+          AskMonthlyLimit: "100"
       Events:
         ApiEvent:
           Type: Api

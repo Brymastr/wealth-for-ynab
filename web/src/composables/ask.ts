@@ -18,7 +18,7 @@ const HISTORY_SENT = 3;
 
 const conversations = reactive(new Map<string, AskTurn[]>());
 const questionsLeft = ref<number | null>(null);
-const dailyLimit = ref<number | null>(null);
+const limit = ref<{ size: number; period: 'day' | 'month' } | null>(null);
 let nextId = 1;
 
 /** The questions offered before anything has been asked. */
@@ -67,7 +67,7 @@ export default function useAsk() {
       const response = await client.ask(id, question, earlier);
       Object.assign(turn, { status: 'answered', answer: response.answer, steps: response.steps });
       questionsLeft.value = response.questionsLeft;
-      dailyLimit.value = response.dailyLimit;
+      limit.value = { size: response.limit, period: response.period };
     } catch (error) {
       Object.assign(turn, { status: 'failed', error: failureText(error) });
     }
@@ -77,5 +77,5 @@ export default function useAsk() {
     if (budgetId.value) conversations.delete(budgetId.value);
   }
 
-  return { turns, asking, isSample, questionsLeft, dailyLimit, ask, clear };
+  return { turns, asking, isSample, questionsLeft, limit, ask, clear };
 }
