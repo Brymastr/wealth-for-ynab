@@ -1,7 +1,7 @@
 import { useDummyDataApi, DummyDataApi, type SampleProfile } from '@/api/DummyDataApi';
 import { newSeed } from '@/api/random';
 import { createDateList, formatEndOfMonth, wait } from '@/services/helper';
-import type { Budget, RegisteredData, RoomSettings } from '@/types';
+import type { Budget, CashFlowData, RegisteredData, RoomSettings } from '@/types';
 import type { IBackend } from './backend';
 import BaseBackend from './BaseBackend';
 import { BackendType, LoadingStatus } from './types';
@@ -96,6 +96,16 @@ export class DummyBackend extends BaseBackend implements IBackend {
       accountIds: ids,
       transactions: all.transactions.filter(({ accountId }) => ids.includes(accountId)),
     };
+  }
+
+  protected async fetchCashFlow(budgetId: string): Promise<CashFlowData> {
+    await wait(1000);
+    const plan = this.planFor(budgetId);
+    return this.client.generateCashFlow(
+      this.seedFor(`cash-flow:${budgetId}`, plan.seed),
+      plan.profile,
+      plan.months,
+    );
   }
 
   protected defaultRoomSettings(budgetId: string): RoomSettings {

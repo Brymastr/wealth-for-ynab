@@ -232,3 +232,112 @@ test('capital gains on a phone', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
   await screenshot(page, 'mock-gains-phone');
 });
+
+// Cash flow forecast. Numbers are for the fixed screenshot day (December 15, 2026). The sample household has
+// a car bought in February, paid partly from its brokerage: two one-offs left out of the forecast. The starter
+// plan runs close to zero, and the new plan has six full months of history.
+async function openForecast(page: Page) {
+  await page.locator('nav').getByText('Forecast', { exact: true }).first().click();
+  await expect(page).toHaveURL(/\/app\/forecast$/);
+  await expect(page.getByText('Loading YNAB Data...')).toBeHidden({ timeout: 15_000 });
+}
+
+// Waits until every chart on the page has drawn, then takes the screenshot. Under load the charts' first frame
+// can come late, and a screenshot taken before it shows empty cards.
+async function forecastScreenshot(page: Page, name: string) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          Array.from(document.querySelectorAll('canvas')).every(canvas => {
+            const context = canvas.getContext('2d');
+            if (!context || canvas.width === 0 || canvas.height === 0) return false;
+            const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+            let drawn = 0;
+            for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) drawn++;
+            return drawn > 1000;
+          }),
+        ),
+      { timeout: 15_000 },
+    )
+    .toBe(true);
+  await screenshot(page, name);
+}
+
+async function switchPlan(page: Page, name: string) {
+  await page.locator('nav').getByText('Budgets', { exact: true }).click();
+  await page.getByText(name).click();
+  await page.getByText('Go!').click();
+  await netWorthLoaded(page);
+}
+
+test('cash flow forecast works on mock data', async ({ page }) => {
+  const outside = onlyLocalRequests(page);
+  await openMock(page);
+  await openForecast(page);
+
+  await expect(page.getByText('Cash today')).toBeVisible();
+  await expect(page.getByText('$33,886')).toBeVisible();
+  await expect(page.getByText('Likely by June 2027')).toBeVisible();
+  await expect(page.getByTestId('cash-flow-risk')).toHaveCount(0);
+  await expect(page.getByTestId('cash-flow-short')).toHaveCount(0);
+  const oneOffs = page.getByTestId('cash-flow-one-offs');
+  await expect(oneOffs).toContainText('Car dealership');
+  await expect(oneOffs).toContainText('Transfer : Brokerage');
+  await expect(oneOffs.getByRole('checkbox')).toHaveCount(2);
+  await expect(page.getByTestId('cash-flow-months')).toContainText('November 2026');
+  await forecastScreenshot(page, 'mock-forecast');
+  expect(outside, 'requests outside the app').toEqual([]);
+});
+
+test('cash flow forecast looks further ahead and takes in a one-off', async ({ page }) => {
+  await openMock(page);
+  await openForecast(page);
+  const likely = page.getByText(/^Likely by /);
+
+  await page.getByRole('button', { name: '12 months' }).click();
+  await expect(likely).toHaveText('Likely by December 2027');
+  await forecastScreenshot(page, 'mock-forecast-12-months');
+
+  // counting the car purchase makes February a big minus month
+  const months = page.getByTestId('cash-flow-months');
+  await months.getByText('Show all', { exact: false }).click();
+  const february = months.locator('tr', { hasText: 'February 2026' });
+  await expect(february).not.toContainText('-$');
+  await page.getByLabel('Include Car dealership in the forecast').check();
+  await expect(february).toContainText('-$');
+  await expect(page.getByLabel('Include Car dealership in the forecast')).toBeChecked();
+});
+
+test('cash flow forecast warns when cash could run out', async ({ page }) => {
+  await openMock(page);
+  await switchPlan(page, 'Sample Starter Plan');
+  await openForecast(page);
+  const risk = page.getByTestId('cash-flow-risk');
+  await expect(risk).toBeVisible();
+  await expect(risk).toContainText('go below $0');
+  await expect(risk).toContainText('January 2027');
+  await forecastScreenshot(page, 'mock-forecast-risk');
+});
+
+test('cash flow forecast says when history is short', async ({ page }) => {
+  await openMock(page);
+  await switchPlan(page, 'Sample New Plan');
+  await openForecast(page);
+  await expect(page.getByTestId('cash-flow-short')).toContainText('6 months of history');
+  await forecastScreenshot(page, 'mock-forecast-short');
+});
+
+test('cash flow forecast on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openMock(page);
+  const nav = page.locator('nav');
+  await nav.locator('.nav-top').click();
+  await nav.locator('.links').getByText('Forecast', { exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/forecast$/);
+  await expect(page.getByText('$33,886')).toBeVisible({ timeout: 15_000 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
+    .toBeLessThanOrEqual(0);
+  await forecastScreenshot(page, 'mock-forecast-phone');
+});

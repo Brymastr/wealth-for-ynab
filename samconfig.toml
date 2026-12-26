@@ -28,7 +28,10 @@ image_repositories = [
   "YnabGetRegistered=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-registered",
   "YnabGetRoomSettings=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-room-settings",
   "YnabPutRoomSettings=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/put-room-settings",
-  "Forecast=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/forecast"
+  "YnabGetCashFlow=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-cash-flow",
+  "YnabGetAcb=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-acb",
+  "YnabPutAcb=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/put-acb",
+  "GetFxRates=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/fx-rates"
 ]
 
 
@@ -62,5 +65,8 @@ image_repositories = [
   "YnabGetRegistered=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-registered",
   "YnabGetRoomSettings=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-room-settings",
   "YnabPutRoomSettings=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/put-room-settings",
-  "Forecast=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/forecast"
+  "YnabGetCashFlow=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-cash-flow",
+  "YnabGetAcb=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-acb",
+  "YnabPutAcb=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/put-acb",
+  "GetFxRates=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/fx-rates"
 ]

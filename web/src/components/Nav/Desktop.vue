@@ -15,6 +15,7 @@
       <NavItem v-if="!hideLeftSide" @clicked="goToIncome" :selected="incomeSelected">Income</NavItem>
       <NavItem v-if="!hideLeftSide" @clicked="goToRoom" :selected="roomSelected">Contribution Room</NavItem>
       <NavItem v-if="!hideLeftSide" @clicked="goToGains" :selected="gainsSelected">Capital Gains</NavItem>
+      <NavItem v-if="!hideLeftSide" @clicked="goToForecast" :selected="forecastSelected">Forecast</NavItem>
       <NavItem @clicked="logout">Logout</NavItem>
     </div>
 
@@ -34,8 +35,17 @@ import NavItem from '@/components/Nav/NavTopItem.vue';
 import useBackend from '@/composables/backend';
 import { useRoute } from 'vue-router';
 
-const { navPage, goToSettings, goToBudgets, goToNetWorth, goToIncome, goToRoom, goToGains, logout } =
-  useNav();
+const {
+  navPage,
+  goToSettings,
+  goToBudgets,
+  goToNetWorth,
+  goToIncome,
+  goToRoom,
+  goToGains,
+  goToForecast,
+  logout,
+} = useNav();
 const route = useRoute();
 const { activeBackend } = useBackend();
 
@@ -47,6 +57,7 @@ const netWorthSelected = computed(() => navPage.value === null && route.name ===
 const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
 const roomSelected = computed(() => navPage.value === null && route.name === 'Contribution Room');
 const gainsSelected = computed(() => navPage.value === null && route.name === 'Capital Gains');
+const forecastSelected = computed(() => navPage.value === null && route.name === 'Forecast');
 </script>
 
 <style scoped>

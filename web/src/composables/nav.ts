@@ -71,6 +71,12 @@ function goToGains() {
   router.push({ name: 'Capital Gains' });
 }
 
+function goToForecast() {
+  navPage.value = null;
+  closeNav();
+  router.push({ name: 'Forecast' });
+}
+
 function firstUse() {
   goToBudgets();
 }
@@ -86,6 +92,7 @@ export default function useNav() {
     goToIncome,
     goToRoom,
     goToGains,
+    goToForecast,
     firstUse,
     toggleMobileNav,
   };

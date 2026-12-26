@@ -47,6 +47,10 @@ export class YnabBackend extends BaseBackend implements IBackend {
     return this.client.getRegistered(budgetId, accountIds);
   }
 
+  protected fetchCashFlow(budgetId: string) {
+    return this.client.getCashFlow(budgetId);
+  }
+
   protected fetchRoomSettings(budgetId: string) {
     return this.client.getRoomSettings(budgetId);
   }

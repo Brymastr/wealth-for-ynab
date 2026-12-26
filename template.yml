@@ -545,23 +545,44 @@ Resources:
             Path: /ynab/budgets/{budget_id}/accounts/{account_id}/netWorth/{granularity}
             Method: GET
 
-  Forecast:
+  YnabGetCashFlow:
     Type: AWS::Serverless::Function
     Metadata:
       DockerTag: latest
-      DockerContext: api/forecast
+      DockerContext: api/main
       Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: getCashFlow
+        FUNCTION_SCOPE: ynab
     Properties:
       PackageType: Image
-      MemorySize: 2048
-      Timeout: 30
+      Timeout: 29
+      MemorySize: 512
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: YNAB/*
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
       Events:
         ApiEvent:
           Type: Api
           Properties:
             RestApiId: !Ref Api
-            Path: /forecast
-            Method: POST
+            Path: /ynab/budgets/{budget_id}/cash-flow
+            Method: GET
 
   # Customer managed key for the Users table, which holds sessions with YNAB access and refresh tokens.
   # Every use is logged in CloudTrail, and disabling the key cuts off all access to the table.

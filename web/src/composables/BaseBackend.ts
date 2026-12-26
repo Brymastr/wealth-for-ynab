@@ -1,6 +1,12 @@
-import { useForecastApi } from '@/api/forecast';
 import { formatEndOfMonth, getUnixTime, isAfter } from '@/services/helper';
-import type { Budget, DateRangeIndices, RegisteredData, RoomSettings, WorthDate } from '@/types';
+import type {
+  Budget,
+  CashFlowData,
+  CashFlowSettings,
+  DateRangeIndices,
+  RegisteredData,
+  RoomSettings,
+} from '@/types';
 import { emptyRoomSettings, trackedAccountIds } from '@/services/room';
 import { reactive, computed } from 'vue';
 import type { BackendState } from './backend';
@@ -12,7 +18,6 @@ const { persist, getModule } = useComposition();
 
 export default abstract class BaseBackend {
   public readonly name: BackendType;
-  private forecastClient = useForecastApi();
   constructor(private readonly namespace: BackendType) {
     this.name = this.namespace;
   }
@@ -30,9 +35,14 @@ export default abstract class BaseBackend {
     loadingForecastStatus: LoadingStatus.ready,
     loadingIncomeStatus: LoadingStatus.ready,
     loadingRegisteredStatus: LoadingStatus.ready,
+    loadingCashFlowStatus: LoadingStatus.ready,
   };
 
   protected state = reactive<BackendState>(this.defaultState);
+
+  // Cash flow transactions stay in memory for this visit only: they're two years of the user's spending, and
+  // nothing on the forecast page needs them kept in the browser's storage.
+  private cashFlowByBudget = reactive(new Map<string, CashFlowData>());
 
   private setState() {
     const {
@@ -54,6 +64,7 @@ export default abstract class BaseBackend {
   }
 
   public clearState() {
+    this.cashFlowByBudget.clear();
     this.state.selectedBudgetId = null;
     this.state.budgets.length = 0;
     this.setBudgetsUpdatedAt(null);
@@ -101,6 +112,13 @@ export default abstract class BaseBackend {
       setTimeout(() => this.setLoadingRegistered(LoadingStatus.ready), loadingReadyDelay);
     }
   }
+  protected setLoadingCashFlow(status: LoadingStatus = LoadingStatus.loading) {
+    this.state.loadingCashFlowStatus = status;
+
+    if (status === LoadingStatus.complete) {
+      setTimeout(() => this.setLoadingCashFlow(LoadingStatus.ready), loadingReadyDelay);
+    }
+  }
   protected setIncomeUpdatedAt(date: number | null = getUnixTime()) {
     this.state.incomeUpdatedAt = date;
     this.setState();
@@ -139,6 +157,11 @@ export default abstract class BaseBackend {
   public selectedIncomeSourceIds = computed(() => this.budget.value?.selectedIncomeSourceIds);
   public registered = computed(() => this.budget.value?.registered);
   public roomSettings = computed(() => this.budget.value?.roomSettings);
+  public cashFlow = computed(() => {
+    const id = this.state.selectedBudgetId;
+    return id === null ? undefined : this.cashFlowByBudget.get(id);
+  });
+  public cashFlowSettings = computed(() => this.budget.value?.cashFlowSettings);
   public selectedStartIndex = computed(() => this.budget.value?.selectedStartIndex ?? 0);
   public selectedEndIndex = computed(() => this.budget.value?.selectedEndIndex);
   public selectedStartDate = computed(() => this.dateList.value[this.selectedStartIndex.value]);
@@ -157,6 +180,7 @@ export default abstract class BaseBackend {
   public loadingForecastStatus = computed(() => this.state.loadingForecastStatus);
   public loadingIncomeStatus = computed(() => this.state.loadingIncomeStatus);
   public loadingRegisteredStatus = computed(() => this.state.loadingRegisteredStatus);
+  public loadingCashFlowStatus = computed(() => this.state.loadingCashFlowStatus);
 
   protected createOrUpdateBudget(input: Budget) {
     const index = this.budgets.value.findIndex(({ id }) => id === input.id);
@@ -171,25 +195,6 @@ export default abstract class BaseBackend {
 
     this.state.budgets.push(budget);
     this.setState();
-  }
-
-  public async loadForecast() {
-    this.setLoadingForecast();
-
-    const budget = this.budget.value as Budget;
-    const monthlyNetWorth = budget.monthlyNetWorth as WorthDate[];
-
-    const forecast = await this.forecastClient.getForecast(monthlyNetWorth);
-
-    const updatedBudget = Object.assign({}, budget, { forecast });
-
-    this.createOrUpdateBudget(updatedBudget);
-
-    this.setLoadingForecast(LoadingStatus.complete);
-
-    this.setForecastUpdatedAt();
-
-    setTimeout(() => this.setLoadingForecast(LoadingStatus.ready), 2000);
   }
 
   /** Save the income deposits for the selected budget. */
@@ -274,6 +279,35 @@ export default abstract class BaseBackend {
       console.warn('Could not save room settings to the account', e);
       return false;
     }
+  }
+
+  /** The last two years of cash movements in the on-budget accounts, and today's cash balance. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected fetchCashFlow(budgetId: string): Promise<CashFlowData> {
+    return Promise.reject(new Error('Cash flow is not available here'));
+  }
+
+  public async loadCashFlow(): Promise<void> {
+    this.setLoadingCashFlow();
+    try {
+      const budgetId = this.state.selectedBudgetId as string;
+      const data = await this.fetchCashFlow(budgetId);
+      this.cashFlowByBudget.set(budgetId, data);
+      this.setLoadingCashFlow(LoadingStatus.complete);
+    } catch (e) {
+      console.error(e);
+      this.setLoadingCashFlow(LoadingStatus.ready);
+    }
+  }
+
+  /** Remember the horizon and the one-offs picked on the forecast page for the selected budget. */
+  public setCashFlowSettings(settings: CashFlowSettings) {
+    const budget = this.budget.value as Budget;
+    budget.cashFlowSettings = {
+      horizon: settings.horizon,
+      includedOneOffIds: [...settings.includedOneOffIds],
+    };
+    this.setState();
   }
 
   public setBudgetDateRange(dateRange: DateRangeIndices) {

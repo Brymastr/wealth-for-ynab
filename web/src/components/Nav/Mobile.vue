@@ -9,6 +9,11 @@
 
       <!-- title -->
       <NavTitle class="h-header" />
+
+      <!-- logout sits up here on phones, so the six page links fit a 360px screen below -->
+      <div class="flex h-header items-center justify-end pr-2" @click.stop>
+        <NavItem @clicked="logout">Logout</NavItem>
+      </div>
     </div>
 
     <!-- links -->
@@ -18,8 +23,8 @@
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
       <NavItem @clicked="goToIncome" :selected="incomeSelected">Income</NavItem>
       <NavItem @clicked="goToRoom" :selected="roomSelected">Room</NavItem>
+      <NavItem @clicked="goToForecast" :selected="forecastSelected">Forecast</NavItem>
       <NavItem @clicked="goToGains" :selected="gainsSelected">Gains</NavItem>
-      <NavItem @clicked="logout">Logout</NavItem>
     </div>
 
     <!-- nav content -->
@@ -44,6 +49,7 @@ const {
   goToIncome,
   goToRoom,
   goToGains,
+  goToForecast,
   logout,
   toggleMobileNav,
 } = useNav();
@@ -55,6 +61,7 @@ const netWorthSelected = computed(() => navPage.value === null && route.name ===
 const incomeSelected = computed(() => navPage.value === null && route.name === 'Income');
 const roomSelected = computed(() => navPage.value === null && route.name === 'Contribution Room');
 const gainsSelected = computed(() => navPage.value === null && route.name === 'Capital Gains');
+const forecastSelected = computed(() => navPage.value === null && route.name === 'Forecast');
 </script>
 
 <style scoped>
