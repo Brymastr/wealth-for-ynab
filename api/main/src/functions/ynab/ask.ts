@@ -65,7 +65,7 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
     const [transactions, accounts, groups] = await Promise.all([
       ynab.getTransactions(budgetId, accessToken, since),
       ynab.getAccounts(budgetId, accessToken),
-      ynab.getCategories(budgetId, accessToken),
+      ynab.getCategoryGroups(budgetId, accessToken),
     ]);
     const data = toAskData(transactions, accounts, groups, since);
 

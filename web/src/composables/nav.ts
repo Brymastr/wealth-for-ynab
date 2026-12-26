@@ -77,6 +77,12 @@ function goToForecast() {
   router.push({ name: 'Forecast' });
 }
 
+function goToStats() {
+  navPage.value = null;
+  closeNav();
+  router.push({ name: 'Stats' });
+}
+
 function goToAsk() {
   navPage.value = null;
   closeNav();
@@ -99,6 +105,7 @@ export default function useNav() {
     goToRoom,
     goToGains,
     goToForecast,
+    goToStats,
     goToAsk,
     firstUse,
     toggleMobileNav,

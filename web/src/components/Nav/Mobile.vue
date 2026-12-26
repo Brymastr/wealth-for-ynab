@@ -10,15 +10,15 @@
       <!-- title -->
       <NavTitle class="h-header" />
 
-      <!-- Ask and Logout sit up here on phones, so the page links fit a 360px screen below -->
+      <!-- Ask and Logout sit up here on phones, beside the title -->
       <div class="flex h-header items-center justify-end pr-2" @click.stop>
         <NavItem v-if="hasBudget" @clicked="goToAsk" :selected="askSelected">Ask</NavItem>
         <NavItem @clicked="logout">Logout</NavItem>
       </div>
     </div>
 
-    <!-- links -->
-    <div class="justify-center h-header flex items-center gap-0 min-[480px]:gap-0.5 links">
+    <!-- links: eight don't fit one row on a 360px phone, so they take two rows of four -->
+    <div class="links grid grid-cols-4 gap-1 px-2 pb-2">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
@@ -26,6 +26,7 @@
       <NavItem @clicked="goToRoom" :selected="roomSelected">Room</NavItem>
       <NavItem @clicked="goToForecast" :selected="forecastSelected">Forecast</NavItem>
       <NavItem @clicked="goToGains" :selected="gainsSelected">Gains</NavItem>
+      <NavItem @clicked="goToStats" :selected="statsSelected">Stats</NavItem>
     </div>
 
     <!-- nav content -->
@@ -52,6 +53,7 @@ const {
   goToRoom,
   goToGains,
   goToForecast,
+  goToStats,
   goToAsk,
   logout,
   toggleMobileNav,
@@ -68,6 +70,7 @@ const incomeSelected = computed(() => navPage.value === null && route.name === '
 const roomSelected = computed(() => navPage.value === null && route.name === 'Contribution Room');
 const gainsSelected = computed(() => navPage.value === null && route.name === 'Capital Gains');
 const forecastSelected = computed(() => navPage.value === null && route.name === 'Forecast');
+const statsSelected = computed(() => navPage.value === null && route.name === 'Stats');
 </script>
 
 <style scoped>
@@ -77,8 +80,7 @@ const forecastSelected = computed(() => navPage.value === null && route.name ===
   grid-template-columns: repeat(3, 1fr);
 }
 
-/* seven links have to fit a 360px phone */
 .links > .nav-item {
-  @apply px-[3px] text-[13px] min-[480px]:px-2 min-[480px]:text-sm;
+  @apply px-1 text-center;
 }
 </style>
