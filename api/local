@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 export AWS_PROFILE=personal
-sam build Forecast --parallel --cached
-sam local invoke Forecast --profile=personal -e events/forecast_daily_365.json
+# the old Prophet forecast Lambda was removed; the cash flow forecast runs in the browser
+

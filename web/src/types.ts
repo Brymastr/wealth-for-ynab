@@ -36,6 +36,7 @@ export interface Budget {
   selectedIncomeSourceIds?: string[];
   registered?: RegisteredData;
   roomSettings?: RoomSettings;
+  cashFlowSettings?: CashFlowSettings;
 }
 
 /** An inflow that could be income, as the API returns it. Amounts are in the budget's currency. */
@@ -209,4 +210,34 @@ export interface RoomSummary {
   warning: string | null;
   /** FHSA only: how much of the $40,000 lifetime limit is left after this year's contributions. */
   lifetimeLeft?: number;
+}
+
+/** What a movement of cash is: money in, money out, or a transfer to or from a tracking account. */
+export type CashFlowKind = 'income' | 'spending' | 'saving';
+
+/** One movement of money in an on-budget account, as the API returns it. Amounts are in dollars. */
+export interface CashFlowTransaction {
+  id: string;
+  date: string;
+  amount: number;
+  kind: CashFlowKind;
+  payeeName: string | null;
+  accountName: string;
+}
+
+/** The last two years of cash movements for the forecast, and what the on-budget accounts hold today. */
+export interface CashFlowData {
+  /** The first day of history included, YYYY-MM-DD. */
+  since: string;
+  cashBalance: number;
+  accountCount: number;
+  transactions: CashFlowTransaction[];
+}
+
+/** What the user picked on the forecast page for a plan. */
+export interface CashFlowSettings {
+  /** Months ahead: 3, 6 or 12. */
+  horizon: number;
+  /** Big one-off transactions the user chose to keep in the forecast. */
+  includedOneOffIds: string[];
 }

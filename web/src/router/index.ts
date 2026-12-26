@@ -61,7 +61,7 @@ const routes: Array<RouteRecordRaw> = [
       {
         path: '/app/forecast',
         name: 'Forecast',
-        component: () => import('../views/Forecast.vue'),
+        component: () => import('../views/CashFlow.vue'),
       },
     ],
   },
