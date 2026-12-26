@@ -93,12 +93,19 @@ async function press(page: Page, target: Locator, touch: boolean) {
   else await page.mouse.click(x, y);
 }
 
+// Picks the sample plan at desktop width (the Budgets page shows Go! there), then sets the size under test
+async function openNetWorthAt(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openNetWorth(page);
+  await page.setViewportSize({ width, height });
+}
+
 for (const { name, width, height, touch } of sizes) {
   test.describe(name, () => {
     test.use({ viewport: { width, height }, hasTouch: touch });
 
     test(`every menu link can be pressed (${name})`, async ({ page }) => {
-      await openNetWorth(page);
+      await openNetWorthAt(page, width, height);
 
       for (const { name: linkName, url } of pageLinks) {
         const target = link(page, linkName);
@@ -130,7 +137,7 @@ for (const { name, width, height, touch } of sizes) {
     });
 
     test(`menu screenshot (${name})`, async ({ page }) => {
-      await openNetWorth(page);
+      await openNetWorthAt(page, width, height);
       await link(page, /^Stats$/).evaluate((el: HTMLElement) => el.click());
       await expect(page).toHaveURL(/\/app\/stats/);
       await navSettled(page);
@@ -148,7 +155,7 @@ test.describe('phone with bigger text', () => {
   test.use({ viewport: { width: 360, height: 740 }, hasTouch: true });
 
   test('menu links fit with text at 130%', async ({ page }) => {
-    await openNetWorth(page);
+    await openNetWorthAt(page, 360, 740);
     await page.addStyleTag({ content: 'html { font-size: 130% !important; }' });
     await navSettled(page);
     await menuButton(page).click();
