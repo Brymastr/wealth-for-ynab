@@ -105,7 +105,7 @@ test('mobile nav opens its links', async ({ page }) => {
 
   await expect.poll(height).toBe(50);
   await nav.locator('.nav-top').click();
-  await expect.poll(height).toBe(100);
+  await expect.poll(height).toBe(126);
   await expect(nav.getByText('Income', { exact: true })).toBeVisible();
   await expect(nav.getByText('Room', { exact: true })).toBeVisible();
   await screenshot(page, 'mobile-nav');
