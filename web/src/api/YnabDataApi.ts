@@ -52,8 +52,8 @@ export class YnabDataApi {
   }
 
   public async getMonthlyNetWorth(budgetId: string) {
+    // The last month is the current one, so far; it ends at today's balances.
     const response = await this.get<WorthDate[]>(`/budgets/${budgetId}/netWorth/month?includePrevious=true`);
-    response.data.pop();
     return response.data;
   }
 
