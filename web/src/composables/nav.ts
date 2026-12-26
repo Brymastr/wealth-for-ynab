@@ -83,6 +83,12 @@ function goToStats() {
   router.push({ name: 'Stats' });
 }
 
+function goToAsk() {
+  navPage.value = null;
+  closeNav();
+  router.push({ name: 'Ask' });
+}
+
 function firstUse() {
   goToBudgets();
 }
@@ -100,6 +106,7 @@ export default function useNav() {
     goToGains,
     goToForecast,
     goToStats,
+    goToAsk,
     firstUse,
     toggleMobileNav,
   };

@@ -890,6 +890,99 @@ Resources:
             Path: /ynab/budgets/{budget_id}/cash-flow
             Method: GET
 
+  YnabAsk:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: api/main
+      Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: ask
+        FUNCTION_SCOPE: ynab
+    Properties:
+      PackageType: Image
+      # API Gateway gives up after 29 seconds, so the answer loop wraps up after about 19
+      Timeout: 29
+      MemorySize: 512
+      # A role with a fixed name, because the Claude Console's federation rule names this role's ARN
+      Role: !GetAtt YnabAskRole.Arn
+      Environment:
+        Variables:
+          # Which Claude model answers, how hard it thinks, and how many questions each user gets per day (UTC)
+          AskModel: claude-opus-5-6
+          AskEffort: low
+          AskDailyLimit: "20"
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ynab/budgets/{budget_id}/ask
+            Method: POST
+
+  # The ask Lambda's role. It signs in to the Claude API as itself (Workload Identity Federation): STS issues a
+  # web identity token for this role, and Anthropic exchanges it for a short-lived access token under a rule in
+  # the Claude Console that names arn:aws:iam::<account>:role/wealth-for-ynab-<env>-ask. No API key is stored.
+  # Needs IAM's account setting "Outbound web identity federation" turned on.
+  YnabAskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub wealth-for-ynab-${Environment}-ask
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: ask
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ClaudeSignIn
+                Effect: Allow
+                Action: sts:GetWebIdentityToken
+                Resource: "*"
+              - Sid: Parameters
+                Effect: Allow
+                Action:
+                  - ssm:GetParameters
+                  - ssm:GetParameter
+                Resource:
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/YNAB/*
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/wealth-for-ynab/${Environment}/Anthropic*
+              - Sid: UsersTable
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                  - dynamodb:BatchGetItem
+                  - dynamodb:BatchWriteItem
+                  - dynamodb:ConditionCheckItem
+                  - dynamodb:DescribeTable
+                Resource:
+                  - !GetAtt SessionStore.Arn
+                  - !Sub "${SessionStore.Arn}/index/*"
+              - Sid: UsersTableKey
+                Effect: Allow
+                Action:
+                  - kms:Decrypt
+                  - kms:Encrypt
+                  - kms:GenerateDataKey*
+                  - kms:ReEncrypt*
+                  - kms:DescribeKey
+                Resource: !GetAtt UsersTableKey.Arn
+                Condition:
+                  StringLike:
+                    kms:ViaService: dynamodb.*.amazonaws.com
+
   # Customer managed key for the Users table, which holds sessions with YNAB access and refresh tokens.
   # Every use is logged in CloudTrail, and disabling the key cuts off all access to the table.
   # Only this stack's Lambda roles (each also needs the UsersTableKey statement in its own policy)
@@ -1043,6 +1136,11 @@ Resources:
           KeyType: HASH
         - AttributeName: RangeKey
           KeyType: RANGE
+      # Items with TtlExpiresAt (seconds since 1970) are removed after that time. Only the daily
+      # "Ask your money" question counters set it; sessions and settings don't.
+      TimeToLiveSpecification:
+        AttributeName: TtlExpiresAt
+        Enabled: true
       GlobalSecondaryIndexes:
         - IndexName: AuthIndex
           KeySchema:

@@ -73,6 +73,11 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Forecast',
         component: () => import('../views/CashFlow.vue'),
       },
+      {
+        path: '/app/ask',
+        name: 'Ask',
+        component: () => import('../views/Ask.vue'),
+      },
     ],
   },
 ];

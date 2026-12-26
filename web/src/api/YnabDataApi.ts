@@ -1,6 +1,7 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 import type { BudgetDetail } from 'ynab';
 import { apiUrl } from './constants';
+import type { AskExchange, AskResponse } from '@/askTypes';
 import type {
   Budget,
   CashFlowData,
@@ -26,6 +27,10 @@ export class YnabDataApi {
 
   private async put<T>(url: string, body: unknown) {
     return this.client.put<T>(url, body);
+  }
+
+  private async post<T>(url: string, body: unknown) {
+    return this.client.post<T>(url, body);
   }
 
   private mapToWealthBudget(budgetDetail: BudgetDetail): Budget {
@@ -83,6 +88,19 @@ export class YnabDataApi {
     );
     return response.data.settings;
   }
+
+  /** Asks Claude a question about this plan, with up to three earlier questions and answers for context. */
+  public async ask(budgetId: string, question: string, history: AskExchange[]) {
+    const response = await this.post<AskResponse>(`/budgets/${budgetId}/ask`, { question, history });
+    return response.data;
+  }
+}
+
+/** The error message the API sent back, when it sent one. */
+export function apiErrorMessage(error: unknown): string | undefined {
+  if (!axios.isAxiosError(error)) return undefined;
+  const message = (error.response?.data as { message?: unknown } | undefined)?.message;
+  return typeof message === 'string' ? message : undefined;
 }
 
 export const useYnabDataApi = (sessionToken: string) => new YnabDataApi(sessionToken);
