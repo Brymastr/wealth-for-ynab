@@ -1,9 +1,11 @@
 <template>
   <div
-    class="flex flex-col sm:flex-row items-stretch divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-blue-400 w-full mx-auto sm:w-min font-thin text-slate-300"
+    class="flex flex-col sm:flex-row items-stretch sm:divide-x-2 divide-blue-400 w-full mx-auto sm:w-min font-thin text-slate-300"
   >
-    <!-- left side -->
-    <div class="flex sm:flex-col items-end justify-between sm:justify-start sm:pr-3 pb-3 sm:pb-0 px-3">
+    <!-- left side: stays in view while the list scrolls, so Go is there after picking a plan lower down -->
+    <div
+      class="sticky top-0 z-10 flex sm:flex-col items-end justify-between sm:justify-start sm:self-start sm:pr-3 pb-3 sm:pb-0 px-3 border-b-2 border-blue-400 sm:border-b-0 bg-slate-950/90 backdrop-blur sm:bg-transparent sm:backdrop-blur-none"
+    >
       <div class="flex flex-col sm:items-end">
         <div class="text-5xl sm:text-6xl uppercase leading-none text-white">Budgets</div>
         <p class="text-slate-400">Select a budget to analyze</p>
@@ -22,6 +24,7 @@
 
         <ArrowRightCircleIcon
           v-if="selectedBudgetId.value !== null"
+          data-testid="budgets-go"
           class="text-white"
           label=""
           :action="go"
@@ -42,6 +45,7 @@
 
         <ArrowRightCircleIcon
           v-if="selectedBudgetId.value !== null"
+          data-testid="budgets-go"
           class="text-3xl -mr-1"
           label="Go!"
           :action="go"

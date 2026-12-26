@@ -81,6 +81,9 @@ for (const { name, width, height } of sizes) {
         ),
       )
       .toBe(`plan-${names.length - 1}`);
+    // and Go is still on screen to open it, without scrolling back up
+    await expect(page.getByTestId('budgets-go').filter({ visible: true })).toBeInViewport();
+    await screenshot(page, `budgets-${name}-picked`, { fullPage: false, settle: false });
   });
 }
 
