@@ -21,6 +21,15 @@ Globals:
   Function:
     Timeout: 15
     MemorySize: 128
+    # Lambda starts an X-Ray trace for each request (including the cold start's init time), and the
+    # OpenTelemetry wrapper in api/main/src/util/telemetry adds spans for the YNAB, Questrade, Claude and
+    # AWS calls under it. SAM gives each function role AWSXrayWriteOnlyAccess for this.
+    Tracing: Active
+    # Every function logs to one log group, kept 30 days, in JSON so Logs Insights can read Lambda's
+    # own report lines (cold starts, init time) for the dashboard.
+    LoggingConfig:
+      LogGroup: !Ref FunctionLogs
+      LogFormat: JSON
     Environment:
       Variables:
         Environment: !Ref Environment
@@ -946,6 +955,13 @@ Resources:
                 Effect: Allow
                 Action: sts:GetWebIdentityToken
                 Resource: "*"
+              # this role is named rather than made by SAM, so it doesn't get AWSXrayWriteOnlyAccess
+              - Sid: Tracing
+                Effect: Allow
+                Action:
+                  - xray:PutTraceSegments
+                  - xray:PutTelemetryRecords
+                Resource: "*"
               - Sid: Parameters
                 Effect: Allow
                 Action:
@@ -1258,7 +1274,272 @@ Resources:
             S3OriginConfig:
               OriginAccessIdentity: !Sub "origin-access-identity/cloudfront/${CloudFrontOriginAccessIdentity}"
 
+  # Observability
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /wealth-for-ynab/${Environment}/functions
+      RetentionInDays: 30
+
+  # Lambda invocations, errors and durations, cold starts, Users table capacity and unique users.
+  # Built from AWS metrics Lambda and DynamoDB publish anyway plus Logs Insights queries over FunctionLogs,
+  # so it adds no custom metrics. Unique users counts the hashed ids logged by the session middleware.
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub wealth-for-ynab-${Environment}
+      DashboardBody: !Sub |
+        {
+          "start": "-P7D",
+          "periodOverride": "inherit",
+          "widgets": [
+            {
+              "type": "text",
+              "x": 0,
+              "y": 0,
+              "width": 24,
+              "height": 2,
+              "properties": {
+                "markdown": "## wealth for ynab (${Environment})\nTraces: CloudWatch > Application Signals > **Transaction Search** or **Trace Map**, service `wealth-for-ynab-${Environment}`. Logs from every function are in `${FunctionLogs}` (kept 30 days)."
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 2,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Invocations per function (5 min)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "stacked": true,
+                "period": 300,
+                "metrics": [
+                  [
+                    {
+                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Invocations\" \"wealth-for-ynab-${Environment}\"', 'Sum', 300)",
+                      "id": "e1",
+                      "label": ""
+                    }
+                  ]
+                ],
+                "yAxis": {
+                  "left": {
+                    "min": 0
+                  }
+                }
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12,
+              "y": 2,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Errors per function (5 min)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "stacked": true,
+                "period": 300,
+                "metrics": [
+                  [
+                    {
+                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Errors\" \"wealth-for-ynab-${Environment}\"', 'Sum', 300)",
+                      "id": "e1",
+                      "label": ""
+                    }
+                  ]
+                ],
+                "yAxis": {
+                  "left": {
+                    "min": 0
+                  }
+                }
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 8,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Average duration per function (ms)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "stacked": false,
+                "period": 300,
+                "metrics": [
+                  [
+                    {
+                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Duration\" \"wealth-for-ynab-${Environment}\"', 'Average', 300)",
+                      "id": "e1",
+                      "label": ""
+                    }
+                  ]
+                ],
+                "yAxis": {
+                  "left": {
+                    "min": 0,
+                    "label": "ms",
+                    "showUnits": false
+                  }
+                }
+              }
+            },
+            {
+              "type": "metric",
+              "x": 12,
+              "y": 8,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "p95 duration per function (ms)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "stacked": false,
+                "period": 300,
+                "metrics": [
+                  [
+                    {
+                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Duration\" \"wealth-for-ynab-${Environment}\"', 'p95', 300)",
+                      "id": "e1",
+                      "label": ""
+                    }
+                  ]
+                ],
+                "yAxis": {
+                  "left": {
+                    "min": 0,
+                    "label": "ms",
+                    "showUnits": false
+                  }
+                }
+              }
+            },
+            {
+              "type": "log",
+              "x": 0,
+              "y": 14,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Cold starts per hour",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "query": "SOURCE '${FunctionLogs}' | filter type = \"platform.report\" and ispresent(record.metrics.initDurationMs)\n| stats count(*) as coldStarts by bin(1h)"
+              }
+            },
+            {
+              "type": "log",
+              "x": 12,
+              "y": 14,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Cold starts and init time by function",
+                "region": "${AWS::Region}",
+                "view": "table",
+                "query": "SOURCE '${FunctionLogs}' | filter type = \"platform.report\" and ispresent(record.metrics.initDurationMs)\n| parse @logStream /wealth-for-ynab-[a-z]+-(?<function>[A-Za-z]+)-/\n| stats count(*) as coldStarts, round(avg(record.metrics.initDurationMs)) as avgInitMs, round(max(record.metrics.initDurationMs)) as maxInitMs by function\n| sort coldStarts desc"
+              }
+            },
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 20,
+              "width": 12,
+              "height": 6,
+              "properties": {
+                "title": "Users table consumed capacity (units per 5 min)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "stacked": false,
+                "period": 300,
+                "stat": "Sum",
+                "metrics": [
+                  [
+                    "AWS/DynamoDB",
+                    "ConsumedReadCapacityUnits",
+                    "TableName",
+                    "${SessionStore}",
+                    {
+                      "label": "RCU table"
+                    }
+                  ],
+                  [
+                    "AWS/DynamoDB",
+                    "ConsumedReadCapacityUnits",
+                    "TableName",
+                    "${SessionStore}",
+                    "GlobalSecondaryIndexName",
+                    "SessionIndex",
+                    {
+                      "label": "RCU SessionIndex"
+                    }
+                  ],
+                  [
+                    "AWS/DynamoDB",
+                    "ConsumedReadCapacityUnits",
+                    "TableName",
+                    "${SessionStore}",
+                    "GlobalSecondaryIndexName",
+                    "AuthIndex",
+                    {
+                      "label": "RCU AuthIndex"
+                    }
+                  ],
+                  [
+                    "AWS/DynamoDB",
+                    "ConsumedWriteCapacityUnits",
+                    "TableName",
+                    "${SessionStore}",
+                    {
+                      "label": "WCU table"
+                    }
+                  ]
+                ],
+                "yAxis": {
+                  "left": {
+                    "min": 0
+                  }
+                }
+              }
+            },
+            {
+              "type": "log",
+              "x": 12,
+              "y": 20,
+              "width": 8,
+              "height": 6,
+              "properties": {
+                "title": "Unique users per day",
+                "region": "${AWS::Region}",
+                "view": "bar",
+                "query": "SOURCE '${FunctionLogs}' | filter message like /^wfy\\.user /\n| parse message \"wfy.user *\" as user\n| stats count_distinct(user) as uniqueUsers by bin(1d)"
+              }
+            },
+            {
+              "type": "log",
+              "x": 20,
+              "y": 20,
+              "width": 4,
+              "height": 6,
+              "properties": {
+                "title": "Unique users and requests in this time range",
+                "region": "${AWS::Region}",
+                "view": "table",
+                "query": "SOURCE '${FunctionLogs}' | filter message like /^wfy\\.user /\n| parse message \"wfy.user *\" as user\n| stats count_distinct(user) as uniqueUsers, count(*) as signedInRequests"
+              }
+            }
+          ]
+        }
+
 Outputs:
+  DashboardUrl:
+    Description: CloudWatch dashboard
+    Value: !Sub "https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards/dashboard/wealth-for-ynab-${Environment}"
   ApiUrl:
     Description: API Endpoint
     Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/Prod"
