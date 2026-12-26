@@ -1,7 +1,0 @@
-# Ignore everything
-**
-
-# Allow specific files and directories
-!requirements.txt
-!.lambdaignore
-!app/**/*.py

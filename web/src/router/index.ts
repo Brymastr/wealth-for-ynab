@@ -59,6 +59,11 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import('../views/Room.vue'),
       },
       {
+        path: '/app/gains',
+        name: 'Capital Gains',
+        component: () => import('../views/Gains.vue'),
+      },
+      {
         path: '/app/stats/:view?',
         name: 'Stats',
         component: () => import('../views/Stats.vue'),
@@ -66,7 +71,7 @@ const routes: Array<RouteRecordRaw> = [
       {
         path: '/app/forecast',
         name: 'Forecast',
-        component: () => import('../views/Forecast.vue'),
+        component: () => import('../views/CashFlow.vue'),
       },
     ],
   },

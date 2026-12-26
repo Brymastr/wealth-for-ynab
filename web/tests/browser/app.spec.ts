@@ -120,8 +120,12 @@ test('the mobile nav links fit a 360px wide phone', async ({ page }) => {
   await expect(links.getByText('Room', { exact: true })).toBeVisible();
   const overflow = await links.evaluate(el => el.scrollWidth - el.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  const box = await links.getByText('Stats', { exact: true }).boundingBox();
-  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+  for (const name of ['Income', 'Stats']) {
+    const box = await links.getByText(name, { exact: true }).boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 0), name).toBeLessThanOrEqual(360);
+    // every link shows inside the open nav, none cut off at the bottom
+    expect((box?.y ?? 0) + (box?.height ?? 0), name).toBeLessThanOrEqual(126);
+  }
   // logout moved up beside the title
   const logout = await nav.locator('.nav-top').getByText('Logout', { exact: true }).boundingBox();
   expect((logout?.x ?? 0) + (logout?.width ?? 0)).toBeLessThanOrEqual(360);

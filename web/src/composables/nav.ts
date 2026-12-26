@@ -65,6 +65,18 @@ function goToRoom() {
   router.push({ name: 'Contribution Room' });
 }
 
+function goToGains() {
+  navPage.value = null;
+  closeNav();
+  router.push({ name: 'Capital Gains' });
+}
+
+function goToForecast() {
+  navPage.value = null;
+  closeNav();
+  router.push({ name: 'Forecast' });
+}
+
 function goToStats() {
   navPage.value = null;
   closeNav();
@@ -85,6 +97,8 @@ export default function useNav() {
     goToNetWorth,
     goToIncome,
     goToRoom,
+    goToGains,
+    goToForecast,
     goToStats,
     firstUse,
     toggleMobileNav,

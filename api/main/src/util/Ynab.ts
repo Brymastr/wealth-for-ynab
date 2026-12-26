@@ -67,8 +67,14 @@ export default class YNAB extends OAuth2Client {
     return accounts;
   }
 
-  public async getTransactions(budgetId: string, accessToken: string): Promise<TransactionDetail[]> {
-    const url = `/budgets/${budgetId}/transactions`;
+  /** Every transaction in the budget, or only those on or after `sinceDate` (YYYY-MM-DD) when it's given. */
+  public async getTransactions(
+    budgetId: string,
+    accessToken: string,
+    sinceDate?: string,
+  ): Promise<TransactionDetail[]> {
+    const query = sinceDate ? `?since_date=${encodeURIComponent(sinceDate)}` : '';
+    const url = `/budgets/${budgetId}/transactions${query}`;
 
     const response = await this.api.get<TransactionsResponse>(url, {
       headers: { Authorization: `Bearer ${accessToken}` },

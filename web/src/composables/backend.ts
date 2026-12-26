@@ -1,5 +1,7 @@
 import type {
   Budget,
+  CashFlowData,
+  CashFlowSettings,
   DateRangeIndices,
   IncomeTransaction,
   RegisteredData,
@@ -22,11 +24,12 @@ export interface IBackend {
   loadingForecastStatus: ComputedRef<LoadingStatus>;
   loadingIncomeStatus: ComputedRef<LoadingStatus>;
   loadingRegisteredStatus: ComputedRef<LoadingStatus>;
+  loadingCashFlowStatus: ComputedRef<LoadingStatus>;
   loadBudgets(): Promise<void>;
   loadNetWorth(): Promise<void>;
-  loadForecast(): Promise<void>;
   loadIncome(): Promise<void>;
   loadRegistered(): Promise<void>;
+  loadCashFlow(): Promise<void>;
 
   // budgets
   budgets: ComputedRef<Budget[]>;
@@ -46,6 +49,9 @@ export interface IBackend {
   registered: ComputedRef<RegisteredData | undefined>;
   roomSettings: ComputedRef<RoomSettings | undefined>;
   setRoomSettings(settings: RoomSettings): Promise<boolean>;
+  cashFlow: ComputedRef<CashFlowData | undefined>;
+  cashFlowSettings: ComputedRef<CashFlowSettings | undefined>;
+  setCashFlowSettings(settings: CashFlowSettings): void;
 
   // dates
   selectedStartIndex: ComputedRef<number | undefined>;
@@ -71,6 +77,7 @@ export interface BackendState {
   loadingForecastStatus: LoadingStatus;
   loadingIncomeStatus: LoadingStatus;
   loadingRegisteredStatus: LoadingStatus;
+  loadingCashFlowStatus: LoadingStatus;
   budgetsUpdatedAt: number | null;
   netWorthUpdatedAt: number | null;
   forecastUpdatedAt: number | null;

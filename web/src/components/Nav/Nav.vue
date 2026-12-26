@@ -57,7 +57,7 @@ nav.open {
 }
 
 nav.mobile {
-  height: 100px;
+  height: 126px;
 }
 
 nav.closed {
