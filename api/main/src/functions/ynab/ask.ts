@@ -1,8 +1,16 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { oidcFederationProvider } from '@anthropic-ai/sdk/lib/credentials/oidc-federation';
 import { ynabClientFactory } from 'util/helpers';
 import { askHistoryStart, toAskData } from 'util/ask/data';
 import { askQuestion, DEFAULT_MODEL } from 'util/ask/run';
 import { parseAskRequest } from 'util/ask/request';
+import {
+  ANTHROPIC_AUDIENCE,
+  awsIdentityToken,
+  federationConfig,
+  FEDERATION_PARAMETERS,
+  signInFailure,
+} from 'util/ask/federation';
 import { isBudgetId } from 'util/roomSettings';
 import { basicCatch } from 'util/catchers';
 import Parameters from 'util/ParameterStoreCache';
@@ -15,8 +23,9 @@ import parameterMiddleware, { Result as ParametersResult } from 'middleware/para
 import respond, { ApiResponse } from 'middleware/respond';
 
 const environment = process.env.Environment ?? 'dev';
-// The Claude API key, a SecureString in Parameter Store at /wealth-for-ynab/<env>/AnthropicApiKey
-const secrets = new Parameters(['AnthropicApiKey'], `wealth-for-ynab/${environment}`, 300);
+// The Claude Console IDs of the federation rule this Lambda signs in with, plain strings in Parameter Store at
+// /wealth-for-ynab/<env>/Anthropic*. There's no API key: the Lambda's own AWS role is its identity.
+const settings = new Parameters([...FEDERATION_PARAMETERS], `wealth-for-ynab/${environment}`, 300);
 const sessions = new SessionDatastore();
 const usage = new AskUsageDatastore();
 
@@ -24,15 +33,27 @@ const model = process.env.AskModel || DEFAULT_MODEL;
 const effort = (['low', 'medium', 'high'] as const).find(x => x === process.env.AskEffort) ?? 'low';
 const dailyLimit = Math.max(1, Number(process.env.AskDailyLimit) || 20);
 
+const notSetUp = { code: 503, message: "Ask your money isn't set up yet." };
+
 let client: Anthropic | undefined;
-let clientKey: string | undefined;
+let clientSettings: string | undefined;
 
 async function claude() {
-  const apiKey = await secrets.get('AnthropicApiKey');
-  if (!apiKey) throw { code: 503, message: "Ask your money isn't set up yet." };
-  if (!client || clientKey !== apiKey) {
-    client = new Anthropic({ apiKey, maxRetries: 1, timeout: 20_000 });
-    clientKey = apiKey;
+  const config = federationConfig(await settings.get([...FEDERATION_PARAMETERS]));
+  if (!config) throw notSetUp;
+  const key = JSON.stringify(config);
+  if (!client || clientSettings !== key) {
+    client = new Anthropic({
+      credentials: oidcFederationProvider({
+        ...config,
+        identityTokenProvider: awsIdentityToken,
+        baseURL: ANTHROPIC_AUDIENCE,
+        fetch: globalThis.fetch.bind(globalThis),
+      }),
+      maxRetries: 1,
+      timeout: 20_000,
+    });
+    clientSettings = key;
   }
   return client;
 }
@@ -95,8 +116,15 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
     };
   } catch (error) {
     await usage.giveBack(user.HashKey);
+    // The STS token or its exchange failed: outbound federation off, the role missing its permission, or a
+    // Console rule that doesn't match this role. The name says which, without any token in the log.
+    const failure = signInFailure(error);
+    if (failure) {
+      console.error(JSON.stringify({ event: 'ask-sign-in-error', ...failure }));
+      throw notSetUp;
+    }
     if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError)
-      throw { code: 503, message: "Ask your money isn't set up yet." };
+      throw notSetUp;
     if (error instanceof Anthropic.RateLimitError)
       throw { code: 503, message: 'Claude is busy right now. Try again in a minute.' };
     if (error instanceof Anthropic.APIConnectionTimeoutError)
