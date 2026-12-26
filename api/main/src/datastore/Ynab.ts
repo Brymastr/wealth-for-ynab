@@ -48,13 +48,11 @@ export default class Ynab extends Datastore {
   public async upsert(schema: Schema): Promise<Schema> {
     schema.RangeKey = RANGE_KEY;
 
-    let hashKey: string;
+    // Keep the key we were given (a token refresh); look it up only for a sign-in.
     if (schema.HashKey === undefined) {
       const response = await this.getByYnabUserId(schema.UserId);
-      hashKey = response?.HashKey ?? uuid();
+      schema.HashKey = response?.HashKey ?? uuid();
     }
-
-    schema.HashKey = hashKey;
 
     const result = await super.setItem(schema);
 
