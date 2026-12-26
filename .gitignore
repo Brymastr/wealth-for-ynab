@@ -24,3 +24,6 @@ dist
 .python-version
 __pycache__
 aws-lambda-ric
+
+# unslop skill scripts (the "scripts" rule above would hide them)
+!.claude/skills/unslop/scripts/
