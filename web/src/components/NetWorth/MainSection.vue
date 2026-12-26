@@ -45,8 +45,15 @@ function dateHighlighted(item: WorthDate) {
   selectedItem.value = item;
 }
 
+// New data (a refresh, a new range) replaces the months. Keep showing the month that was picked, with its new
+// figures, unless it was the latest month or is gone, then show the latest one.
 watch(
   () => props.netWorth,
-  () => dateHighlighted(selectedItem.value),
+  (netWorth, previous) => {
+    const latest = netWorth[netWorth.length - 1];
+    const wasLatest = selectedItem.value?.date === previous?.[previous.length - 1]?.date;
+    const sameMonth = netWorth.find(({ date }) => date === selectedItem.value?.date);
+    dateHighlighted(wasLatest ? latest : (sameMonth ?? latest));
+  },
 );
 </script>
