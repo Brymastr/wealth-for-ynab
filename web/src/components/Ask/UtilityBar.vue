@@ -41,11 +41,11 @@ import useAsk from '@/composables/ask';
 import SparklingIcon from '~icons/ri/sparkling-line';
 import ClearIcon from '~icons/ri/chat-delete-line';
 
-const { turns, asking, isSample, questionsLeft, dailyLimit, clear } = useAsk();
+const { turns, asking, isSample, questionsLeft, limit, clear } = useAsk();
 
 const questionsLeftText = computed(() => {
-  if (isSample.value || questionsLeft.value === null) return '';
-  const left = questionsLeft.value;
-  return `${left} of ${dailyLimit.value} questions left today`;
+  if (isSample.value || questionsLeft.value === null || !limit.value) return '';
+  const when = limit.value.period === 'day' ? 'today' : 'this month';
+  return `${questionsLeft.value} of ${limit.value.size} questions left ${when}`;
 });
 </script>

@@ -1,8 +1,9 @@
 import { Account, CategoryGroupWithCategories, TransactionDetail } from 'ynab';
 
 /**
- * The slice of a YNAB plan that "Ask your money" answers from: accounts, this month's categories and a few years
- * of transactions, trimmed to plain values in dollars. It lives only for one question; nothing here is stored.
+ * The slice of a YNAB plan that "Ask your money" answers from: accounts, this month's categories and the plan's
+ * whole transaction history, trimmed to plain values in dollars. It lives only for one question; nothing here is
+ * stored.
  */
 
 export interface AskAccount {
@@ -50,22 +51,15 @@ export interface AskData {
   transactions: AskTransaction[];
 }
 
-/** How many years of transactions a question can look at. */
-export const HISTORY_YEARS = 3;
-
 export const dollars = (milliunits: number | null | undefined) => +((milliunits ?? 0) / 1000).toFixed(2);
-
-/** January 1, `HISTORY_YEARS` years before the year `today` is in, as YYYY-MM-DD. */
-export function askHistoryStart(today: Date = new Date()): string {
-  return `${today.getUTCFullYear() - HISTORY_YEARS}-01-01`;
-}
 
 export function toAskData(
   transactions: TransactionDetail[],
   accounts: Account[],
   groups: CategoryGroupWithCategories[],
-  since: string,
   today: Date = new Date(),
+  /** Leave out transactions before this day, YYYY-MM-DD. Without it, the whole history is kept. */
+  since = '',
 ): AskData {
   const liveAccounts = accounts.filter(account => !account.deleted);
   const accountById = new Map(liveAccounts.map(account => [account.id, account]));
@@ -129,10 +123,11 @@ export function toAskData(
     }
   }
   rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const todayDate = today.toISOString().substring(0, 10);
 
   return {
-    today: today.toISOString().substring(0, 10),
-    since,
+    today: todayDate,
+    since: since || rows[0]?.date || todayDate,
     accounts: liveAccounts.map(account => ({
       name: account.name,
       type: String(account.type),

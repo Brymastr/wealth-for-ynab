@@ -12,7 +12,7 @@
           needs from this plan. Those parts of your plan are sent to Anthropic to write the answer.
         </li>
         <li>Questions and answers aren't saved. They're gone when you reload or start over.</li>
-        <li>It looks back to January 1, three years ago. Check anything important in YNAB.</li>
+        <li>It can look at the plan's whole history. Check anything important in YNAB.</li>
       </template>
     </ul>
   </Card>

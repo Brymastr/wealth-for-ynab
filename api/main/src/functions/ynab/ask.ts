@@ -1,7 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { oidcFederationProvider } from '@anthropic-ai/sdk/lib/credentials/oidc-federation';
 import { ynabClientFactory } from 'util/helpers';
-import { askHistoryStart, toAskData } from 'util/ask/data';
+import { toAskData } from 'util/ask/data';
+import TransactionCache from 'util/ask/transactionCache';
 import { askQuestion, DEFAULT_MODEL } from 'util/ask/run';
 import { parseAskRequest } from 'util/ask/request';
 import {
@@ -28,10 +29,15 @@ const environment = process.env.Environment ?? 'dev';
 const settings = new Parameters([...FEDERATION_PARAMETERS], `wealth-for-ynab/${environment}`, 300);
 const sessions = new SessionDatastore();
 const usage = new AskUsageDatastore();
+// Lives as long as this Lambda instance; see TransactionCache. Nothing is written to disk or the database.
+const transactionCache = new TransactionCache();
 
 const model = process.env.AskModel || DEFAULT_MODEL;
 const effort = (['low', 'medium', 'high'] as const).find(x => x === process.env.AskEffort) ?? 'low';
-const dailyLimit = Math.max(1, Number(process.env.AskDailyLimit) || 20);
+const limits = {
+  day: Math.max(1, Number(process.env.AskDailyLimit) || 10),
+  month: Math.max(1, Number(process.env.AskMonthlyLimit) || 100),
+};
 
 const notSetUp = { code: 503, message: "Ask your money isn't set up yet." };
 
@@ -59,9 +65,10 @@ async function claude() {
 }
 
 /**
- * Answers a plain-language question about one plan. Loads the plan's accounts, categories and recent
- * transactions from YNAB, lets Claude look at them through read-only tools, and returns the answer. The question,
- * the data and the answer are not stored; only a count of today's questions is, for the daily limit.
+ * Answers a plain-language question about one plan. Loads the plan's accounts, categories and whole transaction
+ * history from YNAB (transactions from this instance's memory plus YNAB's changes, when it has them), lets Claude
+ * look at them through read-only tools, and returns the answer. The question, the data and the answer are not
+ * stored; only counts of today's and this month's questions are, for the limits.
  */
 async function main(input: ParametersResult): Promise<ApiResponse> {
   const { sessionToken, budgetId, body } = input;
@@ -73,22 +80,29 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
 
   const anthropic = await claude();
 
-  const used = await usage.take(user.HashKey, dailyLimit);
-  if (used === null)
+  const taken = await usage.take(user.HashKey, limits);
+  if (!taken.ok)
     throw {
       code: 429,
-      message: `You've asked ${dailyLimit} questions today, the daily limit. Ask again tomorrow.`,
+      message:
+        taken.reached === 'day'
+          ? `You've asked ${limits.day} questions today, the daily limit. Ask again tomorrow.`
+          : `You've asked ${limits.month} questions this month, the monthly limit. Ask again next month.`,
     };
+  // Whichever limit is closer is the one the page shows.
+  const left = { day: limits.day - taken.used.day, month: limits.month - taken.used.month };
+  const period = left.month < left.day ? 'month' : 'day';
 
   try {
     const { ynab, accessToken } = await ynabClientFactory(sessionToken);
-    const since = askHistoryStart();
-    const [transactions, accounts, groups] = await Promise.all([
-      ynab.getTransactions(budgetId, accessToken, since),
+    const [{ transactions, delta }, accounts, groups] = await Promise.all([
+      transactionCache.get(user.HashKey, budgetId, knowledge =>
+        ynab.getTransactionsDelta(budgetId, accessToken, knowledge),
+      ),
       ynab.getAccounts(budgetId, accessToken),
       ynab.getCategoryGroups(budgetId, accessToken),
     ]);
-    const data = toAskData(transactions, accounts, groups, since);
+    const data = toAskData(transactions, accounts, groups);
 
     const result = await askQuestion(
       params => anthropic.beta.messages.create(params),
@@ -101,17 +115,29 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
       },
     );
 
-    // Token counts for cost tracking. No question, answer or plan data goes in the logs.
+    // Token counts for cost tracking, and whether Claude looked at the plan at all: an answer with no tool calls is
+    // almost always a decline or an off-topic question, so a run of them shows misuse. No question, answer or plan
+    // data goes in the logs.
     console.log(
-      JSON.stringify({ event: 'ask', model: result.model, ...result.usage, steps: result.steps.length }),
+      JSON.stringify({
+        event: 'ask',
+        model: result.model,
+        ...result.usage,
+        steps: result.steps.length,
+        noTools: result.steps.length === 0,
+        stopReason: result.stopReason,
+        transactions: transactions.length,
+        delta,
+      }),
     );
 
     return {
       body: {
         answer: result.answer,
         steps: result.steps,
-        questionsLeft: Math.max(0, dailyLimit - used),
-        dailyLimit,
+        questionsLeft: Math.max(0, left[period]),
+        limit: limits[period],
+        period,
       },
     };
   } catch (error) {
