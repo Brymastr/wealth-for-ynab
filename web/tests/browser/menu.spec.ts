@@ -129,6 +129,8 @@ for (const { name, width, height, touch } of sizes) {
         await press(page, target, touch);
         await expect.soft(page.getByText(panel!), `${linkName} opens`).toBeVisible({ timeout: 5_000 });
         await navSettled(page);
+        if (name === 'tablet-768')
+          await screenshot(page, `menu-${name}-${linkName.source.replace(/\W/g, '')}`, { fullPage: false });
         // with the panel open, the link that closes it can still be pressed
         expect.soft(await pointsOff(target), `${linkName} (open): points that miss the link`).toEqual([]);
         await press(page, target, touch);

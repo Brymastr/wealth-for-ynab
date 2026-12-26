@@ -1,5 +1,5 @@
 <template>
-  <div class="nav-parent xl:container h-full hidden sm:grid mx-3 xl:mx-auto">
+  <div class="nav-parent xl:container h-full hidden lg:grid mx-3 xl:mx-auto">
     <!-- left side -->
     <div class="justify-start h-header flex items-center gap-1" :class="{ invisible: hideLeftSide }">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
@@ -14,8 +14,12 @@
     <div class="justify-end h-header flex items-center gap-1">
       <NavItem v-if="!hideLeftSide" @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
       <NavItem v-if="!hideLeftSide" @clicked="goToIncome" :selected="incomeSelected">Income</NavItem>
-      <NavItem v-if="!hideLeftSide" @clicked="goToRoom" :selected="roomSelected">Contribution Room</NavItem>
-      <NavItem v-if="!hideLeftSide" @clicked="goToGains" :selected="gainsSelected">Capital Gains</NavItem>
+      <NavItem v-if="!hideLeftSide" @clicked="goToRoom" :selected="roomSelected"
+        ><span class="hidden xl:inline">Contribution </span>Room</NavItem
+      >
+      <NavItem v-if="!hideLeftSide" @clicked="goToGains" :selected="gainsSelected"
+        ><span class="hidden xl:inline">Capital </span>Gains</NavItem
+      >
       <NavItem v-if="!hideLeftSide" @clicked="goToStats" :selected="statsSelected">Stats</NavItem>
       <NavItem v-if="!hideLeftSide" @clicked="goToForecast" :selected="forecastSelected">Forecast</NavItem>
       <NavItem @clicked="logout">Logout</NavItem>
@@ -74,8 +78,10 @@ const askSelected = computed(() => navPage.value === null && route.name === 'Ask
 <style scoped>
 @reference '../../assets/styles/index.css';
 
+/* the link groups keep their full width and the title shrinks (and cuts off) between them; with three equal
+   columns the right-hand links spilled over the title and the left-hand links on screens under about 1200px */
 .nav-parent {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   grid-template-rows: min-content minmax(0, 1fr);
 }
 </style>
