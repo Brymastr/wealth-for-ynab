@@ -323,6 +323,7 @@ describe('askQuestion', () => {
     expect(calls[0].model).toBe('claude-sonnet-5-6');
     expect(calls[0].tool_choice).toEqual({ type: 'auto' });
     expect(calls[0].fallbacks).toBe('default');
+    expect(calls[0].max_tokens).toBe(2000);
   });
 
   it('makes Claude answer once the time budget is spent', async () => {

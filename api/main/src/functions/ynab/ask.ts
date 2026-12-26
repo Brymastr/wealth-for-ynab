@@ -115,13 +115,17 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
       },
     );
 
-    // Token counts for cost tracking. No question, answer or plan data goes in the logs.
+    // Token counts for cost tracking, and whether Claude looked at the plan at all: an answer with no tool calls is
+    // almost always a decline or an off-topic question, so a run of them shows misuse. No question, answer or plan
+    // data goes in the logs.
     console.log(
       JSON.stringify({
         event: 'ask',
         model: result.model,
         ...result.usage,
         steps: result.steps.length,
+        noTools: result.steps.length === 0,
+        stopReason: result.stopReason,
         transactions: transactions.length,
         delta,
       }),
