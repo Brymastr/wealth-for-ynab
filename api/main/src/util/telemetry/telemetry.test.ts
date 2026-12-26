@@ -21,6 +21,9 @@ describe('redact', () => {
 
   it('names AWS SDK calls by service and operation', () => {
     expect(clientSpanName('POST', 'dynamodb.us-east-1.amazonaws.com', '/', 'DynamoDB_20120810.Query')).toBe('DynamoDB.Query');
+    expect(clientSpanName('POST', '111122223333.ddb.us-east-1.amazonaws.com', '/', 'DynamoDB_20120810.Query')).toBe(
+      'DynamoDB.Query',
+    );
     expect(clientSpanName('POST', 'ssm.us-east-1.amazonaws.com', '/', 'AmazonSSM.GetParameter')).toBe('SSM.GetParameter');
     expect(clientSpanName('POST', 'sts.us-east-1.amazonaws.com', '/')).toBe('STS');
     expect(clientSpanName('get', 'api.ynab.com', '/v1/budgets/123456/accounts?x=1')).toBe('GET api.ynab.com/v1/budgets/{id}/accounts');
