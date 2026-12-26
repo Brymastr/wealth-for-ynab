@@ -87,7 +87,7 @@ function answers(profile: Profile, today: Date): SampleAnswer[] {
       steps: [`Totals of dining, ${fall.start} to ${fall.end} by month`],
     },
     {
-      answer: `Compared with the same months last year, Dining out went up the most, about $95 more a month (up 27%). Groceries is up $160 a month (17%) and Subscriptions is up $19 a month (31%). Travel came down by about $85 a month.`,
+      answer: `Compared with the same months last year, Subscriptions rose the most by share, up 31% to about $81 a month. Dining out is up 27%, or $95 more a month, and Groceries is up 17%, or $160 more a month. Travel came down by about $85 a month.`,
       steps: [
         `Totals of spending, ${year - 1}-01-01 to ${todayText} by category`,
         `Totals of spending, ${yearStart} to ${todayText} by category`,
