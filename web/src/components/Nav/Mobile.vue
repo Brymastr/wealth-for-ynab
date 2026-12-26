@@ -1,5 +1,5 @@
 <template>
-  <div class="sm:hidden flex flex-col h-5/6">
+  <div class="sm:hidden flex flex-col h-full">
     <!-- top  -->
     <div class="nav-top grid" @click="toggleMobileNav">
       <!-- hamburger -->
@@ -29,8 +29,10 @@
       <NavItem @clicked="goToStats" :selected="statsSelected">Stats</NavItem>
     </div>
 
-    <!-- nav content -->
-    <Expanded />
+    <!-- nav content: scrolls on its own, since the nav is fixed to the screen -->
+    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain" data-testid="nav-content">
+      <Expanded />
+    </div>
   </div>
 </template>
 

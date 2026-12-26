@@ -21,8 +21,13 @@
       <NavItem @clicked="logout">Logout</NavItem>
     </div>
 
-    <!-- nav content -->
-    <Expanded />
+    <!-- nav content: scrolls on its own, since the nav is fixed to the screen -->
+    <div
+      class="col-span-3 flex min-h-0 flex-col overflow-y-auto overscroll-contain"
+      data-testid="nav-content"
+    >
+      <Expanded />
+    </div>
   </div>
 </template>
 
@@ -71,6 +76,6 @@ const askSelected = computed(() => navPage.value === null && route.name === 'Ask
 
 .nav-parent {
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: min-content auto min-content;
+  grid-template-rows: min-content minmax(0, 1fr);
 }
 </style>

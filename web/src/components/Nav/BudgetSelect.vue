@@ -8,24 +8,24 @@
         <div class="text-5xl sm:text-6xl uppercase leading-none text-white">Budgets</div>
         <p class="text-slate-400">Select a budget to analyze</p>
       </div>
-      <!-- small -->
-      <div class="flex sm:hidden overflow-hidden">
+      <!-- small: a small label and icons, so they fit beside the heading on a 360px phone -->
+      <div class="flex sm:hidden shrink-0 items-center gap-2">
         <ReloadIcon
-          class="text-3xl -mr-1"
+          class="text-sm text-slate-400"
           id="reload-budgets-small"
           :rotate="spinLoadingIcon"
           :ready="ready"
           :action="loadBudgets"
-          size="large"
-          >{{ spinLoadingIcon || !ready ? 'Loading ' : '' }}</ReloadIcon
+          size="small"
+          >{{ spinLoadingIcon || !ready ? 'Loading' : '' }}</ReloadIcon
         >
 
         <ArrowRightCircleIcon
           v-if="selectedBudgetId.value !== null"
-          class="text-3xl -mr-1"
+          class="text-white"
           label=""
           :action="go"
-          size="large"
+          size="small"
         />
       </div>
       <!-- large -->
@@ -51,7 +51,7 @@
     </div>
 
     <!-- right side -->
-    <div class="pt-3 sm:pt-0 sm:pl-3 sm:w-72">
+    <div class="pt-3 pb-6 sm:pt-0 sm:pl-3 sm:w-72">
       <div
         class="cursor-pointer transition duration-100 ease-out hover:bg-white/5 rounded-lg p-3"
         v-for="budget in sortedBudgets.value"

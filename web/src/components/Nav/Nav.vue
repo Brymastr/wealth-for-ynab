@@ -54,6 +54,8 @@ onBeforeUnmount(() => {
 
 nav.open {
   height: 100%;
+  /* the visible screen on phones, whether or not the browser's address bar is showing */
+  height: 100dvh;
 }
 
 nav.mobile {
