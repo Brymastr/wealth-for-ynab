@@ -17,10 +17,10 @@ test('production build has no mock page', async ({ page }) => {
 test('production build has Ask and Questrade sync switched off', async ({ page }) => {
   await openNetWorth(page);
   const nav = page.locator('nav');
-  await expect(nav.getByRole('button', { name: /^Gains$/ })).toBeVisible();
+  await expect(nav.getByRole('button', { name: /Gains$/ })).toBeVisible();
   await expect(nav.getByRole('button', { name: /^Ask$/ })).toHaveCount(0);
 
-  await nav.getByRole('button', { name: /^Gains$/ }).click();
+  await nav.getByRole('button', { name: /Gains$/ }).click();
   await expect(page).toHaveURL(/\/app\/gains$/);
   await page.waitForTimeout(1500);
   await expect(page.getByTestId('gains-questrade')).toHaveCount(0);
