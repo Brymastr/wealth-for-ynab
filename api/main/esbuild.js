@@ -5,8 +5,19 @@ const fnRoot = 'src/functions';
 const [fnName, fnScope] = argv.slice(2, 4);
 
 async function go() {
+  // Every function is bundled behind the same tracing wrapper (src/util/telemetry), which is
+  // imported first so its HTTP instrumentation is in place before any client library loads.
   const options = {
-    entryPoints: [`${fnRoot}/${fnScope}/${fnName}.ts`],
+    stdin: {
+      contents: [
+        `import { withTelemetry } from './src/util/telemetry';`,
+        `import { handler as functionHandler } from './${fnRoot}/${fnScope}/${fnName}';`,
+        `export const handler = withTelemetry(${JSON.stringify(fnName)}, functionHandler);`,
+      ].join('\n'),
+      resolveDir: __dirname,
+      sourcefile: `${fnName}.entry.ts`,
+      loader: 'ts',
+    },
     outfile: 'dist/app.js',
     minify: true,
     bundle: true,

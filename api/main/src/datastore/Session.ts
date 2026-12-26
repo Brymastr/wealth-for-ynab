@@ -27,13 +27,18 @@ export default class Session extends Datastore {
   }
 
   public async verify(sessionToken: string) {
+    return (await this.verifiedUserId(sessionToken)) !== null;
+  }
+
+  // the user id behind a session that hasn't expired, or null
+  public async verifiedUserId(sessionToken: string): Promise<string | null> {
     const query = { RangeKey: RANGE_KEY, SessionToken: sessionToken };
     const result = (await super.getItem(query, 'SessionIndex')) as Schema;
 
-    if (!result) return false;
+    if (!result) return null;
 
     const now = new Date();
-    return isBefore(now, new Date(result.Expiration));
+    return isBefore(now, new Date(result.Expiration)) ? result.HashKey : null;
   }
 
   public async getUserBySession(sessionToken: string): Promise<Schema> {

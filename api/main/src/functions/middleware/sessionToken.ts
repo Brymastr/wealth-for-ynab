@@ -1,4 +1,5 @@
 import SessionDatastore from 'datastore/Session';
+import { logUser } from 'util/telemetry/users';
 import { RequestObjectProperty, Result as ApiGatewayParsedResult } from './apiGateway';
 
 export interface Result {
@@ -19,8 +20,9 @@ export default async function sessionMiddleware(input: ApiGatewayParsedResult): 
   if (!sessionToken) throw { code: 401, message: 'Missing session token' };
 
   const sessionDatastore = new SessionDatastore();
-  const validSession = await sessionDatastore.verify(sessionToken);
-  if (!validSession) throw { code: 401, message: 'Invalid session token' };
+  const userId = await sessionDatastore.verifiedUserId(sessionToken);
+  if (!userId) throw { code: 401, message: 'Invalid session token' };
+  logUser(userId);
 
   return { sessionToken, pathParameters, queryStringParameters, body };
 }

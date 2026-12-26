@@ -1,25 +1,27 @@
 #!/usr/bin/env bash
+# Tails the API's logs. Every function writes to one log group (FunctionLogs in template.yml);
+# each log stream is named after the function that wrote it.
+#   ./logs                 all functions
+#   ./logs GetBudgets      streams whose name contains GetBudgets
+#   ./logs GetBudgets prod
 
-all_args=("$@")
 function_name=$1
-rest_args=("${all_args[@]:1}")
+environment=${2:-dev}
+log_group="/wealth-for-ynab/$environment/functions"
 
-function getFunction() {
-  aws lambda list-functions | jq -r '.Functions[].FunctionName' | grep $function_name
-}
+if [ -z "$function_name" ]; then
+  echo "Tailing $log_group"
+  exec aws logs tail "$log_group" --follow --format short
+fi
 
-appName="wealth-for-ynab-dev"
+streams=$(aws logs describe-log-streams --log-group-name "$log_group" --order-by LastEventTime --descending \
+  --max-items 50 --query "logStreams[?contains(logStreamName, '$function_name')].logStreamName" --output text)
 
-response=$(getFunction $appName)
+if [ -z "$streams" ]; then
+  echo "No recent log streams for $function_name in $log_group"
+  exit 1
+fi
 
-functions=($response)
-
-fullFunctionName=
-for f in "${functions[@]}";
-do
-  found=$(echo $f | grep $function_name)
-  [ ${#found} -gt 0 ] && fullFunctionName=$found && break
-done
-
-echo "Fetching logs for $fullFunctionName"
-sam logs -n "$fullFunctionName" --tail "${rest_args[@]}"
+echo "Tailing $function_name in $log_group"
+# shellcheck disable=SC2086
+exec aws logs tail "$log_group" --follow --format short --log-stream-names $streams
