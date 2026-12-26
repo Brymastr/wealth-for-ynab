@@ -1319,7 +1319,7 @@ Resources:
                 "metrics": [
                   [
                     {
-                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Invocations\" \"wealth-for-ynab-${Environment}\"', 'Sum', 300)",
+                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Invocations\" FunctionName=wealth-for-ynab-${Environment}', 'Sum', 300)",
                       "id": "e1",
                       "label": ""
                     }
@@ -1347,7 +1347,7 @@ Resources:
                 "metrics": [
                   [
                     {
-                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Errors\" \"wealth-for-ynab-${Environment}\"', 'Sum', 300)",
+                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Errors\" FunctionName=wealth-for-ynab-${Environment}', 'Sum', 300)",
                       "id": "e1",
                       "label": ""
                     }
@@ -1375,7 +1375,7 @@ Resources:
                 "metrics": [
                   [
                     {
-                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Duration\" \"wealth-for-ynab-${Environment}\"', 'Average', 300)",
+                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Duration\" FunctionName=wealth-for-ynab-${Environment}', 'Average', 300)",
                       "id": "e1",
                       "label": ""
                     }
@@ -1405,7 +1405,7 @@ Resources:
                 "metrics": [
                   [
                     {
-                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Duration\" \"wealth-for-ynab-${Environment}\"', 'p95', 300)",
+                      "expression": "SEARCH('{AWS/Lambda,FunctionName} MetricName=\"Duration\" FunctionName=wealth-for-ynab-${Environment}', 'p95', 300)",
                       "id": "e1",
                       "label": ""
                     }

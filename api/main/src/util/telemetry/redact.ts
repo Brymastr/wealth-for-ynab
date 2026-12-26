@@ -27,7 +27,10 @@ export interface AwsCall {
 // JSON-protocol services (DynamoDB, KMS, SSM, Secrets Manager) say the operation in X-Amz-Target.
 export function describeAwsCall(host: string, target: string | undefined): AwsCall | undefined {
   if (!host.endsWith('.amazonaws.com')) return undefined;
-  const service = host.split('.')[0];
+  const labels = host.split('.');
+  // DynamoDB uses account-based endpoints: <account id>.ddb.<region>.amazonaws.com
+  const first = /^\d+$/.test(labels[0]) ? labels[1] : labels[0];
+  const service = first === 'ddb' ? 'dynamodb' : first;
   const operation = target?.split('.').pop();
   return { service, operation };
 }
