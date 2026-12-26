@@ -1,31 +1,32 @@
 <template>
-  <div
-    class="flex flex-col sm:flex-row items-stretch divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-blue-400 w-full mx-auto sm:w-min font-thin text-slate-300"
-  >
-    <!-- left side -->
-    <div class="flex sm:flex-col items-end justify-between sm:justify-start sm:pr-3 pb-3 sm:pb-0 px-3">
+  <div class="flex flex-col sm:flex-row items-stretch w-full mx-auto sm:w-min font-thin text-slate-300">
+    <!-- left side: stays in view while the list scrolls, so Go is there after picking a plan lower down -->
+    <div
+      class="sticky top-0 z-10 flex sm:flex-col items-end justify-between sm:justify-start sm:self-start sm:pr-3 pb-3 sm:pb-0 px-3 border-b-2 border-blue-400 sm:border-b-0 bg-slate-950/90 backdrop-blur sm:bg-transparent sm:backdrop-blur-none"
+    >
       <div class="flex flex-col sm:items-end">
         <div class="text-5xl sm:text-6xl uppercase leading-none text-white">Budgets</div>
         <p class="text-slate-400">Select a budget to analyze</p>
       </div>
-      <!-- small -->
-      <div class="flex sm:hidden overflow-hidden">
+      <!-- small: a small label and icons, so they fit beside the heading on a 360px phone -->
+      <div class="flex sm:hidden shrink-0 items-center gap-2">
         <ReloadIcon
-          class="text-3xl -mr-1"
+          class="text-sm text-slate-400"
           id="reload-budgets-small"
           :rotate="spinLoadingIcon"
           :ready="ready"
           :action="loadBudgets"
-          size="large"
-          >{{ spinLoadingIcon || !ready ? 'Loading ' : '' }}</ReloadIcon
+          size="small"
+          >{{ spinLoadingIcon || !ready ? 'Loading' : '' }}</ReloadIcon
         >
 
         <ArrowRightCircleIcon
           v-if="selectedBudgetId.value !== null"
-          class="text-3xl -mr-1"
+          data-testid="budgets-go"
+          class="text-white"
           label=""
           :action="go"
-          size="large"
+          size="small"
         />
       </div>
       <!-- large -->
@@ -42,6 +43,7 @@
 
         <ArrowRightCircleIcon
           v-if="selectedBudgetId.value !== null"
+          data-testid="budgets-go"
           class="text-3xl -mr-1"
           label="Go!"
           :action="go"
@@ -51,7 +53,7 @@
     </div>
 
     <!-- right side -->
-    <div class="pt-3 sm:pt-0 sm:pl-3 sm:w-72">
+    <div class="pt-3 pb-6 sm:pt-0 sm:pl-3 sm:w-72 sm:border-l-2 sm:border-blue-400">
       <div
         class="cursor-pointer transition duration-100 ease-out hover:bg-white/5 rounded-lg p-3"
         v-for="budget in sortedBudgets.value"
