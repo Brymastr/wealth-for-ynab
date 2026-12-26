@@ -1,6 +1,6 @@
 name: Ask page screenshots (temporary)
 
-# Throwaway: before and after screenshots for the Ask PR (#78), committed to this branch. Run 1.
+# Throwaway: before and after screenshots for the Ask PR (#78), committed to this branch. Run 2.
 on:
   push:
     branches:
