@@ -489,6 +489,202 @@ Resources:
             Path: /ynab/acb
             Method: PUT
 
+  YnabGetQuestrade:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: api/main
+      Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: getQuestrade
+        FUNCTION_SCOPE: ynab
+    Properties:
+      PackageType: Image
+      Timeout: 28
+      Environment:
+        Variables:
+          USERS_TABLE_KEY: !GetAtt UsersTableKey.Arn
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
+            # the Questrade tokens are also encrypted directly, bound to the user and provider
+            - Sid: QuestradeTokens
+              Effect: Allow
+              Action:
+                - kms:Encrypt
+                - kms:Decrypt
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringEquals:
+                  kms:EncryptionContext:provider: questrade
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ynab/questrade
+            Method: GET
+
+  YnabPutQuestrade:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: api/main
+      Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: putQuestrade
+        FUNCTION_SCOPE: ynab
+    Properties:
+      PackageType: Image
+      Timeout: 28
+      Environment:
+        Variables:
+          USERS_TABLE_KEY: !GetAtt UsersTableKey.Arn
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
+            # the Questrade tokens are also encrypted directly, bound to the user and provider
+            - Sid: QuestradeTokens
+              Effect: Allow
+              Action:
+                - kms:Encrypt
+                - kms:Decrypt
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringEquals:
+                  kms:EncryptionContext:provider: questrade
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ynab/questrade
+            Method: PUT
+
+  YnabDeleteQuestrade:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: api/main
+      Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: deleteQuestrade
+        FUNCTION_SCOPE: ynab
+    Properties:
+      PackageType: Image
+      Timeout: 28
+      Environment:
+        Variables:
+          USERS_TABLE_KEY: !GetAtt UsersTableKey.Arn
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
+            # the Questrade tokens are also encrypted directly, bound to the user and provider
+            - Sid: QuestradeTokens
+              Effect: Allow
+              Action:
+                - kms:Encrypt
+                - kms:Decrypt
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringEquals:
+                  kms:EncryptionContext:provider: questrade
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ynab/questrade
+            Method: DELETE
+
+  YnabGetQuestradeActivities:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: api/main
+      Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: getQuestradeActivities
+        FUNCTION_SCOPE: ynab
+    Properties:
+      PackageType: Image
+      Timeout: 28
+      Environment:
+        Variables:
+          USERS_TABLE_KEY: !GetAtt UsersTableKey.Arn
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
+            # the Questrade tokens are also encrypted directly, bound to the user and provider
+            - Sid: QuestradeTokens
+              Effect: Allow
+              Action:
+                - kms:Encrypt
+                - kms:Decrypt
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringEquals:
+                  kms:EncryptionContext:provider: questrade
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ynab/questrade/activities
+            Method: GET
+
   GetFxRates:
     Type: AWS::Serverless::Function
     Metadata:
@@ -845,6 +1041,22 @@ Resources:
                 aws:PrincipalArn:
                   - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AWS::StackName}-*
                   - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/wealth-for-ynab-cloudformation
+          # the app's own functions encrypt Questrade tokens directly (not through DynamoDB), each bound to a
+          # user and provider through the encryption context
+          - Sid: QuestradeTokenEncryption
+            Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:root
+            Action:
+              - kms:Encrypt
+              - kms:Decrypt
+            Resource: "*"
+            Condition:
+              StringEquals:
+                kms:CallerAccount: !Ref AWS::AccountId
+                kms:EncryptionContext:provider: questrade
+              ArnLike:
+                aws:PrincipalArn: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AWS::StackName}-*
           # admins (anyone in the account whose IAM policy allows kms:Decrypt, like AdministratorAccess)
           # can read the table's items through DynamoDB, for example in the console
           - Sid: AdminReadThroughDynamoDB

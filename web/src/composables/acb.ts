@@ -12,6 +12,7 @@ const FX_SERIES_START = '2017-01-03';
 
 // Shared by everything on the page.
 const transactions = ref<AcbTransaction[]>([]);
+const names = ref<Record<string, string>>({});
 const rates = ref<FxRates>({});
 const loadedFor = ref<string | null>(null);
 const loading = ref(false);
@@ -24,10 +25,18 @@ let counter = 0;
 export const newId = () =>
   `t${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-function browserCopy(key: string): AcbTransaction[] | null {
+interface BrowserCopy {
+  transactions: AcbTransaction[];
+  names: Record<string, string>;
+}
+
+function browserCopy(key: string): BrowserCopy | null {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEY}:${key}`);
-    return raw ? (JSON.parse(raw) as AcbTransaction[]) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    // the first version kept only the list
+    return Array.isArray(parsed) ? { transactions: parsed, names: {} } : (parsed as BrowserCopy);
   } catch {
     return null;
   }
@@ -79,20 +88,29 @@ export default function useAcb() {
     loadFailed.value = false;
     try {
       if (key === BackendType.ynab) {
-        const saved = await api().getTransactions();
+        const saved = await api().getSaved();
         // a browser copy from before the account had any is sent up so it isn't lost
         const local = browserCopy(key);
-        if (saved.length === 0 && local && local.length > 0) {
-          transactions.value = local;
+        if (saved.transactions.length === 0 && local && local.transactions.length > 0) {
+          transactions.value = local.transactions;
+          names.value = local.names;
           await persist();
-        } else transactions.value = saved;
-      } else if (key === BackendType.dummy) {
-        transactions.value = browserCopy(key) ?? sampleAcbTransactions();
-      } else transactions.value = browserCopy(key) ?? [];
+        } else {
+          transactions.value = saved.transactions;
+          names.value = saved.names;
+        }
+      } else {
+        const local = browserCopy(key);
+        transactions.value =
+          local?.transactions ?? (key === BackendType.dummy ? sampleAcbTransactions() : []);
+        names.value = local?.names ?? {};
+      }
       loadedFor.value = key;
     } catch (e) {
       console.error(e);
-      transactions.value = browserCopy(key) ?? [];
+      const local = browserCopy(key);
+      transactions.value = local?.transactions ?? [];
+      names.value = local?.names ?? {};
       loadFailed.value = true;
       loadedFor.value = key;
     } finally {
@@ -104,10 +122,11 @@ export default function useAcb() {
   /** Saves in this browser straight away, then on the account. */
   async function persist() {
     const key = backendKey.value;
-    localStorage.setItem(`${STORAGE_KEY}:${key}`, JSON.stringify(transactions.value));
+    const saved = { transactions: transactions.value, names: names.value };
+    localStorage.setItem(`${STORAGE_KEY}:${key}`, JSON.stringify(saved));
     if (key !== BackendType.ynab) return;
     try {
-      await api().putTransactions(transactions.value);
+      await api().putSaved(saved);
       saveFailed.value = false;
     } catch (e) {
       console.warn('Could not save transactions to the account', e);
@@ -141,6 +160,14 @@ export default function useAcb() {
     return result;
   }
 
+  /** Adds many transactions at once (a Questrade sync), and remembers names picked for symbols. */
+  async function addMany(added: AcbTransaction[], pickedNames: Record<string, string> = {}) {
+    names.value = { ...names.value, ...pickedNames };
+    transactions.value = [...transactions.value, ...added];
+    await persist();
+    await fillRates();
+  }
+
   async function resetSample() {
     transactions.value = sampleAcbTransactions();
     await persist();
@@ -148,6 +175,7 @@ export default function useAcb() {
 
   return {
     transactions,
+    names,
     rates,
     list,
     years,
@@ -162,6 +190,8 @@ export default function useAcb() {
     upsert,
     remove,
     importCsv,
+    addMany,
     resetSample,
+    api,
   };
 }

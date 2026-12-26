@@ -29,7 +29,13 @@ describe('parseAcbData', () => {
           origin: 'rsu',
         },
       ],
+      names: {},
     });
+  });
+
+  test('keeps symbol names', () => {
+    expect(parseAcbData({ transactions: [], names: { 'XYZ.TO': 'Xyz' } }).names).toStrictEqual({ 'XYZ.TO': 'Xyz' });
+    expect(() => parseAcbData({ transactions: [], names: { 'a b': 'x' } })).toThrow();
   });
 
   test.each([
