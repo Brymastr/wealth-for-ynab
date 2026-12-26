@@ -584,6 +584,55 @@ Resources:
             Path: /ynab/budgets/{budget_id}/cash-flow
             Method: GET
 
+  YnabAsk:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerTag: latest
+      DockerContext: api/main
+      Dockerfile: Dockerfile
+      DockerBuildArgs:
+        FUNCTION_NAME: ask
+        FUNCTION_SCOPE: ynab
+    Properties:
+      PackageType: Image
+      # API Gateway gives up after 29 seconds, so the answer loop wraps up after about 19
+      Timeout: 29
+      MemorySize: 512
+      Environment:
+        Variables:
+          # Which Claude model answers, how hard it thinks, and how many questions each user gets per day (UTC)
+          AskModel: claude-opus-5-6
+          AskEffort: low
+          AskDailyLimit: "20"
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: YNAB/*
+        # The Claude API key: a SecureString the account owner creates (default aws/ssm key)
+        - SSMParameterReadPolicy:
+            ParameterName: !Sub wealth-for-ynab/${Environment}/AnthropicApiKey
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ynab/budgets/{budget_id}/ask
+            Method: POST
+
   # Customer managed key for the Users table, which holds sessions with YNAB access and refresh tokens.
   # Every use is logged in CloudTrail, and disabling the key cuts off all access to the table.
   # Only this stack's Lambda roles (each also needs the UsersTableKey statement in its own policy)
@@ -721,6 +770,11 @@ Resources:
           KeyType: HASH
         - AttributeName: RangeKey
           KeyType: RANGE
+      # Items with TtlExpiresAt (seconds since 1970) are removed after that time. Only the daily
+      # "Ask your money" question counters set it; sessions and settings don't.
+      TimeToLiveSpecification:
+        AttributeName: TtlExpiresAt
+        Enabled: true
       GlobalSecondaryIndexes:
         - IndexName: AuthIndex
           KeySchema:

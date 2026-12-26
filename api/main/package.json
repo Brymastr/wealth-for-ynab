@@ -20,6 +20,7 @@
   },
   "homepage": "https://github.com/brymastr/wealth-for-ynab#readme",
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@aws-sdk/client-dynamodb": "^3.87.0",
     "@aws-sdk/client-ssm": "^3.87.0",
     "@aws-sdk/util-dynamodb": "^3.87.0",

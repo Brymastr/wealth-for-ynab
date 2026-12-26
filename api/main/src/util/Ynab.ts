@@ -7,6 +7,8 @@ import {
   BudgetDetail,
   Account,
   User,
+  CategoriesResponse,
+  CategoryGroupWithCategories,
 } from 'ynab';
 import OAuth2Client, { AuthClientConfig, ClientConfig, TokenResponse } from './OAuth2Client';
 
@@ -63,6 +65,14 @@ export default class YNAB extends OAuth2Client {
     });
     const accounts = response.data.data.accounts;
     return accounts;
+  }
+
+  /** The plan's category groups and their categories, with this month's assigned, activity and available. */
+  public async getCategories(budgetId: string, accessToken: string): Promise<CategoryGroupWithCategories[]> {
+    const response = await this.api.get<CategoriesResponse>(`/budgets/${budgetId}/categories`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    return response.data.data.category_groups;
   }
 
   /** Every transaction in the budget, or only those on or after `sinceDate` (YYYY-MM-DD) when it's given. */
