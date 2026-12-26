@@ -10,7 +10,7 @@ parameter_overrides = [
 [dev.deploy.parameters]
 stack_name = "wealth-for-ynab-dev"
 region = "us-east-1"
-capabilities = "CAPABILITY_IAM"
+capabilities = "CAPABILITY_IAM CAPABILITY_NAMED_IAM"
 s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket-9hep6u2wm2mb"
 s3_prefix = "wealth-for-ynab-dev"
 role_arn = "arn:aws:iam::241743836035:role/wealth-for-ynab-cloudformation"
@@ -55,7 +55,7 @@ parameter_overrides = [
 [prod.deploy.parameters]
 stack_name = "wealth-for-ynab-prod"
 region = "us-east-1"
-capabilities = "CAPABILITY_IAM"
+capabilities = "CAPABILITY_IAM CAPABILITY_NAMED_IAM"
 s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket-9hep6u2wm2mb"
 s3_prefix = "wealth-for-ynab-prod"
 role_arn = "arn:aws:iam::241743836035:role/wealth-for-ynab-cloudformation"
