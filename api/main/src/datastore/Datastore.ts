@@ -1,4 +1,4 @@
-import { DynamoDB, QueryCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb';
+import { DeleteItemCommand, DynamoDB, QueryCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb';
 import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
 
 const env = process.env.Environment;
@@ -55,5 +55,9 @@ export default class Datastore {
     const result = await this.client.send(updateParams);
 
     return unmarshall(result.Attributes);
+  }
+
+  protected async deleteItem({ HashKey, RangeKey }: { HashKey: string; RangeKey: string }) {
+    await this.client.send(new DeleteItemCommand({ TableName: TABLE_NAME, Key: marshall({ HashKey, RangeKey }) }));
   }
 }

@@ -1,6 +1,7 @@
 import { APIGatewayProxyHandler } from 'aws-lambda';
 import { createResponse } from 'util/helpers';
 import { isIsoDate, valetRates } from 'util/acb';
+import { timeoutSignal } from 'util/questrade';
 
 const VALET = 'https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json';
 const MAX_DAYS = 3660;
@@ -20,7 +21,7 @@ export const handler: APIGatewayProxyHandler = async event => {
   }
 
   const url = `${VALET}?start_date=${start}&end_date=${end}`;
-  const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  const response = await fetch(url, { signal: timeoutSignal(8000) });
   if (!response.ok) return createResponse(502, { message: 'The Bank of Canada did not answer' });
 
   return createResponse(200, { rates: valetRates(await response.json()) });

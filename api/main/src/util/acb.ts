@@ -21,6 +21,8 @@ export interface AcbTransaction {
 
 export interface AcbData {
   transactions: AcbTransaction[];
+  /** Names the user picked for broker symbols, like { RIVN: 'Rivian' }. */
+  names: Record<string, string>;
 }
 
 /** Keeps one DynamoDB item well under its 400 KB limit. */
@@ -95,7 +97,18 @@ export function parseAcbData(input: unknown): AcbData {
   const transactions = input.transactions.map(transaction);
   const ids = new Set(transactions.map(tx => tx.id));
   if (ids.size !== transactions.length) throw bad('Transaction ids must be unique');
-  return { transactions };
+  return { transactions, names: names(input.names) };
+}
+
+function names(input: unknown): Record<string, string> {
+  if (input === undefined || input === null) return {};
+  if (!isObject(input) || Object.keys(input).length > 200) throw bad('Names must be an object of up to 200');
+  const result: Record<string, string> = {};
+  for (const [symbol, name] of Object.entries(input)) {
+    if (!/^[A-Za-z0-9.\-]{1,20}$/.test(symbol)) throw bad('Name keys must be symbols');
+    result[symbol] = text(name, `Name for ${symbol}`, 60) as string;
+  }
+  return result;
 }
 
 /** Bank of Canada Valet observations to { date: rate }. */
