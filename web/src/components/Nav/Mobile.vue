@@ -10,8 +10,9 @@
       <!-- title -->
       <NavTitle class="h-header" />
 
-      <!-- logout sits up here on phones, so the six page links fit a 360px screen below -->
+      <!-- Ask and Logout sit up here on phones, so the page links fit a 360px screen below -->
       <div class="flex h-header items-center justify-end pr-2" @click.stop>
+        <NavItem v-if="hasBudget" @clicked="goToAsk" :selected="askSelected">Ask</NavItem>
         <NavItem @clicked="logout">Logout</NavItem>
       </div>
     </div>
@@ -40,6 +41,7 @@ import NavItem from '@/components/Nav/NavTopItem.vue';
 import Expanded from '@/components/Nav/Expanded.vue';
 import Logo from '@/assets/logo.vue';
 import { useRoute } from 'vue-router';
+import useBackend from '@/composables/backend';
 
 const {
   navPage,
@@ -50,11 +52,15 @@ const {
   goToRoom,
   goToGains,
   goToForecast,
+  goToAsk,
   logout,
   toggleMobileNav,
 } = useNav();
 const route = useRoute();
 
+const { activeBackend } = useBackend();
+const hasBudget = computed(() => activeBackend.value?.isThereASelectedBudget.value);
+const askSelected = computed(() => navPage.value === null && route.name === 'Ask');
 const settingsSelected = computed(() => navPage.value === 'settings');
 const budgetsSelected = computed(() => navPage.value === 'budgets');
 const netWorthSelected = computed(() => navPage.value === null && route.name === 'Net Worth');

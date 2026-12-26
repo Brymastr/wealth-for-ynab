@@ -17,7 +17,10 @@ export interface AskToolDefinition {
 }
 
 const filterProperties = {
-  start_date: { type: 'string', description: 'First day to include, YYYY-MM-DD. Leave out for the start of history.' },
+  start_date: {
+    type: 'string',
+    description: 'First day to include, YYYY-MM-DD. Leave out for the start of history.',
+  },
   end_date: { type: 'string', description: 'Last day to include, YYYY-MM-DD. Leave out for today.' },
   categories: {
     type: 'array',
@@ -49,7 +52,7 @@ const filterProperties = {
   include_transfers: {
     type: 'boolean',
     description:
-      'Include transfers between the plan\'s own accounts. Default false, which is right for spending and income questions.',
+      "Include transfers between the plan's own accounts. Default false, which is right for spending and income questions.",
   },
 };
 
@@ -84,7 +87,10 @@ export const askTools: AskToolDefinition[] = [
           enum: ['none', 'category', 'category_group', 'payee', 'account', 'month', 'year'],
           description: 'How to group the totals. Default none.',
         },
-        limit: { type: 'integer', description: 'How many groups to return, largest first. Default 20, at most 60.' },
+        limit: {
+          type: 'integer',
+          description: 'How many groups to return, largest first. Default 20, at most 60.',
+        },
       },
     },
   },
@@ -167,8 +173,7 @@ export function filterTransactions(data: AskData, filters: Filters): AskTransact
       row.date >= filters.start &&
       row.date <= filters.end &&
       (filters.includeTransfers || !row.transfer) &&
-      (filters.direction === 'both' ||
-        (filters.direction === 'outflow' ? row.amount < 0 : row.amount > 0)) &&
+      (filters.direction === 'both' || (filters.direction === 'outflow' ? row.amount < 0 : row.amount > 0)) &&
       matchesAny(row.category, filters.categories) &&
       matchesAny(row.group, filters.groups) &&
       matchesAny(row.payee, filters.payees) &&
@@ -215,14 +220,15 @@ function sumTransactions(input: Record<string, unknown>, data: AskData) {
     const chronological = input.group_by === 'month' || input.group_by === 'year';
     const sorted = [...groups.entries()]
       .map(([key, group]) => ({ key, total: round(group.total), count: group.count }))
-      .sort((a, b) =>
-        chronological ? (a.key < b.key ? -1 : 1) : Math.abs(b.total) - Math.abs(a.total),
-      );
+      .sort((a, b) => (chronological ? (a.key < b.key ? -1 : 1) : Math.abs(b.total) - Math.abs(a.total)));
     const limit = asLimit(input.limit, chronological ? 60 : 20, 60);
     result.groups = sorted.slice(0, limit);
     if (sorted.length > limit) {
       const rest = sorted.slice(limit);
-      result.other_groups = { count: rest.length, total: round(rest.reduce((sum, group) => sum + group.total, 0)) };
+      result.other_groups = {
+        count: rest.length,
+        total: round(rest.reduce((sum, group) => sum + group.total, 0)),
+      };
     }
   }
   return result;
@@ -264,17 +270,21 @@ function findTransactions(input: Record<string, unknown>, data: AskData) {
 function listAccounts(data: AskData) {
   const open = data.accounts.filter(account => !account.closed);
   const netWorth = data.accounts.reduce((sum, account) => sum + account.balance, 0);
-  const onBudget = data.accounts.filter(account => account.onBudget).reduce((sum, account) => sum + account.balance, 0);
+  const onBudget = data.accounts
+    .filter(account => account.onBudget)
+    .reduce((sum, account) => sum + account.balance, 0);
   return {
     net_worth: round(netWorth),
     on_budget_total: round(onBudget),
-    accounts: [...open, ...data.accounts.filter(account => account.closed && account.balance !== 0)].map(account => ({
-      name: account.name,
-      type: account.type,
-      on_budget: account.onBudget,
-      balance: account.balance,
-      ...(account.closed ? { closed: true } : {}),
-    })),
+    accounts: [...open, ...data.accounts.filter(account => account.closed && account.balance !== 0)].map(
+      account => ({
+        name: account.name,
+        type: account.type,
+        on_budget: account.onBudget,
+        balance: account.balance,
+        ...(account.closed ? { closed: true } : {}),
+      }),
+    ),
   };
 }
 
@@ -297,7 +307,11 @@ function listCategories(input: Record<string, unknown>, data: AskData) {
 }
 
 /** What a tool call found, as the JSON text the model reads. Unknown tools return an error the model can see. */
-export function runAskTool(name: string, input: unknown, data: AskData): { content: string; isError: boolean } {
+export function runAskTool(
+  name: string,
+  input: unknown,
+  data: AskData,
+): { content: string; isError: boolean } {
   const args = input && typeof input === 'object' ? (input as Record<string, unknown>) : {};
   let result: unknown;
   switch (name) {
@@ -328,11 +342,25 @@ export function describeAskTool(name: string, input: unknown, data: AskData): st
 
   const filters = parseFilters(args, data);
   const parts: string[] = [];
-  const names = [...asStrings(args.categories), ...asStrings(args.category_groups), ...asStrings(args.payees)];
+  const names = [
+    ...asStrings(args.categories),
+    ...asStrings(args.category_groups),
+    ...asStrings(args.payees),
+  ];
   if (names.length > 0) parts.push(names.slice(0, 4).join(', '));
-  else parts.push(filters.direction === 'inflow' ? 'income' : filters.direction === 'outflow' ? 'spending' : 'transactions');
+  else
+    parts.push(
+      filters.direction === 'inflow'
+        ? 'income'
+        : filters.direction === 'outflow'
+          ? 'spending'
+          : 'transactions',
+    );
   parts.push(`${filters.start} to ${filters.end}`);
-  const by = typeof args.group_by === 'string' && args.group_by !== 'none' ? ` by ${args.group_by.replace('_', ' ')}` : '';
+  const by =
+    typeof args.group_by === 'string' && args.group_by !== 'none'
+      ? ` by ${args.group_by.replace('_', ' ')}`
+      : '';
   const verb = name === 'sum_transactions' ? 'Totals of' : 'Transactions in';
   return `${verb} ${parts.join(', ')}${by}`;
 }

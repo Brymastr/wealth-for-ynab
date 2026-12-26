@@ -54,7 +54,10 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
 
   const used = await usage.take(user.HashKey, dailyLimit);
   if (used === null)
-    throw { code: 429, message: `You've asked ${dailyLimit} questions today, the daily limit. Ask again tomorrow.` };
+    throw {
+      code: 429,
+      message: `You've asked ${dailyLimit} questions today, the daily limit. Ask again tomorrow.`,
+    };
 
   try {
     const { ynab, accessToken } = await ynabClientFactory(sessionToken);
@@ -66,13 +69,21 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
     ]);
     const data = toAskData(transactions, accounts, groups, since);
 
-    const result = await askQuestion(params => anthropic.beta.messages.create(params), data, question, history, {
-      model,
-      effort,
-    });
+    const result = await askQuestion(
+      params => anthropic.beta.messages.create(params),
+      data,
+      question,
+      history,
+      {
+        model,
+        effort,
+      },
+    );
 
     // Token counts for cost tracking. No question, answer or plan data goes in the logs.
-    console.log(JSON.stringify({ event: 'ask', model: result.model, ...result.usage, steps: result.steps.length }));
+    console.log(
+      JSON.stringify({ event: 'ask', model: result.model, ...result.usage, steps: result.steps.length }),
+    );
 
     return {
       body: {

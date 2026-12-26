@@ -146,7 +146,8 @@ export async function askQuestion(
       }
       case 'refusal':
         return {
-          answer: "I can't help with that question. Try asking about your spending, income, accounts or categories.",
+          answer:
+            "I can't help with that question. Try asking about your spending, income, accounts or categories.",
           steps,
           model: response.model,
           usage,
@@ -162,7 +163,12 @@ export async function askQuestion(
         const results: Anthropic.Beta.Messages.BetaToolResultBlockParam[] = calls.map(call => {
           steps.push(describeAskTool(call.name, call.input, data));
           const { content, isError } = runAskTool(call.name, call.input, data);
-          return { type: 'tool_result', tool_use_id: call.id, content, ...(isError ? { is_error: true } : {}) };
+          return {
+            type: 'tool_result',
+            tool_use_id: call.id,
+            content,
+            ...(isError ? { is_error: true } : {}),
+          };
         });
         messages.push({ role: 'user', content: results });
         continue;

@@ -5,7 +5,15 @@ import { askQuestion, buildMessages, MAX_ROUNDS } from './run';
 import { parseAskRequest } from './request';
 
 const account = (id: string, name: string, onBudget = true, balance = 0) =>
-  ({ id, name, type: onBudget ? 'checking' : 'otherAsset', on_budget: onBudget, closed: false, balance, deleted: false } as unknown as Account);
+  ({
+    id,
+    name,
+    type: onBudget ? 'checking' : 'otherAsset',
+    on_budget: onBudget,
+    closed: false,
+    balance,
+    deleted: false,
+  }) as unknown as Account;
 
 const transaction = (overrides: Partial<TransactionDetail>) =>
   ({
@@ -21,7 +29,7 @@ const transaction = (overrides: Partial<TransactionDetail>) =>
     deleted: false,
     subtransactions: [],
     ...overrides,
-  } as unknown as TransactionDetail);
+  }) as unknown as TransactionDetail;
 
 const groups = [
   {
@@ -30,8 +38,25 @@ const groups = [
     hidden: false,
     deleted: false,
     categories: [
-      { id: 'cat-dining', name: 'Dining out', hidden: false, deleted: false, budgeted: 300000, activity: -120500, balance: 179500, goal_target: 300000 },
-      { id: 'cat-groceries', name: 'Groceries', hidden: false, deleted: false, budgeted: 800000, activity: -400000, balance: 400000 },
+      {
+        id: 'cat-dining',
+        name: 'Dining out',
+        hidden: false,
+        deleted: false,
+        budgeted: 300000,
+        activity: -120500,
+        balance: 179500,
+        goal_target: 300000,
+      },
+      {
+        id: 'cat-groceries',
+        name: 'Groceries',
+        hidden: false,
+        deleted: false,
+        budgeted: 800000,
+        activity: -400000,
+        balance: 400000,
+      },
     ],
   },
   {
@@ -39,7 +64,17 @@ const groups = [
     name: 'Internal Master Category',
     hidden: false,
     deleted: false,
-    categories: [{ id: 'rta', name: 'Inflow: Ready to Assign', hidden: false, deleted: false, budgeted: 0, activity: 0, balance: 0 }],
+    categories: [
+      {
+        id: 'rta',
+        name: 'Inflow: Ready to Assign',
+        hidden: false,
+        deleted: false,
+        budgeted: 0,
+        activity: 0,
+        balance: 0,
+      },
+    ],
   },
 ] as unknown as CategoryGroupWithCategories[];
 
@@ -52,9 +87,28 @@ function sample(): AskData {
       transaction({ date: '2026-10-12', amount: -30000, payee_name: 'Pizza Place' }),
       transaction({ date: '2026-11-20', amount: -25500, payee_name: 'Uber Eats' }),
       transaction({ date: '2026-12-02', amount: -99000, payee_name: 'Uber Eats' }),
-      transaction({ date: '2026-10-15', amount: -150000, payee_name: 'Superstore', category_id: 'cat-groceries', category_name: 'Groceries' }),
-      transaction({ date: '2026-10-18', amount: 5000000, payee_name: 'Employer', category_id: 'rta', category_name: 'Inflow: Ready to Assign' }),
-      transaction({ date: '2026-10-19', amount: -1000000, payee_name: 'Transfer : TFSA', category_id: null, category_name: null, transfer_account_id: 'tfsa' }),
+      transaction({
+        date: '2026-10-15',
+        amount: -150000,
+        payee_name: 'Superstore',
+        category_id: 'cat-groceries',
+        category_name: 'Groceries',
+      }),
+      transaction({
+        date: '2026-10-18',
+        amount: 5000000,
+        payee_name: 'Employer',
+        category_id: 'rta',
+        category_name: 'Inflow: Ready to Assign',
+      }),
+      transaction({
+        date: '2026-10-19',
+        amount: -1000000,
+        payee_name: 'Transfer : TFSA',
+        category_id: null,
+        category_name: null,
+        transfer_account_id: 'tfsa',
+      }),
       transaction({
         date: '2026-11-01',
         amount: -80000,
@@ -62,8 +116,22 @@ function sample(): AskData {
         category_id: null,
         category_name: 'Split',
         subtransactions: [
-          { id: 's1', transaction_id: 'x', amount: -60000, category_id: 'cat-groceries', category_name: 'Groceries', deleted: false },
-          { id: 's2', transaction_id: 'x', amount: -20000, category_id: 'cat-dining', category_name: 'Dining out', deleted: false },
+          {
+            id: 's1',
+            transaction_id: 'x',
+            amount: -60000,
+            category_id: 'cat-groceries',
+            category_name: 'Groceries',
+            deleted: false,
+          },
+          {
+            id: 's2',
+            transaction_id: 'x',
+            amount: -20000,
+            category_id: 'cat-dining',
+            category_name: 'Dining out',
+            deleted: false,
+          },
         ] as unknown as TransactionDetail['subtransactions'],
       }),
       transaction({ date: '2022-12-31', amount: -1000 }),
@@ -91,7 +159,12 @@ describe('toAskData', () => {
     ]);
     expect(costco[0].group).toBe('Everyday');
     expect(data.categories.map(c => c.name)).toEqual(['Dining out', 'Groceries']);
-    expect(data.categories[0]).toMatchObject({ assigned: 300, activity: -120.5, available: 179.5, target: 300 });
+    expect(data.categories[0]).toMatchObject({
+      assigned: 300,
+      activity: -120.5,
+      available: 179.5,
+      target: 300,
+    });
   });
 });
 
@@ -118,14 +191,26 @@ describe('tools', () => {
 
   it('groups by month in order', () => {
     const months = run('sum_transactions', { categories: ['dining'], group_by: 'month' });
-    expect(months.groups.map((g: { key: string }) => g.key)).toEqual(['2026-09', '2026-10', '2026-11', '2026-12']);
+    expect(months.groups.map((g: { key: string }) => g.key)).toEqual([
+      '2026-09',
+      '2026-10',
+      '2026-11',
+      '2026-12',
+    ]);
   });
 
   it('includes transfers only when asked', () => {
-    expect(run('sum_transactions', { accounts: ['chequing'], start_date: '2026-10-19', end_date: '2026-10-19' }).count).toBe(0);
     expect(
-      run('sum_transactions', { accounts: ['chequing'], start_date: '2026-10-19', end_date: '2026-10-19', include_transfers: true })
-        .total,
+      run('sum_transactions', { accounts: ['chequing'], start_date: '2026-10-19', end_date: '2026-10-19' })
+        .count,
+    ).toBe(0);
+    expect(
+      run('sum_transactions', {
+        accounts: ['chequing'],
+        start_date: '2026-10-19',
+        end_date: '2026-10-19',
+        include_transfers: true,
+      }).total,
     ).toBe(-1000);
   });
 
@@ -140,13 +225,22 @@ describe('tools', () => {
   });
 
   it('ignores bad input and reports unknown tools', () => {
-    expect(run('find_transactions', { start_date: 'last fall', limit: -4, categories: 'groceries' }).count).toBe(2);
-    expect(runAskTool('delete_everything', {}, data)).toEqual({ content: 'Unknown tool delete_everything', isError: true });
+    expect(
+      run('find_transactions', { start_date: 'last fall', limit: -4, categories: 'groceries' }).count,
+    ).toBe(2);
+    expect(runAskTool('delete_everything', {}, data)).toEqual({
+      content: 'Unknown tool delete_everything',
+      isError: true,
+    });
   });
 
   it('describes a call in plain words', () => {
     expect(
-      describeAskTool('sum_transactions', { categories: ['Dining'], start_date: '2026-09-01', end_date: '2026-11-30', group_by: 'month' }, data),
+      describeAskTool(
+        'sum_transactions',
+        { categories: ['Dining'], start_date: '2026-09-01', end_date: '2026-11-30', group_by: 'month' },
+        data,
+      ),
     ).toBe('Totals of dining, 2026-09-01 to 2026-11-30 by month');
     expect(describeAskTool('list_accounts', {}, data)).toBe('Account balances');
   });
@@ -161,7 +255,10 @@ describe('parseAskRequest', () => {
 
   it('keeps the last three well-formed exchanges', () => {
     const history = [1, 2, 3, 4].map(i => ({ question: `q${i}`, answer: `a${i}` }));
-    const parsed = parseAskRequest({ question: ' and last year? ', history: [...history, { question: 5 }, 'junk'] });
+    const parsed = parseAskRequest({
+      question: ' and last year? ',
+      history: [...history, { question: 5 }, 'junk'],
+    });
     expect(parsed.question).toBe('and last year?');
     expect(parsed.history.map(h => h.question)).toEqual(['q2', 'q3', 'q4']);
   });
@@ -176,7 +273,12 @@ function fakeClaude(replies: Array<Record<string, unknown>>) {
     const reply = replies[Math.min(calls.length - 1, replies.length - 1)];
     return {
       model: 'claude-opus-5-6',
-      usage: { input_tokens: 100, output_tokens: 20, cache_read_input_tokens: 50, cache_creation_input_tokens: 0 },
+      usage: {
+        input_tokens: 100,
+        output_tokens: 20,
+        cache_read_input_tokens: 50,
+        cache_creation_input_tokens: 0,
+      },
       ...reply,
     } as any;
   };
@@ -199,7 +301,12 @@ describe('askQuestion', () => {
 
   it('runs tool calls on the plan data and returns the answer', async () => {
     const { create, calls } = fakeClaude([
-      toolUse({ categories: ['dining'], start_date: '2026-09-01', end_date: '2026-11-30', direction: 'outflow' }),
+      toolUse({
+        categories: ['dining'],
+        start_date: '2026-09-01',
+        end_date: '2026-11-30',
+        direction: 'outflow',
+      }),
       answer('You spent about $121 on dining out this fall.'),
     ]);
     const result = await askQuestion(create, sample(), 'What did I spend on takeout this fall?');
@@ -235,7 +342,13 @@ describe('askQuestion', () => {
   });
 
   it('stops calling tools after the last round', async () => {
-    const { create, calls } = fakeClaude([toolUse({}), toolUse({}), toolUse({}), toolUse({}), answer('Done.')]);
+    const { create, calls } = fakeClaude([
+      toolUse({}),
+      toolUse({}),
+      toolUse({}),
+      toolUse({}),
+      answer('Done.'),
+    ]);
     await askQuestion(create, sample(), 'Loop?');
     expect(calls).toHaveLength(MAX_ROUNDS);
     expect(calls[MAX_ROUNDS - 1].tool_choice).toEqual({ type: 'none' });
