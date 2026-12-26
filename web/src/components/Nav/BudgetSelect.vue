@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="flex flex-col sm:flex-row items-stretch sm:divide-x-2 divide-blue-400 w-full mx-auto sm:w-min font-thin text-slate-300"
-  >
+  <div class="flex flex-col sm:flex-row items-stretch w-full mx-auto sm:w-min font-thin text-slate-300">
     <!-- left side: stays in view while the list scrolls, so Go is there after picking a plan lower down -->
     <div
       class="sticky top-0 z-10 flex sm:flex-col items-end justify-between sm:justify-start sm:self-start sm:pr-3 pb-3 sm:pb-0 px-3 border-b-2 border-blue-400 sm:border-b-0 bg-slate-950/90 backdrop-blur sm:bg-transparent sm:backdrop-blur-none"
@@ -55,7 +53,7 @@
     </div>
 
     <!-- right side -->
-    <div class="pt-3 pb-6 sm:pt-0 sm:pl-3 sm:w-72">
+    <div class="pt-3 pb-6 sm:pt-0 sm:pl-3 sm:w-72 sm:border-l-2 sm:border-blue-400">
       <div
         class="cursor-pointer transition duration-100 ease-out hover:bg-white/5 rounded-lg p-3"
         v-for="budget in sortedBudgets.value"
