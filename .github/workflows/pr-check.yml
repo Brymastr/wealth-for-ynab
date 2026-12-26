@@ -84,6 +84,10 @@ jobs:
       - name: Browser checks
         run: npm run test:browser
 
+      - name: TEMP print screenshots
+        if: always()
+        run: for f in tests/browser/screenshots/budgets-*.png; do [ -f "$f" ] && echo "SHOT $(basename "$f") $(base64 -w0 "$f")"; done; true
+
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

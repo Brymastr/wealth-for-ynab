@@ -45,10 +45,14 @@ export async function openNetWorth(page: Page) {
   await expect(page.getByTestId('date-range')).toBeVisible({ timeout: 15_000 });
 }
 
-export async function screenshot(page: Page, name: string) {
+export async function screenshot(
+  page: Page,
+  name: string,
+  { fullPage = true, settle = true }: { fullPage?: boolean; settle?: boolean } = {},
+) {
   // let the charts finish animating, so the line in the picture matches the numbers
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: `tests/browser/screenshots/${name}.png`, fullPage: true });
+  if (settle) await page.waitForTimeout(1500);
+  await page.screenshot({ path: `tests/browser/screenshots/${name}.png`, fullPage });
 }
 
 // Every test fails if the page logs a console error or throws.
