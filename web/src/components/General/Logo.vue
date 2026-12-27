@@ -1,6 +1,6 @@
 <template>
   <div class="logo">
-    <LogoMark />
+    <LogoMark :leaf="leaf" />
     <span class="leading-none font-semibold uppercase text-5xl tracking-tight">wealth</span>
     <span class="text-right tracking-tight align-text-top">
       <span class="text-xl">for</span>
@@ -11,6 +11,8 @@
 
 <script setup lang="ts">
 import LogoMark from '@/assets/logo.vue';
+
+defineProps<{ leaf?: boolean }>();
 </script>
 
 <style scoped>

@@ -39,6 +39,9 @@
               >Sign up for YNAB</a
             >
           </div>
+          <p class="mt-5 text-sm text-slate-500" data-testid="canada-note">
+            Made in Canada. For now, it's built mainly for Canadians living in Canada.
+          </p>
         </div>
 
         <div class="lg:col-span-7">

@@ -4,7 +4,7 @@
   >
     <a href="/" class="text-blue-400" aria-label="Wealth for YNAB home">
       <BrynabLogo v-if="brynab" />
-      <Logo v-else />
+      <Logo v-else leaf />
     </a>
 
     <nav class="hidden items-center gap-6 sm:flex">
