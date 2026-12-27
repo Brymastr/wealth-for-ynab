@@ -17,8 +17,8 @@ const userData = new UserDataDatastore();
 async function main(input: SessionResult): Promise<ApiResponse> {
   const user = await sessions.getUserBySession(input.sessionToken);
   if (!user?.HashKey) throw { code: 401, message: 'Invalid session token' };
-  const deleted = await userData.deleteAll(user.HashKey);
-  console.log(`Deleted user data: ${deleted} items`);
+  // Nothing is logged: a log line about a deleted user would itself be data to delete.
+  await userData.deleteAll(user.HashKey);
   return { body: { deleted: true } };
 }
 
