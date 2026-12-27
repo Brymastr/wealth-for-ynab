@@ -75,10 +75,9 @@ test('dragging inside the window slides the whole range', async ({ page }) => {
   await openHorizon(page);
   await preset(page, '1Y').click();
   await expect(length(page)).toHaveText('13 months');
+  // press at Jun 2026, inside the window, by the strip's own scale: the handles may still be sliding into place
   const strip = await page.getByTestId('timeline').boundingBox();
-  const end = await page.getByTestId('timeline-end').boundingBox();
-  const startBox = await page.getByTestId('timeline-start').boundingBox();
-  const middle = (startBox!.x + end!.x) / 2 + end!.width / 2;
+  const middle = strip!.x + 10 + (53 / 59) * (strip!.width - 20);
   await page.mouse.move(middle, strip!.y + strip!.height / 2);
   await page.mouse.down();
   await page.mouse.move(middle - strip!.width / 4, strip!.y + strip!.height / 2, { steps: 8 });
