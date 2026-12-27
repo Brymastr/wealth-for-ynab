@@ -29,7 +29,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import LogoMark from '@/assets/logo.vue';
 import PlanList from './PlanList.vue';
 import SettingsList from './SettingsList.vue';
@@ -40,6 +41,12 @@ import UserIcon from '~icons/ri/user-line';
 
 const { planName, isDummy } = usePlanName();
 const sheet = ref<'plans' | 'settings' | null>(null);
+// a link in a sheet (like Delete my data) goes to another page; the sheet closes behind it
+const route = useRoute();
+watch(
+  () => route.fullPath,
+  () => (sheet.value = null),
+);
 </script>
 
 <style scoped>

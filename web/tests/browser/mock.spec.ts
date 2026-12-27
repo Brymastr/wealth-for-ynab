@@ -66,7 +66,9 @@ test('the second sample plan can be picked from Budgets', async ({ page }) => {
   const nav = page.locator('nav');
   await nav.getByText('Budgets', { exact: true }).click();
   await screenshot(page, 'mock-budgets');
-  await page.getByText('Sample Starter Plan').click();
+  // The plan list's row comes first in the page. Once the plan is picked its name also shows in the menu's title
+  // and on the page, so an unscoped getByText can match three elements if the click is retried.
+  await page.getByText('Sample Starter Plan', { exact: true }).first().click();
   await page.getByText('Go!').click();
   await expect(nav.getByText('Sample Starter Plan', { exact: true }).first()).toBeVisible();
   await netWorthLoaded(page);
@@ -266,7 +268,7 @@ async function forecastScreenshot(page: Page, name: string) {
 
 async function switchPlan(page: Page, name: string) {
   await page.locator('nav').getByText('Budgets', { exact: true }).click();
-  await page.getByText(name).click();
+  await page.getByText(name, { exact: true }).first().click();
   await page.getByText('Go!').click();
   await netWorthLoaded(page);
 }
@@ -340,4 +342,21 @@ test('cash flow forecast on a phone', async ({ page }) => {
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
     .toBeLessThanOrEqual(0);
   await forecastScreenshot(page, 'mock-forecast-phone');
+});
+
+test('deleting data on mock data only clears the browser and leaves the sample session', async ({ page }) => {
+  const outside = onlyLocalRequests(page);
+  await openMock(page);
+  await page.goto('/app/delete-data');
+  await expect(page.getByText("You're looking at sample data")).toBeVisible();
+  // the mock build has Questrade and Ask on, so the list names them
+  await expect(page.getByTestId('delete-list')).toContainText('Questrade');
+  await expect(page.getByTestId('delete-list')).toContainText('questions');
+  await screenshot(page, 'mock-delete-page');
+
+  await page.getByTestId('delete-confirm').fill('delete');
+  await page.getByTestId('delete-submit').click();
+  await expect(page.getByRole('heading', { name: 'Your data is deleted' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('wealthforynab'))).toBeNull();
+  expect(outside, 'requests outside the app').toEqual([]);
 });

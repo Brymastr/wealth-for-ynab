@@ -64,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import LogoMark from '@/assets/logo.vue';
 import PlanList from './PlanList.vue';
@@ -80,6 +80,12 @@ const { planName, isDummy } = usePlanName();
 const openPanel = ref<'plans' | 'settings' | null>(null);
 const planWrap = ref<HTMLElement | null>(null);
 const settingsWrap = ref<HTMLElement | null>(null);
+
+// a link in a panel (like Delete my data) goes to another page; the panel closes behind it
+watch(
+  () => route.fullPath,
+  () => (openPanel.value = null),
+);
 
 const toggle = (panel: 'plans' | 'settings') => (openPanel.value = openPanel.value === panel ? null : panel);
 

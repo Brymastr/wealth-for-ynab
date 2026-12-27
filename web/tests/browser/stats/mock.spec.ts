@@ -129,7 +129,9 @@ test('the starter plan has stats too', async ({ page }) => {
   await openStats(page);
   const nav = page.locator('nav');
   await nav.getByText('Budgets', { exact: true }).click();
-  await page.getByText('Sample Starter Plan').click();
+  // The plan list's row comes first in the page. Once the plan is picked its name also shows in the menu's title
+  // and on the page, so an unscoped getByText can match three elements if the click is retried.
+  await page.getByText('Sample Starter Plan', { exact: true }).first().click();
   await page.getByText('Go!').click();
   await nav.getByText('Stats', { exact: true }).click();
   await openTab(page, 'debt');

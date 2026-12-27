@@ -19,6 +19,17 @@
         <SettingsItem :action="toggleDummy" label="dummy data" :enabled="isDummy" />
         <SettingsItem :action="toggleLook" label="new look" :enabled="isHorizon" data-testid="new-look" />
       </div>
+      <div class="mt-4">
+        <span class="block text-3xl border-b border-blue-400 px-3 text-white">Your data</span>
+        <button
+          type="button"
+          class="w-full cursor-pointer rounded-lg px-3 text-left text-lg leading-10 text-rose-300 transition duration-100 ease-out select-none hover:bg-white/5 sm:px-5"
+          data-testid="delete-data-link"
+          @click="openDelete"
+        >
+          delete my data
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -30,12 +41,18 @@ import SettingsItem from '@/components/Nav/SettingsItem.vue';
 import useMock from '@/composables/mock';
 import useNav from '@/composables/nav';
 import useLook from '@/composables/look';
+import router from '@/router';
 
 const emit = defineEmits<{ done: [] }>();
 
 const { getBrynab, setBrynab, isDummy, setDummy } = useSettings();
 
 const done = () => emit('done');
+// Closes the menu and opens the page that deletes everything kept about the user.
+function openDelete() {
+  done();
+  router.push({ name: 'Delete Data' });
+}
 const toggleBrynab = () => setBrynab();
 const { isMockSession } = useMock();
 const { logout } = useNav();
