@@ -1,0 +1,49 @@
+name: PR screenshots (temporary)
+
+# Temporary, on the delete-data-shots branch only: takes the before (main) and after (delete-user-data) screenshots
+# for PR #99 and commits them to this branch, so they can be linked from the PR. Delete the branch after merging.
+
+on:
+  push:
+    branches:
+      - delete-data-shots
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: After (this branch)
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npm run build:mock
+          npx playwright install --with-deps chromium
+          npx playwright test tests/browser/delete-data.spec.ts tests/browser/mock.spec.ts -g "delete|Delete|deleting" || true
+          mkdir -p ../shots/after && cp tests/browser/screenshots/*delete* ../shots/after/ || true
+      - name: Before (main)
+        run: |
+          git worktree add ../before origin/main
+          cd ../before/web
+          npm ci
+          npm run build
+          npm run build:mock
+          npx playwright test tests/browser/horizon.spec.ts tests/browser/app.spec.ts -g "settings open from|phone tabs" || true
+          mkdir -p $GITHUB_WORKSPACE/shots/before
+          cp tests/browser/screenshots/horizon-settings.png tests/browser/screenshots/settings.png tests/browser/screenshots/horizon-phone-more.png $GITHUB_WORKSPACE/shots/before/ || true
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add shots
+          git commit -m "Screenshots for PR #99" || exit 0
+          git push
