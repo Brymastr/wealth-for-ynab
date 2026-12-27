@@ -1,7 +1,8 @@
 name: Release
 
 # Press "Run workflow" (on main) to ship what's on main to prod.
-# It tags the commit with the next version (v1.0.0, v1.0.1, ...), publishes a GitHub release with notes
+# It tags the commit with the next version (v1.0.0, v1.0.1, ...), or with an exact version typed in "version"
+# (the first v2 release: v2.0.0), publishes a GitHub release with notes
 # generated from the merged PRs, then starts "Deploy prod" on that tag.
 
 on:
@@ -15,6 +16,11 @@ on:
           - minor
           - major
         default: patch
+      version:
+        description: Exact version to release instead, like v2.0.0 (leave empty to use the bump above)
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -37,9 +43,25 @@ jobs:
         id: version
         env:
           BUMP: ${{ inputs.bump }}
+          VERSION: ${{ inputs.version }}
         run: |
           latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
-          if [ -z "$latest" ]; then
+          if [ -n "$VERSION" ]; then
+            # an exact version: vMAJOR.MINOR.PATCH, not already tagged, and newer than the latest release
+            if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Version must look like v2.0.0, not '$VERSION'"
+              exit 1
+            fi
+            if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+              echo "::error::$VERSION is already tagged"
+              exit 1
+            fi
+            if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "$VERSION" | sort -V | tail -n 1)" != "$VERSION" ]; then
+              echo "::error::$VERSION isn't newer than the latest release, $latest"
+              exit 1
+            fi
+            next=$VERSION
+          elif [ -z "$latest" ]; then
             next=v1.0.0
           else
             IFS=. read -r major minor patch <<< "${latest#v}"
