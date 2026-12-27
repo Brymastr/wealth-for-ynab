@@ -3,6 +3,8 @@ export interface WorthDate {
   worth: number;
   previous?: WorthDate;
   index?: number;
+  /** A month after the latest one, projected (Horizon's net worth chart): its likely range. */
+  projected?: { low: number; high: number };
 }
 
 export interface DateRange {

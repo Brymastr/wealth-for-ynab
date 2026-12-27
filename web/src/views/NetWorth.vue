@@ -26,7 +26,7 @@
     />
 
     <!-- main section -->
-    <NetWorthMainSection v-if="ready" :netWorth="netWorthSlice" />
+    <NetWorthMainSection v-if="ready" :netWorth="netWorthSlice" :projection="projection" />
   </div>
 </template>
 
@@ -44,6 +44,7 @@ import NetWorthMainSection from '@/components/NetWorth/MainSection.vue';
 import HeaderFix from '@/components/General/HeaderFix.vue';
 import HorizonRangeBar from '@/components/Horizon/RangeBar.vue';
 import useLook from '@/composables/look';
+import { projectNetWorth } from '@/services/projection';
 
 const { activeBackend } = useBackend();
 
@@ -64,6 +65,13 @@ const { isHorizon } = useLook();
 
 // the whole plan's history, for the timeline's strip
 const worths = computed(() => (netWorth.value ?? []).map(({ worth }) => worth));
+
+// Horizon projects six months past the latest one, when the range reaches it
+const projection = computed(() => {
+  const all = netWorth.value ?? [];
+  if (!isHorizon.value || all.length === 0 || endIndex.value !== all.length - 1) return [];
+  return projectNetWorth(all);
+});
 
 const ready = computed(
   () => isBudgetSelected.value && netWorthSlice.value !== undefined && netWorthSlice.value.length > 0,

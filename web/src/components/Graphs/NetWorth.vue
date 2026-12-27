@@ -23,10 +23,16 @@ import {
   type ActiveElement,
   type ScriptableContext,
 } from 'chart.js';
-import { BLUE, mainFill } from '@/colors';
+import { BLUE, FUTURE, FUTURE_OUTER, mainFill } from '@/colors';
+import { lookAtLoad } from '@/composables/look';
+import { horizonLines } from './horizonLines';
+import type { ProjectedMonth } from '@/services/projection';
+
+// Horizon adds a crosshair, a today line and a coral projection; the current look stays as it was
+const horizon = lookAtLoad === 'horizon';
 
 // The fill under the line needs Chart.js's Filler plugin
-const plugins = [Filler];
+const plugins = horizon ? [Filler, horizonLines] : [Filler];
 
 // Fades the area under the line from blue to nothing, as on the landing page
 function areaFill(context: ScriptableContext<'line'>) {
@@ -45,9 +51,13 @@ import type { WorthDate } from '@/types';
 const props = defineProps<{
   netWorth: WorthDate[];
   changeGraph?: boolean;
+  /** Months after the latest one (Horizon only), drawn as a dashed coral line with its likely band. */
+  projection?: ProjectedMonth[];
 }>();
 
-const emit = defineEmits(['dateHighlighted']);
+const emit = defineEmits<{ dateHighlighted: [item: WorthDate]; hovering: [hovering: boolean] }>();
+
+const projected = computed(() => (horizon ? (props.projection ?? []) : []));
 
 const selectedDate = ref<WorthDate>(props.netWorth[props.netWorth.length - 1]);
 const selectedDateIndex = ref<number>(props.netWorth.length - 1);
@@ -62,15 +72,44 @@ function dateHighlighted(highlighted: WorthDate, index: number) {
   emit('dateHighlighted', highlighted);
 }
 
+// a projected month, as the summary shows it: its middle, the month before it and its likely range
+function projectedItem(index: number): WorthDate {
+  const month = projected.value[index - props.netWorth.length];
+  const before =
+    index - 1 < props.netWorth.length
+      ? props.netWorth[props.netWorth.length - 1]
+      : projected.value[index - 1 - props.netWorth.length];
+  return {
+    date: month.date,
+    worth: month.worth,
+    previous: { date: before.date, worth: before.worth },
+    projected: { low: month.low, high: month.high },
+  };
+}
+
 function onHover(event: ChartEvent, elements: ActiveElement[]) {
+  // Horizon: letting go (the pointer leaves, or a finger lifts, which Chart.js reports as mouseup) goes back to the
+  // latest month
+  if (horizon && (event.type === 'mouseout' || event.type === 'mouseup')) {
+    const latest = props.netWorth.length - 1;
+    emit('hovering', false);
+    if (selectedDateIndex.value !== latest) {
+      selectedDateIndex.value = latest;
+      dateHighlighted(Object.assign({}, props.netWorth[latest]), latest);
+    }
+    return;
+  }
+
   if (elements.length === 0) return;
+  if (horizon) emit('hovering', true);
 
   const index = elements[0].index;
   if (index === selectedDateIndex.value) return;
 
   selectedDateIndex.value = index;
 
-  const selected = Object.assign({}, props.netWorth[index]);
+  const selected =
+    index >= props.netWorth.length ? projectedItem(index) : Object.assign({}, props.netWorth[index]);
 
   selectedDate.value = selected;
 
@@ -78,9 +117,10 @@ function onHover(event: ChartEvent, elements: ActiveElement[]) {
 }
 
 const graphData = computed(() => {
-  const labels = props.netWorth.map(({ date }) => formatDate(date));
+  const future = projected.value;
+  const labels = [...props.netWorth, ...future].map(({ date }) => formatDate(date));
 
-  const data = props.netWorth.map(({ worth }) => worth);
+  const data: (number | null)[] = [...props.netWorth.map(({ worth }) => worth), ...future.map(() => null)];
 
   const datasets: ChartDataset[] = [
     {
@@ -94,10 +134,51 @@ const graphData = computed(() => {
       pointRadius: 0,
       pointHoverRadius: 5,
       pointHoverBorderWidth: 2,
-      pointHoverBorderColor: '#0b1220',
+      pointHoverBorderColor: horizon ? '#0d0d0e' : '#0b1220',
       tension: 0.3,
     },
   ];
+
+  if (future.length > 0) {
+    // the projection starts at the latest month, so the dashed line joins the solid one
+    const lead = props.netWorth.map((_, i) =>
+      i === props.netWorth.length - 1 ? props.netWorth[i].worth : null,
+    );
+    const band = (key: 'low' | 'high') => [...lead, ...future.map(month => month[key])];
+    datasets.push(
+      {
+        label: 'Likely high',
+        data: band('high'),
+        borderWidth: 0,
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        fill: false,
+      },
+      {
+        label: 'Likely low',
+        data: band('low'),
+        borderWidth: 0,
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        backgroundColor: FUTURE_OUTER,
+        fill: '-1',
+      },
+      {
+        label: 'Projected',
+        data: [...lead, ...future.map(({ worth }) => worth)],
+        borderColor: FUTURE,
+        borderDash: [5, 4],
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointBackgroundColor: FUTURE,
+        pointHoverBorderWidth: 2,
+        pointHoverBorderColor: '#0d0d0e',
+        tension: 0.3,
+        fill: false,
+      },
+    );
+  }
 
   const chartData: ChartData = { labels, datasets };
 
@@ -115,7 +196,11 @@ const graphOptions = computed(() => {
     },
     responsive: true,
     maintainAspectRatio: false,
-    events: ['mousemove', 'click'],
+    events: horizon
+      ? ['mousemove', 'mouseout', 'click', 'touchstart', 'touchmove', 'touchend']
+      : ['mousemove', 'click'],
+    // Horizon: a short ease, so a new range reads as the chart zooming rather than bouncing
+    ...(horizon ? { animation: { duration: 420, easing: 'easeOutQuart' as const } } : {}),
     hover: {
       mode: 'index',
       intersect: false,
@@ -163,6 +248,12 @@ const graphOptions = computed(() => {
       legend: {
         display: false,
       },
+      ...(horizon
+        ? {
+            hzLines:
+              projected.value.length > 0 ? { today: props.netWorth.length - 1, todayLabel: 'Today' } : {},
+          }
+        : {}),
     },
   };
 
