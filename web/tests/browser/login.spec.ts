@@ -1,10 +1,11 @@
 import { test, expect, fixTheDate, screenshot } from './fixtures';
 
-// Signing in has two hand-offs in the browser: /login sends you to YNAB, and YNAB sends you back to /login with
-// the session in the address's fragment. Neither should wait on a timer: they used to sit for 1 and 1.5 seconds.
+// Signing in has two hand-offs in the browser: /login sends you to YNAB, and YNAB sends you back to /login
+// with the session in the address's fragment. Neither should wait on a timer: they used to sit for 1 and 1.5
+// seconds.
 
-// The dummy data backend with no session yet, so /login runs as it does on a real sign-in but /app then reads
-// sample data instead of calling the API.
+// The dummy data backend with no session yet, so /login runs as it does on a real sign-in but /app then
+// reads sample data instead of calling the API.
 const signedOut = {
   session: { token: null, expiration: null },
   backend: { active: 'dummy', previous: 'none' },
@@ -37,7 +38,9 @@ test('/login sends you to YNAB straight away', async ({ page }) => {
   );
 
   const started = Date.now();
-  const toYnab = page.waitForRequest(request => request.url().includes('/auth/ynab/login'), { timeout: 1000 });
+  const toYnab = page.waitForRequest(request => request.url().includes('/auth/ynab/login'), {
+    timeout: 1000,
+  });
   await page.goto('/login');
   await toYnab;
   console.log(`/login to the YNAB sign-in took ${Date.now() - started} ms`);
