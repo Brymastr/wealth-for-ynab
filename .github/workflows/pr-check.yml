@@ -1,8 +1,8 @@
 name: PR check
 
 # Builds and tests a pull request the same way a deploy would, without touching AWS:
-# - API: unit tests, then `sam build` of every Lambda image with Docker (the same command the deploy runs),
-#   then each Node image is started locally and invoked once to show its runtime and handler load.
+# - API: unit tests, then `sam build` (the same command the deploy runs), then the API Lambda's zip is started in
+#   AWS's Lambda image for Node and sent a few requests, to show the runtime and handlers load and answer.
 # - Web: lint, formatting, type check, unit tests, production build and mock data build, then browser checks: Playwright opens
 #   both builds in Chromium on made-up data and saves screenshots, uploaded as the browser-screenshots artifact.
 
@@ -39,11 +39,11 @@ jobs:
         with:
           use-installer: true
 
-      - name: Build images with Docker
+      - name: Build
         run: sam build --parallel
 
-      - name: Start and invoke each Node image
-        run: python3 .github/scripts/smoke-test-lambda-images.py "$(cat .nvmrc)"
+      - name: Start the API zip and send it requests
+        run: python3 .github/scripts/smoke-test-api-zip.py "$(cat .nvmrc)"
 
   web:
     runs-on: ubuntu-latest
