@@ -56,26 +56,6 @@ jobs:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Log in to ECR
-        uses: aws-actions/amazon-ecr-login@v2
-
-      # Each Lambda image needs an ECR repository; create any listed in samconfig.toml that don't exist yet
-      - name: Create missing image repositories
-        run: |
-          python3 - <<'PY' > repositories.txt
-          import os, re, tomllib
-          config = tomllib.load(open('samconfig.toml', 'rb'))
-          for entry in config[os.environ['ENVIRONMENT']]['deploy']['parameters']['image_repositories']:
-              print(re.sub(r'^[^/]+/', '', entry.split('=', 1)[1]))
-          PY
-          while read -r repository; do
-            aws ecr describe-repositories --repository-names "$repository" >/dev/null 2>&1 || {
-              echo "Creating $repository"
-              aws ecr create-repository --repository-name "$repository" \
-                --image-tag-mutability IMMUTABLE --image-scanning-configuration scanOnPush=false >/dev/null
-            }
-          done < repositories.txt
-
       - name: Build
         run: sam build --parallel
 

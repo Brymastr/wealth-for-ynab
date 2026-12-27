@@ -3,7 +3,6 @@
 ### Initial deploy (per environment)
 
 ```sh
-$ ./misc/create-registries <ENV NAME>
 $ sam build
 $ sam deploy --guided
 ```
@@ -22,7 +21,7 @@ Run `sam build` in the root directory and then `sam local start-api`.
 
 ### Checks on pull requests
 
-`.github/workflows/pr-check.yml` runs on every pull request into `main`. It runs the API tests, builds every Lambda image with Docker using the same `sam build` as a deploy, starts each Node image locally and invokes it once, and builds the web app. It never signs in to AWS.
+`.github/workflows/pr-check.yml` runs on every pull request into `main`. It runs the API tests, runs the same `sam build` as a deploy, starts the API Lambda's zip in AWS's Lambda image for Node and sends it a few requests, and builds the web app. It never signs in to AWS.
 
 ### Deploying with GitHub Actions
 
@@ -37,7 +36,8 @@ The project is trunk-based: `main` is the only long-lived branch.
 - **Releasing to prod:** in the Actions tab, open `Release`, press **Run workflow** on `main` and pick patch, minor or major. It tags the current commit with the next version (starting at `v1.0.0`), publishes a GitHub release with generated notes, and starts `Deploy prod` on that tag. Publishing a release by hand in GitHub also starts `Deploy prod`.
 - **AWS access:** GitHub signs in over OIDC, so no AWS keys are stored in GitHub. Dev uses the `wealth-for-ynab-github-deploy` role, which only `main` can use. Prod uses `wealth-for-ynab-github-deploy-prod`, which only `v*` tags can use. `sam deploy` hands the stack changes to the `wealth-for-ynab-cloudformation` role (`role_arn` in `samconfig.toml`), so the GitHub roles can't create IAM roles or other resources themselves.
 - **Encryption:** each environment's `Users` table (sessions with YNAB tokens, and saved room settings) is encrypted with its own customer managed KMS key, `alias/wealth-for-ynab-<env>-users`, with yearly rotation. Only the stack's Lambda roles that use the table, and the CloudFormation role, can use the key, and only through DynamoDB. Account admins can manage the key, and can read the table's items through DynamoDB (for example in the console) when their IAM policy allows `kms:Decrypt`, as `AdministratorAccess` does. The key is kept if the stack is deleted. The CloudFormation role needs the KMS permissions in `misc/cloudformation-role-kms-policy.json` to create and manage it.
-- The web build reads the bucket, CloudFront distribution and API address from the stack, so nothing is hard-coded per site. Missing ECR repositories are created before each API deploy.
+- **API Lambda:** the whole API is one Lambda, `ApiFunction`, a zip on Node.js 26 and arm64 built by `api/main/Makefile` (esbuild bundles `api/main/src/router.ts`, which picks the handler for each API Gateway route). `sam deploy` uploads the zip to the SAM artifacts bucket, and the CloudFormation role reads it from there with the permission in `misc/cloudformation-role-lambda-code-policy.json`. Each route still has its own API Gateway method, listed under `ApiFunction`'s events; `src/router.test.ts` checks that the router and the template list the same routes.
+- The web build reads the bucket, CloudFront distribution and API address from the stack, so nothing is hard-coded per site.
 
 The only optional secret is `SLACK_WEBHOOK`, which posts the result to Slack.
 
