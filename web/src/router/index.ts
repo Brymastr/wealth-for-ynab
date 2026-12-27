@@ -75,6 +75,16 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Delete Data',
         component: () => import('../views/DeleteData.vue'),
       },
+      // The retirement planner: only in builds with the planner feature on (off in prod for now)
+      ...(features.planner
+        ? [
+            {
+              path: '/app/retirement',
+              name: 'Retirement',
+              component: () => import('../views/Retirement.vue'),
+            } satisfies RouteRecordRaw,
+          ]
+        : []),
       // Ask your money: only in builds with the Ask feature on (off in prod)
       ...(features.ask
         ? [

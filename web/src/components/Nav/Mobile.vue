@@ -17,8 +17,12 @@
       </div>
     </div>
 
-    <!-- links: eight don't fit one row on a 360px phone, so they take two rows of four; tablets fit one row -->
-    <div class="links grid grid-cols-4 sm:grid-cols-8 gap-1 px-2 pb-2">
+    <!-- links: eight don't fit one row on a 360px phone, so they take two rows of four (three rows of three with
+         the retirement planner); tablets fit one row -->
+    <div
+      class="links grid gap-1 px-2 pb-2"
+      :class="features.planner ? 'grid-cols-3 sm:grid-cols-9' : 'grid-cols-4 sm:grid-cols-8'"
+    >
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
@@ -27,6 +31,9 @@
       <NavItem @clicked="goToForecast" :selected="forecastSelected">Forecast</NavItem>
       <NavItem @clicked="goToGains" :selected="gainsSelected">Gains</NavItem>
       <NavItem @clicked="goToStats" :selected="statsSelected">Stats</NavItem>
+      <NavItem v-if="features.planner" @clicked="goToRetirement" :selected="retirementSelected"
+        >Retire</NavItem
+      >
     </div>
 
     <!-- nav content: scrolls on its own, since the nav is fixed to the screen -->
@@ -57,6 +64,7 @@ const {
   goToGains,
   goToForecast,
   goToStats,
+  goToRetirement,
   goToAsk,
   logout,
   toggleMobileNav,
@@ -66,6 +74,7 @@ const route = useRoute();
 const { activeBackend } = useBackend();
 const hasBudget = computed(() => activeBackend.value?.isThereASelectedBudget.value);
 const askSelected = computed(() => navPage.value === null && route.name === 'Ask');
+const retirementSelected = computed(() => navPage.value === null && route.name === 'Retirement');
 const settingsSelected = computed(() => navPage.value === 'settings');
 const budgetsSelected = computed(() => navPage.value === 'budgets');
 const netWorthSelected = computed(() => navPage.value === null && route.name === 'Net Worth');

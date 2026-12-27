@@ -10,4 +10,6 @@ export const features = {
   ask: on(import.meta.env.VITE_APP_FEATURE_ASK),
   /** Questrade sync on the Capital Gains page. */
   questrade: on(import.meta.env.VITE_APP_FEATURE_QUESTRADE),
+  /** The retirement planner, a Pro feature: off in prod until paid plans exist. */
+  planner: on(import.meta.env.VITE_APP_FEATURE_PLANNER),
 } as const;
