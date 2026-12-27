@@ -89,12 +89,6 @@ function goToRetirement() {
   router.push({ name: 'Retirement' });
 }
 
-function goToAsk() {
-  navPage.value = null;
-  closeNav();
-  router.push({ name: 'Ask' });
-}
-
 function firstUse() {
   goToBudgets();
 }
@@ -113,7 +107,6 @@ export default function useNav() {
     goToForecast,
     goToStats,
     goToRetirement,
-    goToAsk,
     firstUse,
     toggleMobileNav,
   };

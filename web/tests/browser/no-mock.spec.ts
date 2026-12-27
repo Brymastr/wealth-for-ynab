@@ -12,9 +12,9 @@ test('production build has no mock page', async ({ page }) => {
   expect(saved.backend?.active ?? 'none').not.toBe('dummy');
 });
 
-// Ask your money and Questrade sync are switched off in the production build (src/features.ts). The mock build
-// keeps them on, and tests/browser/ask/mock.spec.ts covers Ask there.
-test('production build has Ask and Questrade sync switched off', async ({ page }) => {
+// Questrade sync is switched off in the production build (src/features.ts); the mock build keeps it on. Ask your
+// money was removed, so no build has an Ask link.
+test('production build has no Ask link and Questrade sync switched off', async ({ page }) => {
   await openNetWorth(page);
   const nav = page.locator('nav');
   await expect(nav.getByRole('button', { name: /Gains$/ })).toBeVisible();
