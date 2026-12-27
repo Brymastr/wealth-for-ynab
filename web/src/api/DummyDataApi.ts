@@ -429,6 +429,15 @@ export class DummyDataApi {
       tfsa: { year: thisYear - 2, room: 24500 },
       rrsp: { year: thisYear - 1, limit: 21400, earnedIncome: { [String(thisYear - 1)]: 104000 } },
       fhsa: { year: fhsaYear, room: 8000, contributedBefore: 0 },
+      optimizer: {
+        province: 'BC',
+        year: 'next',
+        income: 125000,
+        savings: 45000,
+        retirementIncome: 60000,
+        firstHome: true,
+        soon: 0,
+      },
     };
   }
 }

@@ -14,7 +14,22 @@ export interface RoomSettings {
     pensionAdjustment: Record<string, number>;
   } | null;
   fhsa: { year: number; room: number; contributedBefore: number } | null;
+  optimizer: OptimizerSettings | null;
 }
+
+/** The contribution optimizer's inputs (the web app's OptimizerSettings). */
+export interface OptimizerSettings {
+  province: string;
+  year: 'current' | 'next';
+  income: number | null;
+  savings: number | null;
+  retirementIncome: number | null;
+  firstHome: boolean;
+  soon: number;
+}
+
+/** Provinces and territories the optimizer has tax brackets for (Quebec isn't one). */
+const PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'SK', 'YT'];
 
 const MAX_ACCOUNTS = 200;
 const MAX_AMOUNT = 100_000_000;
@@ -53,6 +68,28 @@ function amountsByYear(value: unknown, name: string) {
     result[String(year(Number(key), name))] = amount(entry, name);
   }
   return result;
+}
+
+function optionalAmount(value: unknown, name: string) {
+  return value === null || value === undefined ? null : amount(value, name);
+}
+
+function parseOptimizer(value: unknown): OptimizerSettings | null {
+  if (value === null || value === undefined) return null;
+  if (!isObject(value)) throw bad('optimizer must be an object or null');
+  if (typeof value.province !== 'string' || !PROVINCES.includes(value.province))
+    throw bad('optimizer.province must be a province or territory code');
+  if (value.year !== 'current' && value.year !== 'next') throw bad('optimizer.year is current or next');
+  if (typeof value.firstHome !== 'boolean') throw bad('optimizer.firstHome must be true or false');
+  return {
+    province: value.province,
+    year: value.year,
+    income: optionalAmount(value.income, 'optimizer.income'),
+    savings: optionalAmount(value.savings, 'optimizer.savings'),
+    retirementIncome: optionalAmount(value.retirementIncome, 'optimizer.retirementIncome'),
+    firstHome: value.firstHome,
+    soon: amount(value.soon ?? 0, 'optimizer.soon'),
+  };
 }
 
 export function parseRoomSettings(input: unknown): RoomSettings {
@@ -94,5 +131,6 @@ export function parseRoomSettings(input: unknown): RoomSettings {
           contributedBefore: amount(fhsa.contributedBefore ?? 0, 'fhsa.contributedBefore'),
         }
       : null,
+    optimizer: parseOptimizer(input.optimizer),
   };
 }

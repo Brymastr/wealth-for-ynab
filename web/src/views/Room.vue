@@ -32,6 +32,8 @@
 
         <RoomCard v-for="type of shownTypes" :key="type" :type="type" />
 
+        <Optimizer v-if="shownTypes.length > 0" class="lg:col-span-3" />
+
         <YearTable v-if="hasYears" class="lg:col-span-3" />
         <Movements v-if="shownTypes.length > 0" class="lg:col-span-3" />
       </section>
@@ -54,6 +56,7 @@ import RoomUtilityBar from '@/components/Room/UtilityBar.vue';
 import AccountTypes from '@/components/Room/AccountTypes.vue';
 import RoomCard from '@/components/Room/RoomCard.vue';
 import YearTable from '@/components/Room/YearTable.vue';
+import Optimizer from '@/components/Room/Optimizer.vue';
 import Movements from '@/components/Room/Movements.vue';
 
 const { activeBackend } = useBackend();
