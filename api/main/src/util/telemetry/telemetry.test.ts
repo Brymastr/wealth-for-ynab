@@ -3,6 +3,7 @@ import { InMemorySpanExporter, ReadableSpan } from '@opentelemetry/sdk-trace-bas
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 import { clientSpanName, headerValue, redactPath, redactUrl } from './redact';
 import { daemonEndpoint, encodeSpans, XrayUdpSpanExporter } from './xrayUdpExporter';
+import { annotate, hashUserId, markUser, recordError, USER_HASH_ATTRIBUTE } from './span';
 import { resetTelemetryForTests, setupTelemetry, withTelemetry } from '.';
 import type { Context } from 'aws-lambda';
 
@@ -114,6 +115,53 @@ describe('withTelemetry', () => {
     expect(serverError.status.code).toBe(SpanStatusCode.ERROR);
     expect(thrown.status.code).toBe(SpanStatusCode.ERROR);
     expect(thrown.attributes['error.type']).toBe('TypeError');
+  });
+
+  it('puts safe details and a hashed user on the span, never the id itself', async () => {
+    const userId = '12345678-aaaa-bbbb-cccc-1234567890ab';
+    await withTelemetry('ask', async () => {
+      markUser(userId);
+      annotate({ steps: 2, inputTokens: 1800, model: 'claude-sonnet-5-6', budgetId: 'plan-1', sessionToken: 'secret', amount: 12 });
+      return { statusCode: 200, body: '' };
+    })(event, lambdaContext);
+
+    const [span] = memory.getFinishedSpans();
+    expect(span.attributes[USER_HASH_ATTRIBUTE]).toBe(hashUserId(userId));
+    expect(span.attributes[USER_HASH_ATTRIBUTE]).toMatch(/^[0-9a-f]{16}$/);
+    expect(span.attributes['app.steps']).toBe(2);
+    expect(span.attributes['app.inputTokens']).toBe(1800);
+    expect(span.attributes['app.model']).toBe('claude-sonnet-5-6');
+    const all = JSON.stringify(span.attributes);
+    expect(all).not.toContain(userId);
+    expect(all).not.toContain('plan-1');
+    expect(all).not.toContain('secret');
+    expect(span.attributes['app.amount']).toBeUndefined();
+  });
+
+  it('records errors on the span and as one short log line', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await withTelemetry('a', async () => {
+      recordError('upstream-error', { status: 502, path: '/v1/budgets/9f8c1a2e-1111-2222-3333-444455556666' });
+      return { statusCode: 502, body: '' };
+    })(event, lambdaContext);
+    const [span] = memory.getFinishedSpans();
+    expect(span.attributes['app.error']).toBe('upstream-error');
+    expect(span.attributes['app.path']).toBe('/v1/budgets/{id}');
+    expect(log).toHaveBeenCalledWith('{"event":"upstream-error","status":502,"path":"/v1/budgets/{id}"}');
+    log.mockRestore();
+  });
+
+  it('hashes user ids one way, the same way every time', () => {
+    const hash = hashUserId('12345678-aaaa-bbbb-cccc-1234567890ab');
+    expect(hash).toBe(hashUserId('12345678-aaaa-bbbb-cccc-1234567890ab'));
+    expect(hash).not.toContain('12345678');
+  });
+
+  it("does nothing outside a traced request", () => {
+    expect(() => {
+      annotate({ steps: 1 });
+      markUser('someone');
+    }).not.toThrow();
   });
 
   it('records nothing when Lambda didn\'t sample the request', async () => {

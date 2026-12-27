@@ -1,7 +1,9 @@
 /**
- * The only way the API writes to its logs. Brycen's rule: nothing that ties a log line to a user, so the Users table
- * is the only place user data lives and deleting a user's records deletes everything. That means no user ids (or
- * hashes of them), no session or OAuth tokens, no YNAB plan, account or payee ids, no emails, amounts or names.
+ * The only way the API writes to its logs, and it writes very little: details about a request go on its trace span
+ * (util/telemetry/span), and only errors get a log line, through recordError there. Nothing here may tie a line to
+ * a user: no user ids or hashes of them, no session or OAuth tokens, no YNAB plan, account or payee ids, no emails,
+ * amounts or names. Then the Users table is the only place user data lives, and deleting a user's records there
+ * deletes everything. (Spans may carry a one-way hash of the user's id for counting distinct users; see span.ts.)
  *
  * A log line is an event name and a few counts, statuses and enums:
  * - only numbers, booleans and short strings are kept; objects, arrays and errors are dropped

@@ -1,7 +1,7 @@
 import SessionDatastore from 'datastore/Session';
 import QuestradeConnectionDatastore, { QuestradeConnection } from 'datastore/QuestradeConnection';
 import { QuestradeAuthError, refresh } from './questrade';
-import { logError } from './log';
+import { recordError } from './telemetry/span';
 
 const sessions = new SessionDatastore();
 export const connections = new QuestradeConnectionDatastore();
@@ -22,7 +22,7 @@ export function questradeError(error: unknown): never {
   }
   if (typeof error === 'object' && error !== null && 'code' in error) throw error;
   // never the error itself: an HTTP error carries the request, with the user's Questrade token in its headers
-  logError('questrade-error', {
+  recordError('questrade-error', {
     type: (error as Error)?.name,
     status: (error as { response?: { status?: number } })?.response?.status,
   });

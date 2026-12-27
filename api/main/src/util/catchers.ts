@@ -1,5 +1,5 @@
 import { createResponse } from './helpers';
-import { logError } from './log';
+import { recordError } from './telemetry/span';
 import { redactPath } from './telemetry/redact';
 
 interface HttpError {
@@ -34,7 +34,7 @@ export function basicCatch(error: unknown) {
 
   if (err.isAxiosError) {
     const status = err.response?.status;
-    logError('upstream-error', { status, path: safePath(err.config) });
+    recordError('upstream-error', { status, path: safePath(err.config) });
     if (status === 401) {
       return createResponse(401, { message: 'Your YNAB sign-in has expired. Sign in again.' });
     }
@@ -47,6 +47,6 @@ export function basicCatch(error: unknown) {
   }
 
   // the error's type and a scrubbed message; util/log drops anything that looks like an id or token
-  logError('unhandled-error', { type: err.name, message: err.message });
+  recordError('unhandled-error', { type: err.name, message: err.message });
   return createResponse(500, { message: 'Something went wrong.' });
 }
