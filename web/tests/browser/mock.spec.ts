@@ -251,9 +251,7 @@ test('contribution optimizer on a phone', async ({ page }) => {
   await expect(optimizer.getByTestId('optimizer-fhsa')).toBeVisible({ timeout: 15_000 });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  await optimizer.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
-  await optimizer.screenshot({ path: 'tests/browser/screenshots/mock-optimizer-phone.png' });
+  await screenshot(page, 'mock-optimizer-phone');
 });
 
 // Capital gains (adjusted cost base). The sample has an employer's shares from RSU vests and ESPP purchases in
