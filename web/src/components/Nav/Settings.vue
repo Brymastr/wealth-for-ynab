@@ -17,6 +17,7 @@
         <span class="block text-3xl border-b border-blue-400 px-3 text-white">Misc.</span>
         <SettingsItem :action="toggleBrynab" label="brynab" :enabled="getBrynab" />
         <SettingsItem :action="toggleDummy" label="dummy data" :enabled="isDummy" />
+        <SettingsItem :action="toggleLook" label="new look" :enabled="isHorizon" data-testid="new-look" />
       </div>
     </div>
   </div>
@@ -28,6 +29,7 @@ import useSettings from '@/composables/settings';
 import SettingsItem from '@/components/Nav/SettingsItem.vue';
 import useMock from '@/composables/mock';
 import useNav from '@/composables/nav';
+import useLook from '@/composables/look';
 
 const emit = defineEmits<{ done: [] }>();
 
@@ -39,4 +41,6 @@ const { isMockSession } = useMock();
 const { logout } = useNav();
 // A mock session has no YNAB login to switch back to, so turning dummy data off signs out instead.
 const toggleDummy = () => (isMockSession.value && isDummy.value ? logout() : setDummy());
+// The Horizon redesign, side by side with today's look; kept in this browser even after signing out.
+const { isHorizon, toggleLook } = useLook();
 </script>

@@ -124,3 +124,75 @@
     font-size: clamp(0.75rem, 12cqi, 1.5rem);
   }
 }
+
+/*
+  The Horizon look (docs/design/redesign.md), switched on in Settings or with a ?ui=new link (composables/look.ts).
+  For now it re-tints the palette the app already uses, so every page follows: slate becomes graphite and ivory,
+  blue becomes dawn coral, emerald and rose become toned gains and losses, and the type is Geist with tabular
+  figures. Later steps of the plan replace the layout itself behind the same switch. The current look is untouched.
+*/
+:root[data-ui='horizon'] {
+  --color-white: #ecebe6;
+  --color-slate-50: #f8f7f4;
+  --color-slate-100: #f3f2ee;
+  --color-slate-200: #ecebe6;
+  --color-slate-300: #d2d0ca;
+  --color-slate-400: #a6a49e;
+  --color-slate-500: #8a8883;
+  --color-slate-600: #4a4946;
+  --color-slate-700: #242427;
+  --color-slate-800: #1c1c1e;
+  --color-slate-900: #141415;
+  --color-slate-950: #0d0d0e;
+
+  --color-blue-50: #fff3ee;
+  --color-blue-100: #ffe6dc;
+  --color-blue-200: #ffd2c3;
+  --color-blue-300: #ffb39a;
+  --color-blue-400: #ff8f6b;
+  --color-blue-500: #f5764f;
+  --color-blue-600: #e0603a;
+  --color-blue-700: #b84a2b;
+  --color-blue-800: #8a3820;
+  --color-blue-900: #5c2615;
+  --color-blue-950: #2e130a;
+  --color-sky-300: #ffb39a;
+
+  --color-emerald-300: #8fd9b2;
+  --color-emerald-400: #5cc48f;
+  --color-emerald-500: #3fae76;
+  --color-green-400: #5cc48f;
+  --color-green-500: #3fae76;
+  --color-green-600: #2f9663;
+
+  --color-rose-200: #f8c2bf;
+  --color-rose-300: #f59a96;
+  --color-rose-400: #f0716c;
+  --color-red-500: #f0716c;
+  --color-red-600: #e5484d;
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  background-color: #0d0d0e;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-ui='horizon'] ::selection {
+  background: rgb(255 143 107 / 0.3);
+}
+
+/* no glows, gradient words or gradient panels in Horizon: depth comes from surface steps and hairlines */
+:root[data-ui='horizon'] .look-glow {
+  display: none;
+}
+
+:root[data-ui='horizon'] .look-plain-text {
+  background: none;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-ui='horizon'] .look-flat {
+  background-image: none;
+}

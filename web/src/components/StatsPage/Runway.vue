@@ -37,7 +37,7 @@ import Kpi from '@/components/Income/Kpi.vue';
 import LineGraph from '@/components/Graphs/LineGraph.vue';
 import useStats from '@/composables/stats';
 import { RUNWAY_MONTHS, runway } from '@/services/stats';
-import { BLUE, GREY } from '@/colors';
+import { BLUE, GREY, mainFill } from '@/colors';
 import { duration, money, monthLabel } from './format';
 
 const { data, groups } = useStats();
@@ -61,7 +61,7 @@ const graphData = computed<ChartData>(() => ({
       label: 'Months of runway',
       data: history.value.map(({ months }) => (months === null ? null : Math.round(months * 10) / 10)),
       borderColor: BLUE,
-      backgroundColor: 'rgba(96, 165, 250, 0.15)',
+      backgroundColor: mainFill(0.15),
       fill: 'origin',
       pointRadius: 0,
       tension: 0.3,
