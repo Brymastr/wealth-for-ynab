@@ -40,13 +40,11 @@
           <li>Contribution room and stats settings you saved for each plan</li>
           <li>Capital gains trades you saved</li>
           <li v-if="features.questrade">Your Questrade connection</li>
-          <li v-if="features.ask">How many questions you've asked this day and month</li>
           <li>The copies of your plans and settings kept in this browser</li>
         </ul>
         <p class="mt-3 text-sm text-slate-400">
-          Your YNAB transactions are read live and never stored<template v-if="features.ask"
-            >, and neither are questions you ask or their answers</template
-          >. Server logs hold no account details and are deleted after 30 days.
+          Your YNAB transactions are read live and never stored. Server logs hold no account details and are
+          deleted after 30 days.
         </p>
 
         <form

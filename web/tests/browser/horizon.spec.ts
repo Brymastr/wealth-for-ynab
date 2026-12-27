@@ -34,8 +34,8 @@ test('every rail link opens its page and lights up', async ({ page }) => {
   await screenshot(page, 'horizon-rail', { fullPage: false });
 });
 
-// Ask is switched off in the production build (src/features.ts), so neither menu offers it
-test('Horizon has no Ask link in the production build', async ({ page }) => {
+// Ask your money was removed (YNAB's terms bar sending plan data to outside AI), so neither menu offers it
+test('Horizon has no Ask link', async ({ page }) => {
   await openHorizon(page);
   await expect(rail(page).getByRole('link', { name: 'Ask', exact: true })).toHaveCount(0);
   await page.setViewportSize(phone);
