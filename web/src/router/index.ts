@@ -69,6 +69,12 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Forecast',
         component: () => import('../views/CashFlow.vue'),
       },
+      // Deletes everything the app keeps about the user, on request (YNAB requires it); in every build.
+      {
+        path: '/app/delete-data',
+        name: 'Delete Data',
+        component: () => import('../views/DeleteData.vue'),
+      },
       // Ask your money: only in builds with the Ask feature on (off in prod)
       ...(features.ask
         ? [

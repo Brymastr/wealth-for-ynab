@@ -17,6 +17,10 @@
       </span>
       <span class="switch" aria-hidden="true"></span>
     </button>
+    <RouterLink :to="{ name: 'Delete Data' }" class="row danger" data-testid="delete-data-link">
+      <DeleteIcon class="ico" aria-hidden="true" />
+      Delete my data
+    </RouterLink>
     <button type="button" class="row out" @click="logout">
       <SignOutIcon class="ico" aria-hidden="true" />
       Sign out
@@ -31,6 +35,8 @@ import useMock from '@/composables/mock';
 import useNav from '@/composables/nav';
 import useLook from '@/composables/look';
 import SignOutIcon from '~icons/ri/logout-box-r-line';
+import DeleteIcon from '~icons/ri/delete-bin-line';
+import { RouterLink } from 'vue-router';
 
 const { getBrynab, setBrynab, isDummy, setDummy } = useSettings();
 const { isMockSession } = useMock();
@@ -124,6 +130,15 @@ const rows = computed(() => [
   border-top: 1px solid var(--hz-line);
   border-radius: 0 0 10px 10px;
   color: var(--hz-ink2);
+}
+.danger {
+  margin-top: 4px;
+  border-top: 1px solid var(--hz-line);
+  border-radius: 0;
+  color: rgb(253 164 175);
+}
+.danger + .out {
+  margin-top: 0;
 }
 .ico {
   width: 18px;

@@ -45,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import Sheet from './Sheet.vue';
 import SettingsList from './SettingsList.vue';
@@ -54,6 +54,11 @@ import MoreIcon from '~icons/ri/more-line';
 
 const route = useRoute();
 const moreOpen = ref(false);
+// a link in the sheet (like Delete my data) goes to another page; the sheet closes behind it
+watch(
+  () => route.fullPath,
+  () => (moreOpen.value = false),
+);
 
 const inMore = computed(() => phoneMore.some(link => link.name === route.name));
 // the lit pill sits under the current tab, or under More for a page that lives there
