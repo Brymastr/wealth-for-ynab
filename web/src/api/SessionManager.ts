@@ -1,8 +1,8 @@
-import axios from 'axios';
+import { createClient } from './http';
 import { apiUrl } from './constants';
 
 export default class SessionManager {
-  private client = axios.create({ baseURL: `${apiUrl}/auth` });
+  private client = createClient({ baseURL: `${apiUrl}/auth` });
 
   // the session token goes in a header, never the URL, so it stays out of access logs
   public async verifySession(sessionToken: string) {

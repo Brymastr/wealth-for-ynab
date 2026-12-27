@@ -1,4 +1,4 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
+import { createClient, isHttpError, type HttpClient } from './http';
 import type { BudgetDetail } from 'ynab';
 import { apiUrl } from './constants';
 import type { AskExchange, AskResponse } from '@/askTypes';
@@ -12,13 +12,13 @@ import type {
 } from '@/types';
 
 export class YnabDataApi {
-  private client: AxiosInstance;
+  private client: HttpClient;
   constructor(token: string) {
-    const baseConfig: AxiosRequestConfig = {
+    const baseConfig = {
       baseURL: `${apiUrl}/ynab`,
       headers: { 'wealth-session-token': token },
     };
-    this.client = axios.create(baseConfig);
+    this.client = createClient(baseConfig);
   }
 
   private async get<T>(url: string) {
@@ -103,7 +103,7 @@ export class YnabDataApi {
 
 /** The error message the API sent back, when it sent one. */
 export function apiErrorMessage(error: unknown): string | undefined {
-  if (!axios.isAxiosError(error)) return undefined;
+  if (!isHttpError(error)) return undefined;
   const message = (error.response?.data as { message?: unknown } | undefined)?.message;
   return typeof message === 'string' ? message : undefined;
 }
@@ -112,11 +112,11 @@ export const useYnabDataApi = (sessionToken: string) => new YnabDataApi(sessionT
 
 // async function get<T>(url: string): Promise<AxiosResponse<T>> {
 //   const { getToken } = useSession();
-//   const baseConfig: AxiosRequestConfig = {
+//   const baseConfig = {
 //     baseURL: `${apiUrl}/ynab`,
 //     headers: { 'wealth-session-token': getToken.value ?? '' },
 //   };
-//   const ynab = axios.create(baseConfig);
+//   const ynab = createClient(baseConfig);
 //   return ynab.get<T>(url);
 // }
 

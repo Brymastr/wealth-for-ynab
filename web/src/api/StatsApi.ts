@@ -1,12 +1,12 @@
-import axios, { type AxiosInstance } from 'axios';
+import { createClient, type HttpClient } from './http';
 import { apiUrl } from './constants';
 import type { StatsData, StatsSettings } from '@/statsTypes';
 
 /** The stats endpoints: monthly totals for a plan, and the user's stats settings saved on their account. */
 export class StatsApi {
-  private client: AxiosInstance;
+  private client: HttpClient;
   constructor(token: string) {
-    this.client = axios.create({ baseURL: `${apiUrl}/ynab`, headers: { 'wealth-session-token': token } });
+    this.client = createClient({ baseURL: `${apiUrl}/ynab`, headers: { 'wealth-session-token': token } });
   }
 
   public async getStats(budgetId: string) {

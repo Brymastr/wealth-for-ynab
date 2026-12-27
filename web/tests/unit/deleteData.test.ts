@@ -94,14 +94,15 @@ describe('deleteUserData', () => {
   test('sends a DELETE for the signed-in user', async () => {
     vi.doUnmock('@/api/YnabDataApi');
     vi.resetModules();
-    const axios = (await import('axios')).default;
-    const del = vi.fn().mockResolvedValue({ data: { deleted: true } });
-    vi.spyOn(axios, 'create').mockReturnValue({ delete: del } as unknown as ReturnType<typeof axios.create>);
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ deleted: true }), { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
     const { YnabDataApi } = await import('@/api/YnabDataApi');
 
     await new YnabDataApi('token').deleteUserData();
 
-    expect(del).toHaveBeenCalledWith('/user-data');
-    vi.restoreAllMocks();
+    const [url, init] = fetch.mock.calls[0];
+    expect(url).toMatch(/\/ynab\/user-data$/);
+    expect(init.method).toBe('DELETE');
+    vi.unstubAllGlobals();
   });
 });

@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { createClient, http, isHttpError } from './http';
 import { apiUrl } from './constants';
 import type { AcbTransaction, FxRates } from '@/services/acb';
 import type { QuestradeAccount, QuestradeActivity } from '@/services/questrade';
@@ -18,7 +18,7 @@ export interface QuestradeStatus {
 export class AcbApi {
   private client;
   constructor(token: string) {
-    this.client = axios.create({ baseURL: apiUrl, headers: { 'wealth-session-token': token } });
+    this.client = createClient({ baseURL: apiUrl, headers: { 'wealth-session-token': token } });
   }
 
   public async getSaved() {
@@ -56,12 +56,12 @@ export class AcbApi {
 
 /** Daily USD/CAD rates from the Bank of Canada, through the app's API (2017 onward). */
 export async function getUsdCadRates(start: string, end: string): Promise<FxRates> {
-  const response = await axios.get<{ rates: FxRates }>(`${apiUrl}/fx/usdcad`, { params: { start, end } });
+  const response = await http.get<{ rates: FxRates }>(`${apiUrl}/fx/usdcad`, { params: { start, end } });
   return response.data.rates;
 }
 
 /** The message an API error carries, if any. */
 export function apiMessage(error: unknown) {
-  if (axios.isAxiosError(error)) return (error.response?.data as { message?: string } | undefined)?.message;
+  if (isHttpError(error)) return (error.response?.data as { message?: string } | undefined)?.message;
   return undefined;
 }

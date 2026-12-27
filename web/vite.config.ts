@@ -13,4 +13,19 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            // Vue and its router change far less often than the app, so they get a file of their own that
+            // browsers keep cached across releases
+            { name: 'vue', test: /node_modules[\\/](@vue|vue|vue-router)[\\/]/, priority: 20 },
+            // Chart.js loads with the first chart, in one file that every page with a chart shares
+            { name: 'chartjs', test: /node_modules[\\/](chart\.js|@kurkle)[\\/]/, priority: 20 },
+          ],
+        },
+      },
+    },
+  },
 });
