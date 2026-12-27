@@ -1,4 +1,6 @@
 import { createResponse } from './helpers';
+import { recordError } from './telemetry/span';
+import { redactPath } from './telemetry/redact';
 
 interface HttpError {
   isAxiosError?: boolean;
@@ -13,10 +15,9 @@ function isHttpStatus(code: unknown): code is number {
   return typeof code === 'number' && Number.isInteger(code) && code >= 400 && code <= 599;
 }
 
-/** Host and path only: YNAB's token URLs carry the client secret and tokens in the query string. */
+/** The endpoint only: no query string (YNAB's token URLs carry secrets there) and no plan or account ids. */
 function safePath(config: HttpError['config']) {
-  const url = `${config?.baseURL ?? ''}${config?.url ?? ''}`;
-  return url.split('?')[0];
+  return redactPath(`${config?.baseURL ?? ''}${config?.url ?? ''}`.replace(/^https?:\/\/[^/]+/, ''));
 }
 
 /**
@@ -33,7 +34,7 @@ export function basicCatch(error: unknown) {
 
   if (err.isAxiosError) {
     const status = err.response?.status;
-    console.error(JSON.stringify({ event: 'upstream-error', status, path: safePath(err.config) }));
+    recordError('upstream-error', { status, path: safePath(err.config) });
     if (status === 401) {
       return createResponse(401, { message: 'Your YNAB sign-in has expired. Sign in again.' });
     }
@@ -45,6 +46,7 @@ export function basicCatch(error: unknown) {
     return createResponse(502, { message: "Couldn't reach YNAB just now. Try again in a minute." });
   }
 
-  console.error(JSON.stringify({ event: 'unhandled-error', name: err.name, message: err.message }));
+  // the error's type and a scrubbed message; util/log drops anything that looks like an id or token
+  recordError('unhandled-error', { type: err.name, message: err.message });
   return createResponse(500, { message: 'Something went wrong.' });
 }

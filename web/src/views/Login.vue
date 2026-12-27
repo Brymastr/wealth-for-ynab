@@ -36,7 +36,8 @@ function loggedIn(sessionToken: string, sessionExpiration: number) {
   setExpiration(sessionExpiration);
   loginStatus.value = 'loggedIn';
 
-  setTimeout(() => router.push('/app'), 1500);
+  // Straight into the app: a pause here only made every sign-in slower
+  router.replace('/app');
 }
 
 function ynabLogin() {
@@ -45,13 +46,24 @@ function ynabLogin() {
   location.replace(url);
 }
 
+// The API hands the session over in the fragment (#sessionToken=...), which never reaches a server; older
+// sign-ins used the query string. Either way it's taken out of the address bar and history straight away.
+function sessionFromUrl() {
+  const fragment = new URLSearchParams(route.hash.replace(/^#/, ''));
+  const sessionToken = fragment.get('sessionToken') ?? route.query.sessionToken;
+  const sessionExpiration = fragment.get('sessionExpiration') ?? route.query.sessionExpiration;
+  if (typeof sessionToken !== 'string' || typeof sessionExpiration !== 'string') return null;
+  window.history.replaceState(window.history.state, '', route.path);
+  return { sessionToken, sessionExpiration };
+}
+
 onMounted(async () => {
-  const { sessionToken, sessionExpiration } = route.query;
-  if (typeof sessionToken === 'string' && typeof sessionExpiration === 'string') {
+  const session = sessionFromUrl();
+  if (session) {
     override.value = true;
-    loggedIn(sessionToken, parseInt(sessionExpiration));
+    loggedIn(session.sessionToken, parseInt(session.sessionExpiration));
   } else {
-    setTimeout(ynabLogin, 1000);
+    ynabLogin();
   }
 });
 </script>

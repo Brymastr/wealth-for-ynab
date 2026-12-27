@@ -10,6 +10,7 @@ import apiGatewayMiddleware, { Result as ApiGatewayParsedResult } from 'middlewa
 import redirect, { Redirect } from 'middleware/redirect';
 import { Tokens } from 'datastore/Ynab';
 import { tokensFromResponse } from 'util/ynabTokens';
+import { annotate } from 'util/telemetry/span';
 
 const parameterKeys = ['ClientId', 'ClientSecret'];
 const parameters = new Parameters(parameterKeys, 'YNAB', 5000);
@@ -60,14 +61,14 @@ async function main({ headers, queryStringParameters }: ApiGatewayParsedResult):
     sessionDatastore.upsert(sessionUpsertSchema),
   ]);
 
-  const redirectUri = state + 'login';
-  const locationParts = [
-    `${redirectUri}?`,
-    `sessionToken=${sessionResult.SessionToken}`,
-    `sessionExpiration=${sessionResult.Expiration}`,
-  ];
-
-  return { location: locationParts.join('&') };
+  // The session goes back in the URL's fragment (after #), which browsers never send to a server, so it can't
+  // land in an access log on the way to the web app. The span says a sign-in happened, and nothing about who.
+  annotate({ signIn: true, firstTime: infoResult?.DateCreated === infoResult?.LastLogin });
+  const fragment = new URLSearchParams({
+    sessionToken: sessionResult.SessionToken,
+    sessionExpiration: String(sessionResult.Expiration),
+  });
+  return { location: `${state}login#${fragment}` };
 }
 
 export const handler = new Orchestrator()

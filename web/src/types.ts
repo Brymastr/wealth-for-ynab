@@ -1,3 +1,4 @@
+import type { Province } from '@/services/tax';
 export interface WorthDate {
   date: string;
   worth: number;
@@ -167,6 +168,24 @@ export interface RoomSettings {
   tfsa: TfsaStart | null;
   rrsp: RrspStart | null;
   fhsa: FhsaStart | null;
+  /** What the contribution optimizer was last given, so it opens the same way next time. */
+  optimizer?: OptimizerSettings | null;
+}
+
+/** The contribution optimizer's inputs. Amounts left null fall back to figures from YNAB. */
+export interface OptimizerSettings {
+  province: Province;
+  /** Which year to plan: the one open now, or the next one. */
+  year: 'current' | 'next';
+  /** Taxable income for the year, before RRSP and FHSA deductions. */
+  income: number | null;
+  /** How much to put away in the year. */
+  savings: number | null;
+  /** Expected yearly taxable income in retirement, in today's dollars. */
+  retirementIncome: number | null;
+  firstHome: boolean;
+  /** Part of the savings needed within a few years. */
+  soon: number;
 }
 
 /**
