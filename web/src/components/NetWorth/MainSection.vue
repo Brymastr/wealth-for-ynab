@@ -9,11 +9,14 @@
       v-if="selectedItem"
       :selectedItem="selectedItem"
       :netWorth="props.netWorth"
+      :following="hovering"
     />
     <NetWorthGraph
       class="h-screen-2/5 col-span-full order-1 xl:col-span-4 xl:order-2"
       :netWorth="props.netWorth"
+      :projection="props.projection"
       v-on:dateHighlighted="dateHighlighted"
+      @hovering="hovering = $event"
     />
 
     <!-- stats area -->
@@ -37,7 +40,11 @@ import NegativeMonths from '@/components/Stats/NegativeMonths.vue';
 import BestMonth from '@/components/Stats/BestMonth.vue';
 import WorstMonth from '@/components/Stats/WorstMonth.vue';
 import type { WorthDate } from '@/types';
-const props = defineProps<{ netWorth: WorthDate[] }>();
+import type { ProjectedMonth } from '@/services/projection';
+const props = defineProps<{ netWorth: WorthDate[]; projection?: ProjectedMonth[] }>();
+
+// while the pointer is on the chart the summary follows it without counting (Horizon)
+const hovering = ref(false);
 
 const selectedItem = ref(props.netWorth[props.netWorth.length - 1]);
 

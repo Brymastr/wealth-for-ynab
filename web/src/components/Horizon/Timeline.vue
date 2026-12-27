@@ -123,7 +123,7 @@ const line = computed(() => {
   if (values.length === 0) return '';
   const lo = Math.min(...values);
   const hi = Math.max(...values);
-  const y = (v: number) => (88 - ((v - lo) / (hi - lo || 1)) * 76).toFixed(2);
+  const y = (v: number) => (84 - ((v - lo) / (hi - lo || 1)) * 68).toFixed(2);
   return values.map((v, i) => `${i ? 'L' : 'M'}${i} ${y(v)}`).join('');
 });
 
@@ -288,14 +288,14 @@ const marks = computed(() => {
 }
 .plot path {
   fill: none;
-  stroke-width: 1.25;
+  stroke-width: 1.5;
   stroke-linejoin: round;
 }
 .plot .all {
-  stroke: #4a4946;
+  stroke: rgb(236 233 226 / 0.3);
 }
 .plot .picked {
-  stroke: var(--hz-ink2);
+  stroke: var(--hz-ink);
 }
 .plot rect {
   transition: transform 360ms var(--hz-ease);
