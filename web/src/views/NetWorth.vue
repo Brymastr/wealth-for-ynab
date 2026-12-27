@@ -6,9 +6,20 @@
     <!-- loading replacement for utility bar -->
     <Spinner v-if="!ready">Loading YNAB Data...</Spinner>
 
-    <!-- utility bar -->
+    <!-- the range: Horizon's timeline, or the current look's utility bar -->
+    <HorizonRangeBar
+      v-if="ready && isHorizon"
+      :dates="dateList as string[]"
+      :values="worths"
+      :startIndex="startIndex as number"
+      :endIndex="endIndex as number"
+      :loading="spinLoadingIcon"
+      :reloadText="reloadText"
+      @range="setDateRange"
+      @reload="loadData"
+    />
     <NetWorthUtilityBar
-      v-if="ready"
+      v-else-if="ready"
       :dateList="dateList as string[]"
       :startIndex="startIndex as number"
       :endIndex="endIndex as number"
@@ -31,12 +42,28 @@ import Spinner from '@/components/General/Spinner.vue';
 import NetWorthUtilityBar from '@/components/NetWorth/UtilityBar.vue';
 import NetWorthMainSection from '@/components/NetWorth/MainSection.vue';
 import HeaderFix from '@/components/General/HeaderFix.vue';
+import HorizonRangeBar from '@/components/Horizon/RangeBar.vue';
+import useLook from '@/composables/look';
 
 const { activeBackend } = useBackend();
 
 const isBudgetSelected = activeBackend.value.isThereASelectedBudget;
 
-const { netWorthSlice, dateList, startIndex, endIndex } = useNetWorth();
+const {
+  netWorth,
+  netWorthSlice,
+  dateList,
+  startIndex,
+  endIndex,
+  setDateRange,
+  loadData,
+  reloadText,
+  spinLoadingIcon,
+} = useNetWorth();
+const { isHorizon } = useLook();
+
+// the whole plan's history, for the timeline's strip
+const worths = computed(() => (netWorth.value ?? []).map(({ worth }) => worth));
 
 const ready = computed(
   () => isBudgetSelected.value && netWorthSlice.value !== undefined && netWorthSlice.value.length > 0,

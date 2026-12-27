@@ -72,7 +72,9 @@ for (const look of looks) {
     await expect(page.locator('html')).toHaveAttribute('data-ui', look);
     await screenshot(page, `look-${look}-net-worth`);
 
-    await page.getByTestId('date-range').click();
+    // the current look opens its slider; Horizon's timeline is always shown
+    if (look === 'current') await page.getByTestId('date-range').click();
+    else await expect(page.getByTestId('timeline')).toBeVisible();
     await screenshot(page, `look-${look}-date-range-open`, { fullPage: false });
 
     for (const [name, url] of [
