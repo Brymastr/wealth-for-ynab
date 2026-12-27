@@ -23,7 +23,7 @@ import {
   type ActiveElement,
   type ScriptableContext,
 } from 'chart.js';
-import { BLUE } from '@/colors';
+import { BLUE, mainFill } from '@/colors';
 
 // The fill under the line needs Chart.js's Filler plugin
 const plugins = [Filler];
@@ -32,11 +32,11 @@ const plugins = [Filler];
 function areaFill(context: ScriptableContext<'line'>) {
   const { ctx, chartArea } = context.chart;
   if (!chartArea || !Number.isFinite(chartArea.top) || !Number.isFinite(chartArea.bottom)) {
-    return 'rgba(96, 165, 250, 0.15)';
+    return mainFill(0.15);
   }
   const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-  gradient.addColorStop(0, 'rgba(96, 165, 250, 0.35)');
-  gradient.addColorStop(1, 'rgba(96, 165, 250, 0)');
+  gradient.addColorStop(0, mainFill(0.35));
+  gradient.addColorStop(1, mainFill(0));
   return gradient;
 }
 import { computed, ref } from 'vue';

@@ -19,6 +19,8 @@
     "format:check": "prettier --check src/ tests/"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.0",
     "axios": "^1.23.0",
     "chart.js": "^4.6.3",
     "date-fns": "^4.4.0",

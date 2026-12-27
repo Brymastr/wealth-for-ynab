@@ -9,11 +9,12 @@ import type {
 import { format, parseISO } from 'date-fns';
 import { formatCurrency } from '@/services/helper';
 import type { WorthDate } from '@/types';
+import { BLUE, GRID as CHART_GRID, TICK as CHART_TICK, TOOLTIP, mainFill } from '@/colors';
 
 // Colours for the landing page's sample chart, which sits on a dark background
-const LINE = '#60a5fa'; // blue-400
-const TICK = '#94a3b8'; // slate-400
-const GRID = 'rgba(148, 163, 184, 0.12)';
+const LINE = BLUE;
+const TICK = CHART_TICK;
+const GRID = CHART_GRID;
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -112,11 +113,8 @@ export function getOptions(onClick?: () => void) {
         caretPadding: 8,
         padding: 10,
         cornerRadius: 8,
-        backgroundColor: 'rgba(15, 23, 42, 0.95)',
-        borderColor: 'rgba(148, 163, 184, 0.25)',
+        ...TOOLTIP,
         borderWidth: 1,
-        titleColor: '#e2e8f0',
-        bodyColor: '#cbd5e1',
         callbacks: {
           label(tooltipItem: TooltipItem<keyof ChartTypeRegistry>): string | string[] {
             const { dataIndex, dataset } = tooltipItem;
@@ -136,10 +134,10 @@ export function getOptions(onClick?: () => void) {
 // Fades the area under the line from the line's colour to nothing
 function areaFill(context: ScriptableContext<'line'>) {
   const { ctx, chartArea } = context.chart;
-  if (!chartArea) return 'rgba(96, 165, 250, 0.15)';
+  if (!chartArea) return mainFill(0.15);
   const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-  gradient.addColorStop(0, 'rgba(96, 165, 250, 0.35)');
-  gradient.addColorStop(1, 'rgba(96, 165, 250, 0)');
+  gradient.addColorStop(0, mainFill(0.35));
+  gradient.addColorStop(1, mainFill(0));
   return gradient;
 }
 
