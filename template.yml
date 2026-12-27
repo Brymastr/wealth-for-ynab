@@ -229,43 +229,6 @@ Resources:
             Path: /ynab/budgets
             Method: GET
 
-  YnabGetAccounts:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getAccounts
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
-          Type: Api
-          Properties:
-            RestApiId: !Ref Api
-            Path: /ynab/budgets/{budget_id}/accounts
-            Method: GET
-
   YnabGetNetWorth:
     Type: AWS::Serverless::Function
     Metadata:
@@ -947,43 +910,6 @@ Resources:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/planner-settings
             Method: PUT
-
-  YnabGetNetWorthForAccount:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getNetWorthForAccount
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
-          Type: Api
-          Properties:
-            RestApiId: !Ref Api
-            Path: /ynab/budgets/{budget_id}/accounts/{account_id}/netWorth/{granularity}
-            Method: GET
 
   YnabGetCashFlow:
     Type: AWS::Serverless::Function
