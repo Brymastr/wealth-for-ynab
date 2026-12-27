@@ -10,7 +10,7 @@
           <span class="inline-block h-2.5 w-4 rounded-sm" :style="{ background: FUTURE_INNER }"></span>Likely
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <span class="inline-block h-2.5 w-4 rounded-sm" :style="{ background: FUTURE_OUTER }"></span>9 in 10
+          <span class="inline-block h-2.5 w-4 rounded-sm" :style="{ background: FUTURE_OUTER }"></span>8 in 10
         </span>
         <span
           v-for="(entry, i) of props.compared"
@@ -117,6 +117,19 @@ const marker: Plugin = {
   },
 };
 
+// The top of the range grows without bound on lucky paths; the axis stops a little above the likely range and
+// the scenario lines, so the middle of the chart stays readable and the outer band runs off the top.
+const yMax = computed(() => {
+  const highs = [
+    ...props.base.points.map(({ p75 }) => p75),
+    ...props.compared.flatMap(({ result }) => result.points.map(({ p50 }) => p50)),
+  ];
+  const top = Math.max(0, ...highs) * 1.2;
+  if (top <= 0) return undefined;
+  const step = 10 ** Math.floor(Math.log10(top));
+  return Math.ceil(top / step) * step;
+});
+
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,
   maintainAspectRatio: false,
@@ -128,7 +141,7 @@ const graphOptions = computed<ChartOptions>(() => ({
       grid: { display: false },
       title: { display: true, text: 'Age' },
     },
-    y: { beginAtZero: true, ticks: { callback: value => axisMoney(Number(value)) } },
+    y: { beginAtZero: true, max: yMax.value, ticks: { callback: value => axisMoney(Number(value)) } },
   },
   plugins: {
     legend: { display: false },

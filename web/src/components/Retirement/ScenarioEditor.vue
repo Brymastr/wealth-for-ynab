@@ -90,7 +90,8 @@
         <span v-else class="hidden sm:block"></span>
         <button
           type="button"
-          class="col-span-2 justify-self-end rounded-lg p-2 text-slate-500 transition hover:bg-white/5 hover:text-rose-300 sm:col-span-1"
+          class="justify-self-end rounded-lg p-2 text-slate-500 transition hover:bg-white/5 hover:text-rose-300 sm:col-span-1"
+          :class="kindInfo(change.kind).until ? '' : 'col-span-2'"
           aria-label="Remove change"
           @click="removeChange(i)"
         >

@@ -20,7 +20,11 @@ async function openPlanner(page: Page, phone = false) {
   await expect(page).toHaveURL(/\/app$/, { timeout: 15_000 });
   await expect(page.getByText('Net Change', { exact: true })).toBeVisible({ timeout: 15_000 });
   const nav = page.locator('nav');
-  if (phone) await nav.locator('.nav-top').click();
+  if (phone) {
+    await nav.locator('.nav-top').click();
+    await expect(nav.getByText('Retire', { exact: true })).toBeVisible();
+    await screenshot(page, 'mock-retirement-phone-nav', { fullPage: false, settle: false });
+  }
   await nav.getByText(phone ? 'Retire' : 'Retirement', { exact: true }).click();
   await expect(page).toHaveURL(/\/app\/retirement$/);
   await expect(page.getByTestId('retirement-success')).toContainText('%', { timeout: 15_000 });

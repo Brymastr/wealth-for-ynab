@@ -10,13 +10,13 @@
 
     <!-- comparison -->
     <div class="overflow-x-auto px-1">
-      <table class="w-full min-w-[30rem] text-sm tabular-nums" data-testid="retirement-compare">
+      <table class="w-full text-sm tabular-nums" data-testid="retirement-compare">
         <thead class="text-left text-xs text-slate-500">
           <tr>
             <th class="py-2 pr-3 font-medium">Plan</th>
             <th class="py-2 pr-3 font-medium">Money lasts</th>
             <th class="py-2 pr-3 font-medium">Earliest age</th>
-            <th class="py-2 font-medium">At retirement</th>
+            <th class="hidden py-2 font-medium sm:table-cell">At retirement</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-white/5">
@@ -24,7 +24,7 @@
             <td class="py-2 pr-3 font-medium text-white">Your plan</td>
             <td class="py-2 pr-3">{{ percent(props.base.success) }}</td>
             <td class="py-2 pr-3">{{ ageText(props.base.earliestAge) }}</td>
-            <td class="py-2">{{ money(props.base.atRetirement) }}</td>
+            <td class="hidden py-2 sm:table-cell">{{ money(props.base.atRetirement) }}</td>
           </tr>
           <tr v-for="(entry, i) of props.compared" :key="entry.scenario.id">
             <td class="py-2 pr-3">
@@ -35,17 +35,19 @@
             </td>
             <td class="py-2 pr-3">
               {{ percent(entry.result.success) }}
-              <span class="text-xs" :class="tone(entry.result.success - props.base.success)">{{
-                pointsChange(entry.result.success - props.base.success)
-              }}</span>
+              <span
+                class="block text-xs sm:inline"
+                :class="tone(entry.result.success - props.base.success)"
+                >{{ pointsChange(entry.result.success - props.base.success) }}</span
+              >
             </td>
             <td class="py-2 pr-3">
               {{ ageText(entry.result.earliestAge) }}
-              <span class="text-xs" :class="tone(ageGain(entry.result.earliestAge))">{{
+              <span class="block text-xs sm:inline" :class="tone(ageGain(entry.result.earliestAge))">{{
                 yearsChange(entry.result.earliestAge)
               }}</span>
             </td>
-            <td class="py-2">
+            <td class="hidden py-2 sm:table-cell">
               {{ money(entry.result.atRetirement) }}
               <span v-if="entry.result.retireAge !== props.base.retireAge" class="text-xs text-slate-500"
                 >at {{ entry.result.retireAge }}</span
