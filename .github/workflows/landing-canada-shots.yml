@@ -41,8 +41,7 @@ jobs:
               cp shots/* "$GITHUB_WORKSPACE/out/" || true
             )
           }
-          shoot v3-before 2bf48c6d242dc75c6cd2c54cde90c54dbcb31e34
-          shoot v3-after origin/landing-canada
+          npx --yes playwright@1.66.1 screenshot --viewport-size=1200,980 --full-page "file://$GITHUB_WORKSPACE/.github/shots/marks.html" out/logo-options.png
           ls out
 
       - name: Commit screenshots
