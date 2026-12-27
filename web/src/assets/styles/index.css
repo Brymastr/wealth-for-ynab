@@ -171,6 +171,24 @@
   --color-red-500: #f0716c;
   --color-red-600: #e5484d;
 
+  /* Horizon's own tokens, for the components in components/Horizon */
+  --hz-d0: #09090a;
+  --hz-bg: #0d0d0e;
+  --hz-s1: #141415;
+  --hz-s2: #1c1c1e;
+  --hz-s3: #242427;
+  --hz-line: rgb(236 233 226 / 0.08);
+  --hz-line2: rgb(236 233 226 / 0.14);
+  --hz-ink: #ecebe6;
+  --hz-ink2: #a6a49e;
+  --hz-ink3: #8a8883;
+  --hz-dawn: #ff8f6b;
+  --hz-on-dawn: #1c0e09;
+  --hz-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hz-fast: 140ms;
+  --hz-rail: 232px;
+  --hz-bar: 56px;
+
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
@@ -195,4 +213,81 @@
 
 :root[data-ui='horizon'] .look-flat {
   background-image: none;
+}
+
+/* Horizon has no top menu on desktop, and a 56px top bar on phones (components/Horizon/Shell.vue) */
+:root[data-ui='horizon'] .header-fix {
+  height: var(--hz-bar);
+  min-height: var(--hz-bar);
+}
+
+@media (min-width: 1024px) {
+  :root[data-ui='horizon'] .header-fix {
+    display: none;
+  }
+}
+
+:root[data-ui='horizon'] :focus-visible {
+  outline: 2px solid var(--hz-dawn);
+  outline-offset: 2px;
+}
+
+/* Horizon motion: one curve; only opacity and transform move */
+.hz-pop-enter-active,
+.hz-pop-leave-active,
+.hz-pop-up-enter-active,
+.hz-pop-up-leave-active {
+  transition:
+    opacity 180ms var(--hz-ease),
+    transform 220ms var(--hz-ease);
+}
+.hz-pop-enter-from,
+.hz-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+}
+.hz-pop-up-enter-from,
+.hz-pop-up-leave-to {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+}
+.hz-fade-enter-active,
+.hz-fade-leave-active {
+  transition: opacity 220ms var(--hz-ease);
+}
+.hz-fade-enter-from,
+.hz-fade-leave-to {
+  opacity: 0;
+}
+.hz-sheet-enter-active,
+.hz-sheet-leave-active {
+  transition: transform 380ms var(--hz-ease);
+}
+.hz-sheet-enter-from,
+.hz-sheet-leave-to {
+  transform: translateY(105%);
+}
+.hz-page-enter-active {
+  transition:
+    opacity 300ms var(--hz-ease),
+    transform 300ms var(--hz-ease);
+}
+.hz-page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+@keyframes hz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui='horizon'] *,
+  :root[data-ui='horizon'] *::before,
+  :root[data-ui='horizon'] *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
 }
