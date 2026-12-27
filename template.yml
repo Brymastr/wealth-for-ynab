@@ -34,7 +34,10 @@ Parameters:
 Globals:
   Function:
     Timeout: 15
-    MemorySize: 128
+    # Lambda hands out CPU in proportion to memory, so at 128 MB a function gets about a twelfth of a vCPU and
+    # used 119-123 MB of it. Traces showed every sign-in step waiting on CPU (the first DynamoDB call took
+    # ~450 ms at 128 MB and ~100 ms at 512 MB). 1024 MB is billed per ms, and the calls end sooner.
+    MemorySize: 1024
     # Lambda starts an X-Ray trace for each request (including the cold start's init time), and the
     # OpenTelemetry wrapper in api/main/src/util/telemetry adds spans for the YNAB, Questrade, Claude and
     # AWS calls under it. SAM gives each function role AWSXrayWriteOnlyAccess for this.
@@ -779,7 +782,6 @@ Resources:
       PackageType: Image
       # reads every transaction in the plan, like net worth, and waits on the Bank of Canada for CPI
       Timeout: 29
-      MemorySize: 512
       Policies:
         - SSMParameterReadPolicy:
             ParameterName: YNAB/*
@@ -925,7 +927,6 @@ Resources:
     Properties:
       PackageType: Image
       Timeout: 29
-      MemorySize: 512
       Policies:
         - SSMParameterReadPolicy:
             ParameterName: YNAB/*
@@ -965,7 +966,6 @@ Resources:
       PackageType: Image
       # API Gateway gives up after 29 seconds, so the answer loop wraps up after about 19
       Timeout: 29
-      MemorySize: 512
       # A role with a fixed name, because the Claude Console's federation rule names this role's ARN
       Role: !GetAtt YnabAskRole.Arn
       Environment:

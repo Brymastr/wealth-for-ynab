@@ -36,7 +36,8 @@ function loggedIn(sessionToken: string, sessionExpiration: number) {
   setExpiration(sessionExpiration);
   loginStatus.value = 'loggedIn';
 
-  setTimeout(() => router.push('/app'), 1500);
+  // Straight into the app: a pause here only made every sign-in slower
+  router.replace('/app');
 }
 
 function ynabLogin() {
@@ -62,7 +63,7 @@ onMounted(async () => {
     override.value = true;
     loggedIn(session.sessionToken, parseInt(session.sessionExpiration));
   } else {
-    setTimeout(ynabLogin, 1000);
+    ynabLogin();
   }
 });
 </script>
