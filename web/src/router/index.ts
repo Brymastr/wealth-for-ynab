@@ -74,6 +74,16 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Delete Data',
         component: () => import('../views/DeleteData.vue'),
       },
+      // The tax estimate: only in builds with the tax feature on (off in prod for now)
+      ...(features.tax
+        ? [
+            {
+              path: '/app/tax',
+              name: 'Tax',
+              component: () => import('../views/Tax.vue'),
+            } satisfies RouteRecordRaw,
+          ]
+        : []),
       // The retirement planner: only in builds with the planner feature on (off in prod for now)
       ...(features.planner
         ? [

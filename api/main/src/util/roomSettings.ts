@@ -15,6 +15,7 @@ export interface RoomSettings {
   } | null;
   fhsa: { year: number; room: number; contributedBefore: number } | null;
   optimizer: OptimizerSettings | null;
+  tax: TaxSettings | null;
 }
 
 /** The contribution optimizer's inputs (the web app's OptimizerSettings). */
@@ -26,6 +27,19 @@ export interface OptimizerSettings {
   retirementIncome: number | null;
   firstHome: boolean;
   soon: number;
+}
+
+/**
+ * The tax estimate's inputs (the web app's TaxSettings): a province, and amounts by tax year that the user typed
+ * in over the figures it starts from.
+ */
+export interface TaxSettings {
+  province: string | null;
+  employment: Record<string, number>;
+  other: Record<string, number>;
+  rrsp: Record<string, number>;
+  fhsa: Record<string, number>;
+  withheld: Record<string, number>;
 }
 
 /** Provinces and territories the optimizer has tax brackets for (Quebec isn't one). */
@@ -92,6 +106,22 @@ function parseOptimizer(value: unknown): OptimizerSettings | null {
   };
 }
 
+function parseTax(value: unknown): TaxSettings | null {
+  if (value === null || value === undefined) return null;
+  if (!isObject(value)) throw bad('tax must be an object or null');
+  const province = value.province ?? null;
+  if (province !== null && (typeof province !== 'string' || !PROVINCES.includes(province)))
+    throw bad('tax.province must be a province or territory code');
+  return {
+    province,
+    employment: amountsByYear(value.employment, 'tax.employment'),
+    other: amountsByYear(value.other, 'tax.other'),
+    rrsp: amountsByYear(value.rrsp, 'tax.rrsp'),
+    fhsa: amountsByYear(value.fhsa, 'tax.fhsa'),
+    withheld: amountsByYear(value.withheld, 'tax.withheld'),
+  };
+}
+
 export function parseRoomSettings(input: unknown): RoomSettings {
   if (!isObject(input)) throw bad('Settings must be an object');
 
@@ -132,5 +162,6 @@ export function parseRoomSettings(input: unknown): RoomSettings {
         }
       : null,
     optimizer: parseOptimizer(input.optimizer),
+    tax: parseTax(input.tax),
   };
 }

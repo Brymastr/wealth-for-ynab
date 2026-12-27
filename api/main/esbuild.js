@@ -1,21 +1,22 @@
 const { build } = require('esbuild');
-const { argv } = require('process');
-const fnRoot = 'src/functions';
 
-const [fnName, fnScope] = argv.slice(2, 4);
+// Bundles the whole API into one file, dist/app.js, for the one API Lambda (ApiFunction in template.yml).
+// The tracing wrapper (src/util/telemetry) is imported first so its HTTP instrumentation is in place before any
+// client library loads; src/router.ts then picks the handler for each request's route.
+//
+// The AWS SDK is bundled rather than taken from the Lambda runtime: esbuild keeps only the clients and code
+// the app uses, and the version stays the one the tests ran with.
 
 async function go() {
-  // Every function is bundled behind the same tracing wrapper (src/util/telemetry), which is
-  // imported first so its HTTP instrumentation is in place before any client library loads.
   const options = {
     stdin: {
       contents: [
         `import { withTelemetry } from './src/util/telemetry';`,
-        `import { handler as functionHandler } from './${fnRoot}/${fnScope}/${fnName}';`,
-        `export const handler = withTelemetry(${JSON.stringify(fnName)}, functionHandler);`,
+        `import { handler as router } from './src/router';`,
+        `export const handler = withTelemetry('api', router);`,
       ].join('\n'),
       resolveDir: __dirname,
-      sourcefile: `${fnName}.entry.ts`,
+      sourcefile: 'app.entry.ts',
       loader: 'ts',
     },
     outfile: 'dist/app.js',
@@ -25,14 +26,18 @@ async function go() {
     target: 'node26',
     sourcemap: true,
     sourcesContent: false,
-    metafile: false,
+    metafile: process.argv.includes('--metafile'),
     tsconfig: 'tsconfig-build.json',
   };
 
   const d1 = Date.now();
-  await build(options);
+  const result = await build(options);
   const d2 = Date.now();
   console.log(`esbuild completed in ${d2 - d1}ms`);
+  if (result.metafile) require('fs').writeFileSync('dist/meta.json', JSON.stringify(result.metafile));
 }
 
-go();
+go().catch(error => {
+  console.error(error);
+  process.exit(1);
+});

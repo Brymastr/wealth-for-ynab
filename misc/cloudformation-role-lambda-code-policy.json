@@ -1,0 +1,14 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "LambdaZipCode",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject"],
+      "Resource": [
+        "arn:aws:s3:::aws-sam-cli-managed-default-samclisourcebucket-9hep6u2wm2mb/wealth-for-ynab-dev/*",
+        "arn:aws:s3:::aws-sam-cli-managed-default-samclisourcebucket-9hep6u2wm2mb/wealth-for-ynab-prod/*"
+      ]
+    }
+  ]
+}

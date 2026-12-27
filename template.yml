@@ -69,878 +69,202 @@ Resources:
             BurstLimit: 100
             RateLimit: 50
 
-  Logout:
+  # The whole API is one Lambda: src/router.ts picks the handler from the route API Gateway matched (each route
+  # below keeps its own API Gateway method, so paths, CORS and the usage plan stay as they were). One function
+  # means one cold start for a visit instead of one per route (signing in used to start four), and a zip on
+  # arm64 starts faster and costs less per ms than the old x86 container images, with no images to store.
+  ApiFunction:
     Type: AWS::Serverless::Function
     Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: logout
-        FUNCTION_SCOPE: other
+      # api/main/Makefile runs esbuild (api/main/esbuild.js), the same bundle the tests and smoke test use
+      BuildMethod: makefile
     Properties:
-      PackageType: Image
+      CodeUri: api/main
+      Handler: app.handler
+      Runtime: nodejs26.x
+      Architectures:
+        - arm64
+      # API Gateway gives up after 29 seconds; the Questrade, stats and cash flow routes can take most of that
+      Timeout: 29
+      Environment:
+        Variables:
+          NODE_OPTIONS: --enable-source-maps
+          USERS_TABLE_KEY: !GetAtt UsersTableKey.Arn
+      Policies:
+        # YNAB's OAuth client id and secret
+        - SSMParameterReadPolicy:
+            ParameterName: YNAB/*
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SessionStore
+        - Statement:
+            - Sid: UsersTableKey
+              Effect: Allow
+              Action:
+                - kms:Decrypt
+                - kms:Encrypt
+                - kms:GenerateDataKey*
+                - kms:ReEncrypt*
+                - kms:DescribeKey
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringLike:
+                  kms:ViaService: dynamodb.*.amazonaws.com
+            # the Questrade tokens are also encrypted directly, bound to the user and provider
+            - Sid: QuestradeTokens
+              Effect: Allow
+              Action:
+                - kms:Encrypt
+                - kms:Decrypt
+              Resource: !GetAtt UsersTableKey.Arn
+              Condition:
+                StringEquals:
+                  kms:EncryptionContext:provider: questrade
       Events:
-        ApiEvent:
+        Logout:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /auth/logout
             Method: GET
-
-  VerifySession:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: verifyToken
-        FUNCTION_SCOPE: other
-    Properties:
-      PackageType: Image
-      Policies:
-        - DynamoDBReadPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        VerifySession:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /auth/verify
             Method: POST
-
-  # YNAB
-  YnabLogin:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: login
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-      Events:
-        ApiEvent:
+        YnabLogin:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /auth/ynab/login
             Method: GET
-
-  YnabToken:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: token
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/ClientId
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabToken:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /auth/ynab/token
             Method: GET
-
-  YnabGetBudgets:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getBudgets
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetBudgets:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets
             Method: GET
-
-  YnabGetNetWorth:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getNetWorth
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetNetWorth:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/netWorth/{granularity}
             Method: GET
-
-  YnabGetIncome:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getIncome
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetIncome:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/income
             Method: GET
-
-  YnabGetRegistered:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getRegistered
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetRegistered:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/registered
             Method: GET
-
-  YnabGetRoomSettings:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getRoomSettings
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetRoomSettings:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/room-settings
             Method: GET
-
-  YnabPutRoomSettings:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: putRoomSettings
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabPutRoomSettings:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/room-settings
             Method: PUT
-
-  YnabGetAcb:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getAcb
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetAcb:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/acb
             Method: GET
-
-  YnabPutAcb:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: putAcb
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabPutAcb:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/acb
             Method: PUT
-
-  YnabGetQuestrade:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getQuestrade
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Timeout: 28
-      Environment:
-        Variables:
-          USERS_TABLE_KEY: !GetAtt UsersTableKey.Arn
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-            # the Questrade tokens are also encrypted directly, bound to the user and provider
-            - Sid: QuestradeTokens
-              Effect: Allow
-              Action:
-                - kms:Encrypt
-                - kms:Decrypt
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringEquals:
-                  kms:EncryptionContext:provider: questrade
-      Events:
-        ApiEvent:
+        YnabGetQuestrade:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/questrade
             Method: GET
-
-  YnabPutQuestrade:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: putQuestrade
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Timeout: 28
-      Environment:
-        Variables:
-          USERS_TABLE_KEY: !GetAtt UsersTableKey.Arn
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-            # the Questrade tokens are also encrypted directly, bound to the user and provider
-            - Sid: QuestradeTokens
-              Effect: Allow
-              Action:
-                - kms:Encrypt
-                - kms:Decrypt
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringEquals:
-                  kms:EncryptionContext:provider: questrade
-      Events:
-        ApiEvent:
+        YnabPutQuestrade:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/questrade
             Method: PUT
-
-  YnabDeleteQuestrade:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: deleteQuestrade
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Timeout: 28
-      Environment:
-        Variables:
-          USERS_TABLE_KEY: !GetAtt UsersTableKey.Arn
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-            # the Questrade tokens are also encrypted directly, bound to the user and provider
-            - Sid: QuestradeTokens
-              Effect: Allow
-              Action:
-                - kms:Encrypt
-                - kms:Decrypt
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringEquals:
-                  kms:EncryptionContext:provider: questrade
-      Events:
-        ApiEvent:
+        YnabDeleteQuestrade:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/questrade
             Method: DELETE
-
-  YnabDeleteUserData:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: deleteUserData
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      # Deletes everything stored about the signed-in user. No feature switch: it works in every environment.
-      Timeout: 28
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabDeleteUserData:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/user-data
             Method: DELETE
-
-  YnabGetQuestradeActivities:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getQuestradeActivities
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Timeout: 28
-      Environment:
-        Variables:
-          USERS_TABLE_KEY: !GetAtt UsersTableKey.Arn
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-            # the Questrade tokens are also encrypted directly, bound to the user and provider
-            - Sid: QuestradeTokens
-              Effect: Allow
-              Action:
-                - kms:Encrypt
-                - kms:Decrypt
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringEquals:
-                  kms:EncryptionContext:provider: questrade
-      Events:
-        ApiEvent:
+        YnabGetQuestradeActivities:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/questrade/activities
             Method: GET
-
-  GetFxRates:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getFxRates
-        FUNCTION_SCOPE: other
-    Properties:
-      PackageType: Image
-      Events:
-        ApiEvent:
+        GetFxRates:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /fx/usdcad
             Method: GET
-
-  YnabGetStats:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getStats
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      # reads every transaction in the plan, like net worth, and waits on the Bank of Canada for CPI
-      Timeout: 29
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetStats:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/stats
             Method: GET
-
-  YnabGetStatsSettings:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getStatsSettings
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetStatsSettings:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/stats-settings
             Method: GET
-
-  YnabPutStatsSettings:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: putStatsSettings
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabPutStatsSettings:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/stats-settings
             Method: PUT
-
-  YnabGetPlannerSettings:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getPlannerSettings
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetPlannerSettings:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/planner-settings
             Method: GET
-
-  YnabPutPlannerSettings:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: putPlannerSettings
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabPutPlannerSettings:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/planner-settings
             Method: PUT
-
-  YnabGetCashFlow:
-    Type: AWS::Serverless::Function
-    Metadata:
-      DockerTag: latest
-      DockerContext: api/main
-      Dockerfile: Dockerfile
-      DockerBuildArgs:
-        FUNCTION_NAME: getCashFlow
-        FUNCTION_SCOPE: ynab
-    Properties:
-      PackageType: Image
-      Timeout: 29
-      Policies:
-        - SSMParameterReadPolicy:
-            ParameterName: YNAB/*
-        - DynamoDBCrudPolicy:
-            TableName: !Ref SessionStore
-        - Statement:
-            - Sid: UsersTableKey
-              Effect: Allow
-              Action:
-                - kms:Decrypt
-                - kms:Encrypt
-                - kms:GenerateDataKey*
-                - kms:ReEncrypt*
-                - kms:DescribeKey
-              Resource: !GetAtt UsersTableKey.Arn
-              Condition:
-                StringLike:
-                  kms:ViaService: dynamodb.*.amazonaws.com
-      Events:
-        ApiEvent:
+        YnabGetCashFlow:
           Type: Api
           Properties:
             RestApiId: !Ref Api
             Path: /ynab/budgets/{budget_id}/cash-flow
             Method: GET
+
 
   UsersTableKey:
     Type: AWS::KMS::Key
@@ -1218,7 +542,8 @@ Resources:
       LogGroupName: !Sub /wealth-for-ynab/${Environment}/functions
       RetentionInDays: 30
 
-  # Lambda invocations, errors and durations, cold starts, Users table capacity and unique users.
+  # Lambda invocations, errors and durations, cold starts, Users table capacity, unique users, requests and time
+  # per route (one Lambda serves every route, so per-route numbers come from the trace spans), and memory used.
   # Built from AWS metrics Lambda and DynamoDB publish anyway plus Logs Insights queries over FunctionLogs,
   # so it adds no custom metrics. Unique users counts the hashed ids logged by the session middleware.
   Dashboard:
@@ -1468,6 +793,32 @@ Resources:
                 "region": "${AWS::Region}",
                 "view": "table",
                 "query": "SOURCE 'aws/spans' | filter `resource.attributes.service.name` = \"wealth-for-ynab-${Environment}\" and ispresent(`attributes.app.user_hash`)\n| stats count_distinct(`attributes.app.user_hash`) as uniqueUsers, count(*) as signedInRequests"
+              }
+            },
+            {
+              "type": "log",
+              "x": 0,
+              "y": 26,
+              "width": 16,
+              "height": 8,
+              "properties": {
+                "title": "Requests and time by route (traced)",
+                "region": "${AWS::Region}",
+                "view": "table",
+                "query": "SOURCE 'aws/spans' | filter `resource.attributes.service.name` = \"wealth-for-ynab-${Environment}\" and ispresent(`attributes.http.route`)\n| stats count(*) as requests, round(avg(durationNano) / 1000000) as avgMs, round(pct(durationNano, 95) / 1000000) as p95Ms, round(max(durationNano) / 1000000) as maxMs by `attributes.http.request.method`, `attributes.http.route`\n| sort requests desc"
+              }
+            },
+            {
+              "type": "log",
+              "x": 16,
+              "y": 26,
+              "width": 8,
+              "height": 8,
+              "properties": {
+                "title": "Memory used per hour (MB, of the memory set)",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "query": "SOURCE '${FunctionLogs}' | filter type = \"platform.report\"\n| stats max(record.metrics.maxMemoryUsedMB) as maxUsedMB, avg(record.metrics.maxMemoryUsedMB) as avgUsedMB, max(record.metrics.memorySizeMB) as memorySetMB by bin(1h)"
               }
             }
           ]
