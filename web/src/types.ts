@@ -170,6 +170,21 @@ export interface RoomSettings {
   fhsa: FhsaStart | null;
   /** What the contribution optimizer was last given, so it opens the same way next time. */
   optimizer?: OptimizerSettings | null;
+  /** The tax estimate's inputs. */
+  tax?: TaxSettings | null;
+}
+
+/**
+ * The tax estimate's inputs: a province, and amounts by tax year ("2026") typed in over the figures it starts
+ * from (YNAB take-home, RRSP and FHSA contributions).
+ */
+export interface TaxSettings {
+  province: Province | null;
+  employment: Record<string, number>;
+  other: Record<string, number>;
+  rrsp: Record<string, number>;
+  fhsa: Record<string, number>;
+  withheld: Record<string, number>;
 }
 
 /** The contribution optimizer's inputs. Amounts left null fall back to figures from YNAB. */

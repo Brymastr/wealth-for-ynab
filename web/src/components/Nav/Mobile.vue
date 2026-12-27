@@ -16,12 +16,9 @@
       </div>
     </div>
 
-    <!-- links: eight don't fit one row on a 360px phone, so they take two rows of four (three rows of three with
-         the retirement planner); tablets fit one row -->
-    <div
-      class="links grid gap-1 px-2 pb-2"
-      :class="features.planner ? 'grid-cols-3 sm:grid-cols-9' : 'grid-cols-4 sm:grid-cols-8'"
-    >
+    <!-- links: eight don't fit one row on a 360px phone, so they take two rows of four (three of three with nine,
+         two of five with ten); tablets fit one row -->
+    <div class="links grid gap-1 px-2 pb-2" :class="linkColumns">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
       <NavItem @clicked="goToNetWorth" :selected="netWorthSelected">Net Worth</NavItem>
@@ -30,6 +27,7 @@
       <NavItem @clicked="goToForecast" :selected="forecastSelected">Forecast</NavItem>
       <NavItem @clicked="goToGains" :selected="gainsSelected">Gains</NavItem>
       <NavItem @clicked="goToStats" :selected="statsSelected">Stats</NavItem>
+      <NavItem v-if="features.tax" @clicked="goToTax" :selected="taxSelected">Tax</NavItem>
       <NavItem v-if="features.planner" @clicked="goToRetirement" :selected="retirementSelected"
         >Retire</NavItem
       >
@@ -63,11 +61,21 @@ const {
   goToForecast,
   goToStats,
   goToRetirement,
+  goToTax,
   logout,
   toggleMobileNav,
 } = useNav();
 const route = useRoute();
 
+const taxSelected = computed(() => navPage.value === null && route.name === 'Tax');
+// Tailwind needs whole class names, so each count has its own
+const linkCount = 8 + (features.planner ? 1 : 0) + (features.tax ? 1 : 0);
+const linkColumns =
+  linkCount === 10
+    ? 'grid-cols-5 sm:grid-cols-10'
+    : linkCount === 9
+      ? 'grid-cols-3 sm:grid-cols-9'
+      : 'grid-cols-4 sm:grid-cols-8';
 const retirementSelected = computed(() => navPage.value === null && route.name === 'Retirement');
 const settingsSelected = computed(() => navPage.value === 'settings');
 const budgetsSelected = computed(() => navPage.value === 'budgets');

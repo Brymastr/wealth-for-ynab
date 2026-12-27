@@ -13,7 +13,7 @@ sign-in, not their YNAB id):
 | `Session` | Session token, start and expiry | sign-in |
 | `YNAB` | YNAB user id, access and refresh tokens, expiry | sign-in, token refresh |
 | `Info` | First and last sign-in dates | sign-in |
-| `RoomSettings#<plan>` | Contribution room account types and starting figures | Contribution room page |
+| `RoomSettings#<plan>` | Contribution room account types and starting figures, the optimizer's inputs, and the tax estimate's province and typed-in amounts by year | Contribution room and Tax pages |
 | `StatsSettings#<plan>` | Stats account groups and debt terms | Stats page |
 | `PlannerSettings#<plan>` | Retirement planner birth year, ages, assumptions, any figures typed over YNAB's, what-if scenarios | Retirement page (off in prod) |
 | `Acb` | Capital gains trades | Capital gains page |
