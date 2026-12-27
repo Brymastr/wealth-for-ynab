@@ -20,6 +20,7 @@
       <NavItem v-if="!hideLeftSide" @clicked="goToGains" :selected="gainsSelected"
         ><span class="hidden xl:inline">Capital </span>Gains</NavItem
       >
+      <NavItem v-if="!hideLeftSide && features.tax" @clicked="goToTax" :selected="taxSelected">Tax</NavItem>
       <NavItem v-if="!hideLeftSide" @clicked="goToStats" :selected="statsSelected">Stats</NavItem>
       <NavItem v-if="!hideLeftSide" @clicked="goToForecast" :selected="forecastSelected">Forecast</NavItem>
       <NavItem
@@ -64,6 +65,7 @@ const {
   goToStats,
   goToForecast,
   goToRetirement,
+  goToTax,
   goToAsk,
   logout,
 } = useNav();
@@ -81,6 +83,7 @@ const gainsSelected = computed(() => navPage.value === null && route.name === 'C
 const statsSelected = computed(() => navPage.value === null && route.name === 'Stats');
 const forecastSelected = computed(() => navPage.value === null && route.name === 'Forecast');
 const askSelected = computed(() => navPage.value === null && route.name === 'Ask');
+const taxSelected = computed(() => navPage.value === null && route.name === 'Tax');
 const retirementSelected = computed(() => navPage.value === null && route.name === 'Retirement');
 </script>
 

@@ -83,6 +83,12 @@ function goToStats() {
   router.push({ name: 'Stats' });
 }
 
+function goToTax() {
+  navPage.value = null;
+  closeNav();
+  router.push({ name: 'Tax' });
+}
+
 function goToRetirement() {
   navPage.value = null;
   closeNav();
@@ -112,6 +118,7 @@ export default function useNav() {
     goToGains,
     goToForecast,
     goToStats,
+    goToTax,
     goToRetirement,
     goToAsk,
     firstUse,

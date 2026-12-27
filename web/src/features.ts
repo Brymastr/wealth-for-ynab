@@ -12,4 +12,6 @@ export const features = {
   questrade: on(import.meta.env.VITE_APP_FEATURE_QUESTRADE),
   /** The retirement planner, a Pro feature: off in prod until paid plans exist. */
   planner: on(import.meta.env.VITE_APP_FEATURE_PLANNER),
+  /** The tax estimate page: browser-only, so it adds nothing to run. Off in prod until it's released. */
+  tax: on(import.meta.env.VITE_APP_FEATURE_TAX),
 } as const;

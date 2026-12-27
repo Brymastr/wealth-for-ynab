@@ -7,4 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_APP_FEATURE_ASK?: string;
   /** "true" turns on Questrade sync on the Capital Gains page. Set for dev and local runs, off in prod. */
   readonly VITE_APP_FEATURE_QUESTRADE?: string;
+  /** "true" turns on the tax estimate page. Set for dev and local runs, off in prod until it's released. */
+  readonly VITE_APP_FEATURE_TAX?: string;
 }
