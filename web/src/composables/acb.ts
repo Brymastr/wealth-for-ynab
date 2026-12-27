@@ -42,6 +42,18 @@ function browserCopy(key: string): BrowserCopy | null {
   }
 }
 
+/** Forgets the capital gains trades kept in this browser (each backend's copy) and on the page. */
+export function forgetAcb() {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const key = localStorage.key(i);
+    if (key?.startsWith(`${STORAGE_KEY}:`)) localStorage.removeItem(key);
+  }
+  transactions.value = [];
+  names.value = {};
+  loadedFor.value = null;
+  saveFailed.value = false;
+}
+
 export default function useAcb() {
   const { activeBackendType } = useBackend();
   const { getToken } = useSession();

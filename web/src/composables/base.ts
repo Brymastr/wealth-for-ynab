@@ -21,6 +21,12 @@ function getModule<T>(x: string) {
   return y;
 }
 
+/** Forgets everything kept under this app's key, in memory and in the browser. */
+function forget() {
+  state = {};
+  localStorage.removeItem(namespace);
+}
+
 export default function useComposition() {
-  return { persist, hydrate, getModule };
+  return { persist, hydrate, getModule, forget };
 }

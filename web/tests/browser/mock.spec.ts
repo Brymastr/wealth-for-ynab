@@ -343,3 +343,20 @@ test('cash flow forecast on a phone', async ({ page }) => {
     .toBeLessThanOrEqual(0);
   await forecastScreenshot(page, 'mock-forecast-phone');
 });
+
+test('deleting data on mock data only clears the browser and leaves the sample session', async ({ page }) => {
+  const outside = onlyLocalRequests(page);
+  await openMock(page);
+  await page.goto('/app/delete-data');
+  await expect(page.getByText("You're looking at sample data")).toBeVisible();
+  // the mock build has Questrade and Ask on, so the list names them
+  await expect(page.getByTestId('delete-list')).toContainText('Questrade');
+  await expect(page.getByTestId('delete-list')).toContainText('questions');
+  await screenshot(page, 'mock-delete-page');
+
+  await page.getByTestId('delete-confirm').fill('delete');
+  await page.getByTestId('delete-submit').click();
+  await expect(page.getByRole('heading', { name: 'Your data is deleted' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('wealthforynab'))).toBeNull();
+  expect(outside, 'requests outside the app').toEqual([]);
+});

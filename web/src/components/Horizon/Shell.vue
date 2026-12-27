@@ -7,7 +7,7 @@
     </template>
 
     <main class="main">
-      <section v-if="!hasPlan" class="first" aria-labelledby="first-title">
+      <section v-if="!hasPlan && !planless" class="first" aria-labelledby="first-title">
         <h1 id="first-title">Pick a plan</h1>
         <p>Choose which of your YNAB plans to look at. You can switch any time from the plan name.</p>
         <div class="card"><PlanList /></div>
@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { RouterView } from 'vue-router';
+import { RouterView, useRoute } from 'vue-router';
 import useBackend from '@/composables/backend';
 import Rail from './Rail.vue';
 import PhoneBar from './PhoneBar.vue';
@@ -34,6 +34,10 @@ import PlanList from './PlanList.vue';
 // a top bar and bottom tabs below that.
 const { activeBackend } = useBackend();
 const hasPlan = computed(() => activeBackend.value.isThereASelectedBudget.value);
+// Pages that work without a plan: deleting your data shouldn't make you pick one first, and its done message
+// shows after the plans are gone.
+const route = useRoute();
+const planless = computed(() => route.name === 'Delete Data');
 
 const width = ref(window.innerWidth);
 const desktop = computed(() => width.value >= 1024);

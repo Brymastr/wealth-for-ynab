@@ -41,6 +41,7 @@ image_repositories = [
   "YnabGetQuestrade=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-questrade",
   "YnabPutQuestrade=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/put-questrade",
   "YnabDeleteQuestrade=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/delete-questrade",
+  "YnabDeleteUserData=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/delete-user-data",
   "YnabGetQuestradeActivities=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/dev/ynab/get-questrade-activities"
 ]
 
@@ -88,5 +89,6 @@ image_repositories = [
   "YnabGetQuestrade=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-questrade",
   "YnabPutQuestrade=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/put-questrade",
   "YnabDeleteQuestrade=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/delete-questrade",
+  "YnabDeleteUserData=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/delete-user-data",
   "YnabGetQuestradeActivities=241743836035.dkr.ecr.us-east-1.amazonaws.com/wealth/prod/ynab/get-questrade-activities"
 ]
