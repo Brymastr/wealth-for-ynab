@@ -41,8 +41,8 @@ jobs:
               cp shots/* "$GITHUB_WORKSPACE/out/" || true
             )
           }
-          npx --yes playwright@1.66.1 screenshot --viewport-size=1100,900 --full-page --wait-for-timeout=1500 "file://$GITHUB_WORKSPACE/.github/shots/logos/preview.html" out/skill-preview.png
-          npx --yes playwright@1.66.1 screenshot --viewport-size=1200,420 --wait-for-timeout=800 "file://$GITHUB_WORKSPACE/.github/shots/logos/sheet.html" out/skill-sheet.png
+          shoot v4-before 5c24371097f94bbdf4f3bb5b60066bc3e5de0c67
+          shoot v4-after origin/landing-canada
           ls out
 
       - name: Commit screenshots
