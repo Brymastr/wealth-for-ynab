@@ -176,6 +176,84 @@ test('contribution room on a phone', async ({ page }) => {
   await screenshot(page, 'mock-room-phone');
 });
 
+// Contribution optimizer, on the Room page. The sample household's inputs are BC, $125,000 of income, $45,000 to
+// save and $60,000 in retirement, as a first-time home buyer. For 2027 that's $12,000 to the FHSA (its room),
+// $12,272 to the RRSP (down to $100,728, where the rate falls to the 28.2% of retirement) and the rest, $20,728,
+// to the TFSA.
+test('contribution optimizer suggests a split and monthly targets', async ({ page }) => {
+  await openMock(page);
+  await openRoom(page);
+
+  const optimizer = page.getByTestId('optimizer');
+  await expect(optimizer.getByTestId('optimizer-fhsa').getByTestId('optimizer-amount')).toHaveText('$12,000');
+  await expect(optimizer.getByTestId('optimizer-rrsp').getByTestId('optimizer-amount')).toHaveText('$12,272');
+  await expect(optimizer.getByTestId('optimizer-tfsa').getByTestId('optimizer-amount')).toHaveText('$20,728');
+  await expect(optimizer.getByTestId('optimizer-taxable')).toHaveCount(0);
+  await expect(optimizer.getByTestId('optimizer-rrsp').getByTestId('optimizer-monthly')).toContainText(
+    '$1,023/month',
+  );
+  await expect(optimizer.getByTestId('optimizer-tfsa').getByTestId('optimizer-monthly')).toContainText(
+    '× 12',
+  );
+  await expect(optimizer.getByTestId('optimizer-refund')).toContainText('$8,129');
+  await expect(optimizer.getByTestId('optimizer-refund')).toContainText('from 38.3% to 28.2%');
+  await expect(optimizer.getByTestId('optimizer-disclaimer')).toContainText('not tax advice');
+  await optimizer.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await optimizer.screenshot({ path: 'tests/browser/screenshots/mock-optimizer.png' });
+  await screenshot(page, 'mock-room-with-optimizer');
+
+  // a retirement income taxed as high as today's: no RRSP deduction, the TFSA fills first
+  await optimizer.getByLabel('Retirement income').fill('$130,000');
+  await optimizer.getByLabel('Retirement income').press('Enter');
+  await optimizer.getByLabel('Retirement income').blur();
+  await expect(optimizer.getByTestId('optimizer-tfsa').getByTestId('optimizer-amount')).toHaveText('$27,400');
+  await expect(optimizer.getByTestId('optimizer-rrsp').getByTestId('optimizer-amount')).toHaveText('$5,600');
+  await expect(optimizer.getByTestId('optimizer-rrsp')).toContainText('save the deduction');
+
+  // the rest of this year: one month left for the TFSA and FHSA, three for the RRSP
+  await page.getByTestId('optimizer-year-current').click();
+  await expect(optimizer.getByTestId('optimizer-tfsa').getByTestId('optimizer-monthly')).toContainText('× 1');
+  await optimizer.screenshot({ path: 'tests/browser/screenshots/mock-optimizer-this-year.png' });
+});
+
+test('contribution optimizer asks for what it needs on a new plan', async ({ page }) => {
+  await openMock(page);
+  const nav = page.locator('nav');
+  await nav.getByText('Budgets', { exact: true }).click();
+  await page.getByText('Sample Starter Plan').click();
+  await page.getByText('Go!').click();
+  await netWorthLoaded(page);
+  await openRoom(page);
+
+  const optimizer = page.getByTestId('optimizer');
+  await expect(optimizer.getByTestId('optimizer-missing')).toContainText('Add your province');
+  await optimizer.getByLabel('Province or territory').selectOption('ON');
+  await optimizer.getByLabel('2027 income').fill('80000');
+  await optimizer.getByLabel('2027 income').blur();
+  await optimizer.getByLabel('Savings for 2027').fill('$10,000');
+  await optimizer.getByLabel('Savings for 2027').blur();
+  // no figures yet, so one year's new room: Ontario at $80,000 deducts in the RRSP (29.65%) against 19.05% in
+  // retirement on the default $48,000, so all $10,000 goes there
+  await expect(optimizer.getByTestId('optimizer-rrsp').getByTestId('optimizer-amount')).toHaveText('$10,000');
+  await expect(optimizer).toContainText('There are no figures for your TFSA');
+  await optimizer.screenshot({ path: 'tests/browser/screenshots/mock-optimizer-new-plan.png' });
+});
+
+test('contribution optimizer on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openMock(page);
+  const nav = page.locator('nav');
+  await nav.locator('.nav-top').click();
+  await nav.getByText('Room', { exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/room$/);
+  const optimizer = page.getByTestId('optimizer');
+  await expect(optimizer.getByTestId('optimizer-fhsa')).toBeVisible({ timeout: 15_000 });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await screenshot(page, 'mock-optimizer-phone');
+});
+
 // Capital gains (adjusted cost base). The sample has an employer's shares from RSU vests and ESPP purchases in
 // US dollars, with rates of their own, so the page asks nothing of the Bank of Canada in mock mode.
 async function openGains(page: Page) {

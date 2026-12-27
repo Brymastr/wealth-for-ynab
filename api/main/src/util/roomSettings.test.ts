@@ -15,6 +15,29 @@ describe('parseRoomSettings', () => {
       tfsa: { year: 2026, room: 7000.46 },
       rrsp: { year: 2025, limit: 21400, earnedIncome: { '2025': 104000 }, pensionAdjustment: {} },
       fhsa: { year: 2024, room: 8000, contributedBefore: 0 },
+      optimizer: null,
+    });
+  });
+
+  test('keeps the optimizer inputs', () => {
+    const optimizer = {
+      province: 'BC',
+      year: 'next',
+      income: 120000,
+      savings: null as number | null,
+      retirementIncome: 60000,
+      firstHome: false,
+      soon: 2500,
+      extra: 'dropped',
+    };
+    expect(parseRoomSettings({ accountTypes: {}, optimizer }).optimizer).toStrictEqual({
+      province: 'BC',
+      year: 'next',
+      income: 120000,
+      savings: null,
+      retirementIncome: 60000,
+      firstHome: false,
+      soon: 2500,
     });
   });
 
@@ -24,6 +47,7 @@ describe('parseRoomSettings', () => {
       tfsa: null,
       rrsp: null,
       fhsa: null,
+      optimizer: null,
     });
   });
 
@@ -35,6 +59,9 @@ describe('parseRoomSettings', () => {
     ['a text amount', { tfsa: { year: 2026, room: '7000' } }],
     ['a year that is not a year', { tfsa: { year: 26, room: 7000 } }],
     ['earned income for a non-year', { rrsp: { year: 2025, limit: 1, earnedIncome: { abc: 1 } } }],
+    ['an optimizer province without brackets', { optimizer: { province: 'QC', year: 'next', firstHome: false } }],
+    ['an optimizer year that is not current or next', { optimizer: { province: 'BC', year: 2027, firstHome: false } }],
+    ['a negative optimizer amount', { optimizer: { province: 'BC', year: 'next', firstHome: false, income: -1 } }],
     [
       'too many accounts',
       { accountTypes: Object.fromEntries(Array.from({ length: 201 }, (_, i) => [`a${i}`, 'tfsa'])) },
