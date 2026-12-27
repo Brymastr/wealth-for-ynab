@@ -1,6 +1,7 @@
 import SessionDatastore from 'datastore/Session';
 import QuestradeConnectionDatastore, { QuestradeConnection } from 'datastore/QuestradeConnection';
 import { QuestradeAuthError, refresh } from './questrade';
+import { recordError } from './telemetry/span';
 
 const sessions = new SessionDatastore();
 export const connections = new QuestradeConnectionDatastore();
@@ -14,10 +15,17 @@ export async function userFor(sessionToken: string): Promise<string> {
 /** Errors from Questrade as API responses: a refused token means the user has to connect again. */
 export function questradeError(error: unknown): never {
   if (error instanceof QuestradeAuthError) {
-    throw { code: 409, message: 'Questrade refused the token. Make a new one in its App Hub and connect again.' };
+    throw {
+      code: 409,
+      message: 'Questrade refused the token. Make a new one in its App Hub and connect again.',
+    };
   }
   if (typeof error === 'object' && error !== null && 'code' in error) throw error;
-  console.error(error);
+  // never the error itself: an HTTP error carries the request, with the user's Questrade token in its headers
+  recordError('questrade-error', {
+    type: (error as Error)?.name,
+    status: (error as { response?: { status?: number } })?.response?.status,
+  });
   throw { code: 502, message: "Questrade didn't answer. Try again in a minute." };
 }
 
