@@ -53,7 +53,7 @@ export async function openHorizon(page: Page) {
   await page.goto('/app');
   await expect(page.getByRole('heading', { name: 'Pick a plan' })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('option', { name: /Sample Household Plan/ }).click();
-  await expect(page.getByTestId('date-range')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('range-bar')).toBeVisible({ timeout: 15_000 });
 }
 
 export async function screenshot(
