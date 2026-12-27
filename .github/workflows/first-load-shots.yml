@@ -1,0 +1,52 @@
+name: First load screenshots and timing (temporary)
+
+# Throwaway: before and after screenshots and load timings for the first-load PR, committed to this branch.
+on:
+  push:
+    branches:
+      - first-load-shots
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Screenshots and timing
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p out
+          npx --yes playwright@1.66.1 install --with-deps chromium
+          shoot() {
+            name=$1; ref=$2
+            git worktree add --detach "../$name" "$ref"
+            (
+              cd "../$name/web"
+              npm ci
+              npm run build 2>&1 | grep -E '\.js|\.css' > "$GITHUB_WORKSPACE/out/$name-build.txt" || true
+              npm run build:mock
+              cp "$GITHUB_WORKSPACE/.github/shots/first-load.spec.ts" tests/browser/zz-first-load.spec.ts
+              SHOT_REF=$name npx playwright test zz-first-load --project=prod --workers=1 || true
+              cp shots/* "$GITHUB_WORKSPACE/out/" || true
+            )
+          }
+          shoot before ${BEFORE_REF:-0a3e0dc}
+          shoot after origin/first-load
+          ls out
+
+      - name: Commit screenshots
+        run: |
+          git add out
+          git commit -m "First load screenshots and timing"
+          git push
