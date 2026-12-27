@@ -11,7 +11,6 @@ const pages = [
   { label: 'Capital gains', url: /\/app\/gains$/ },
   { label: 'Contribution room', url: /\/app\/room$/ },
   { label: 'Stats', url: /\/app\/stats/ },
-  { label: 'Ask', url: /\/app\/ask$/ },
   { label: 'Net worth', url: /\/app$/ },
 ];
 
@@ -33,6 +32,16 @@ test('every rail link opens its page and lights up', async ({ page }) => {
     await expect(link).toHaveAttribute('aria-current', 'page');
   }
   await screenshot(page, 'horizon-rail', { fullPage: false });
+});
+
+// Ask is switched off in the production build (src/features.ts), so neither menu offers it
+test('Horizon has no Ask link in the production build', async ({ page }) => {
+  await openHorizon(page);
+  await expect(rail(page).getByRole('link', { name: 'Ask', exact: true })).toHaveCount(0);
+  await page.setViewportSize(phone);
+  const tabs = page.getByRole('navigation', { name: 'Pages' });
+  await expect(tabs.getByRole('link', { name: 'Stats' })).toBeVisible();
+  await expect(tabs.getByRole('link', { name: 'Ask', exact: true })).toHaveCount(0);
 });
 
 test('the plan popover switches plans and closes', async ({ page }) => {
