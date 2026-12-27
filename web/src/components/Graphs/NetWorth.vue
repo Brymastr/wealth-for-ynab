@@ -1,5 +1,5 @@
 <template>
-  <Card>
+  <Card @pointerleave="letGo">
     <LineGraph
       chart-id="monthly-net-worth-graph"
       class="cursor-pointer"
@@ -87,19 +87,19 @@ function projectedItem(index: number): WorthDate {
   };
 }
 
-function onHover(event: ChartEvent, elements: ActiveElement[]) {
-  // Horizon: letting go (the pointer leaves, or a finger lifts, which Chart.js reports as mouseup) goes back to the
-  // latest month
-  if (horizon && (event.type === 'mouseout' || event.type === 'mouseup')) {
-    const latest = props.netWorth.length - 1;
-    emit('hovering', false);
-    if (selectedDateIndex.value !== latest) {
-      selectedDateIndex.value = latest;
-      dateHighlighted(Object.assign({}, props.netWorth[latest]), latest);
-    }
-    return;
+// Horizon: letting go (the pointer leaves the chart's card, or a finger lifts) goes back to the latest month.
+// Chart.js only reports hovers inside the plot, so this listens on the card itself.
+function letGo() {
+  if (!horizon) return;
+  const latest = props.netWorth.length - 1;
+  emit('hovering', false);
+  if (selectedDateIndex.value !== latest) {
+    selectedDateIndex.value = latest;
+    dateHighlighted(Object.assign({}, props.netWorth[latest]), latest);
   }
+}
 
+function onHover(_event: ChartEvent, elements: ActiveElement[]) {
   if (elements.length === 0) return;
   if (horizon) emit('hovering', true);
 
