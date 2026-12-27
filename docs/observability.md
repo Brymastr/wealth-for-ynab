@@ -19,7 +19,16 @@ Everything stays in AWS: traces in X-Ray (through CloudWatch Transaction Search)
 - Lambda invocations, errors, and average and p95 duration per function, from the metrics Lambda publishes anyway.
 - Cold starts per hour, and cold starts with average and max init time per function, from Lambda's own report lines in the logs.
 - Users table consumed RCU (table, SessionIndex, AuthIndex) and WCU.
-- Unique users per day and in the chosen time range. The session middleware logs `wfy.user <hash>` on each signed-in request: a one-way SHA-256 of the YNAB user id, never the id itself.
+- Sign-ins per day, and sign-ins in the chosen time range split into first-time and returning. The sign-in function logs `{"event":"sign-in","firstTime":...}` and nothing about who. There's no unique-user count: that would need a per-user id in the logs (see Logging rule).
+
+## Logging rule
+
+Nothing in the logs or traces may tie a line to a user: no user ids or hashes of them, no session or OAuth tokens, no YNAB plan, account or payee ids, no emails, names or amounts. Then the Users table is the only place user data lives, and deleting a user's records there deletes everything.
+
+- The API logs only through `api/main/src/util/log.ts` (`logEvent`, `logError`): an event name plus counts, statuses and short scrubbed strings. It drops text under keys like `userId`, `token` or `budgetId`, numbers under keys like `amount`, and anything that looks like an id, token, email or query string.
+- `util/log.test.ts` fails the build if any other file calls `console`, or if the telemetry code names a user, session or plan.
+- Traces keep route templates (`/ynab/budgets/{budgetId}/income`) and redacted outgoing URLs, never real paths or query strings.
+- Tokens never travel in URLs: the session check reads a header, and sign-in hands the session to the web app in the URL fragment, which browsers don't send to servers.
 
 ## Logs
 

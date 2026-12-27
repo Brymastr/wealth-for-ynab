@@ -124,7 +124,7 @@ Resources:
           Type: Api
           Properties:
             RestApiId: !Ref Api
-            Path: /auth/verify/{sessionToken}
+            Path: /auth/verify
             Method: POST
 
   # YNAB
@@ -1531,10 +1531,10 @@ Resources:
               "width": 8,
               "height": 6,
               "properties": {
-                "title": "Unique users per day",
+                "title": "Sign-ins per day",
                 "region": "${AWS::Region}",
                 "view": "bar",
-                "query": "SOURCE '${FunctionLogs}' | filter message like /^wfy\\.user /\n| parse message \"wfy.user *\" as user\n| stats count_distinct(user) as uniqueUsers by bin(1d)"
+                "query": "SOURCE '${FunctionLogs}' | filter message like /\"event\":\"sign-in\"/\n| stats count(*) as signIns by bin(1d)"
               }
             },
             {
@@ -1544,10 +1544,10 @@ Resources:
               "width": 4,
               "height": 6,
               "properties": {
-                "title": "Unique users and requests in this time range",
+                "title": "Sign-ins in this time range, first-time or returning",
                 "region": "${AWS::Region}",
                 "view": "table",
-                "query": "SOURCE '${FunctionLogs}' | filter message like /^wfy\\.user /\n| parse message \"wfy.user *\" as user\n| stats count_distinct(user) as uniqueUsers, count(*) as signedInRequests"
+                "query": "SOURCE '${FunctionLogs}' | filter message like /\"event\":\"sign-in\"/\n| parse message /\"firstTime\":(?<firstTime>true|false)/\n| stats count(*) as signIns by firstTime"
               }
             }
           ]

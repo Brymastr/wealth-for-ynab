@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { CPI_URL, Cpi, parseValetCpi } from './stats';
+import { logError } from './log';
 
 /** CPI comes out once a month, so one copy per Lambda container for half a day is plenty. */
 const CACHE_MS = 12 * 60 * 60 * 1000;
@@ -17,7 +18,7 @@ export async function getCpi(now = Date.now()): Promise<Cpi | null> {
     if (cpi) cached = { at: now, cpi };
     return cpi ?? cached?.cpi ?? null;
   } catch (e) {
-    console.warn('Could not load CPI from the Bank of Canada', e instanceof Error ? e.message : e);
+    logError('cpi-unavailable', { message: e instanceof Error ? e.message : 'unknown' });
     return cached?.cpi ?? null;
   }
 }

@@ -23,6 +23,7 @@ import requireFeature from 'middleware/feature';
 import sessionMiddleware from 'middleware/sessionToken';
 import parameterMiddleware, { Result as ParametersResult } from 'middleware/parameters';
 import respond, { ApiResponse } from 'middleware/respond';
+import { logError, logEvent } from 'util/log';
 
 const environment = process.env.Environment ?? 'dev';
 // The Claude Console IDs of the federation rule this Lambda signs in with, plain strings in Parameter Store at
@@ -119,18 +120,15 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
     // Token counts for cost tracking, and whether Claude looked at the plan at all: an answer with no tool calls is
     // almost always a decline or an off-topic question, so a run of them shows misuse. No question, answer or plan
     // data goes in the logs.
-    console.log(
-      JSON.stringify({
-        event: 'ask',
-        model: result.model,
-        ...result.usage,
-        steps: result.steps.length,
-        noTools: result.steps.length === 0,
-        stopReason: result.stopReason,
-        transactions: transactions.length,
-        delta,
-      }),
-    );
+    logEvent('ask', {
+      model: result.model,
+      ...result.usage,
+      steps: result.steps.length,
+      noTools: result.steps.length === 0,
+      stopReason: result.stopReason,
+      transactions: transactions.length,
+      delta,
+    });
 
     return {
       body: {
@@ -147,7 +145,7 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
     // Console rule that doesn't match this role. The name says which, without any token in the log.
     const failure = signInFailure(error);
     if (failure) {
-      console.error(JSON.stringify({ event: 'ask-sign-in-error', ...failure }));
+      logError('ask-sign-in-error', { ...failure });
       throw notSetUp;
     }
     if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError)
@@ -157,7 +155,7 @@ async function main(input: ParametersResult): Promise<ApiResponse> {
     if (error instanceof Anthropic.APIConnectionTimeoutError)
       throw { code: 504, message: 'That question took too long. Try a narrower one.' };
     if (error instanceof Anthropic.APIError) {
-      console.error(JSON.stringify({ event: 'ask-error', status: error.status, type: error.name }));
+      logError('ask-error', { status: error.status, type: error.name });
       throw { code: 502, message: "Claude couldn't answer just now. Try again in a minute." };
     }
     throw error;

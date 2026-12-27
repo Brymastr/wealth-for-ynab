@@ -152,7 +152,7 @@ export function withTelemetry<E, R>(functionName: string, handler: Handler<E, R>
 
     const apiEvent = event as unknown as Partial<APIGatewayProxyEvent>;
     const isApi = typeof apiEvent?.httpMethod === 'string' && typeof apiEvent?.resource === 'string';
-    // the route template (/auth/verify/{sessionToken}), never the real path, which can hold tokens
+    // the route template (/ynab/budgets/{budgetId}/income), never the real path, which holds the plan's id
     const name = isApi ? `${apiEvent.httpMethod} ${apiEvent.resource}` : functionName;
 
     const tracer = provider.getTracer(TRACER_NAME);

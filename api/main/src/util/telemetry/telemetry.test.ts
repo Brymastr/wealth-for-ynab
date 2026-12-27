@@ -3,7 +3,6 @@ import { InMemorySpanExporter, ReadableSpan } from '@opentelemetry/sdk-trace-bas
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 import { clientSpanName, headerValue, redactPath, redactUrl } from './redact';
 import { daemonEndpoint, encodeSpans, XrayUdpSpanExporter } from './xrayUdpExporter';
-import { hashUserId } from './users';
 import { resetTelemetryForTests, setupTelemetry, withTelemetry } from '.';
 import type { Context } from 'aws-lambda';
 
@@ -34,15 +33,6 @@ describe('redact', () => {
     expect(headerValue(['content-type', 'x', 'x-amz-target', 'A.C'], 'x-amz-target')).toBe('A.C');
     expect(headerValue('host: a\r\nx-amz-target: A.D\r\n', 'x-amz-target')).toBe('A.D');
     expect(headerValue(undefined, 'x-amz-target')).toBeUndefined();
-  });
-});
-
-describe('users', () => {
-  it('hashes user ids one way, the same way every time', () => {
-    const hash = hashUserId('12345678-aaaa-bbbb-cccc-1234567890ab');
-    expect(hash).toMatch(/^[0-9a-f]{16}$/);
-    expect(hash).toBe(hashUserId('12345678-aaaa-bbbb-cccc-1234567890ab'));
-    expect(hash).not.toContain('12345678');
   });
 });
 
