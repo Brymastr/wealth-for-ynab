@@ -43,8 +43,10 @@ onBeforeUnmount(() => window.removeEventListener('resize', onResize));
 </script>
 
 <style scoped>
+/* pages keep their own centred container; this keeps a gutter between it, the rail and the window edge */
 .desktop .main {
-  padding-left: var(--hz-rail);
+  padding-left: calc(var(--hz-rail) + 32px);
+  padding-right: 32px;
 }
 .phone .main {
   padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
