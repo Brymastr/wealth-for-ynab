@@ -6,6 +6,7 @@ import Main from '../views/Main.vue';
 import useSession from '../composables/session';
 import useBackend from '@/composables/backend';
 import { BackendType } from '@/composables/types';
+import { features } from '@/features';
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -73,11 +74,16 @@ const routes: Array<RouteRecordRaw> = [
         name: 'Forecast',
         component: () => import('../views/CashFlow.vue'),
       },
-      {
-        path: '/app/ask',
-        name: 'Ask',
-        component: () => import('../views/Ask.vue'),
-      },
+      // Ask your money: only in builds with the Ask feature on (off in prod)
+      ...(features.ask
+        ? [
+            {
+              path: '/app/ask',
+              name: 'Ask',
+              component: () => import('../views/Ask.vue'),
+            } satisfies RouteRecordRaw,
+          ]
+        : []),
     ],
   },
 ];

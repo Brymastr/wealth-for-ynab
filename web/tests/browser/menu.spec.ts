@@ -13,7 +13,6 @@ const pageLinks: Link[] = [
   { name: /Gains$/, url: /\/app\/gains$/ },
   { name: /^Stats$/, url: /\/app\/stats/ },
   { name: /^Forecast$/, url: /\/app\/forecast$/ },
-  { name: /^Ask$/, url: /\/app\/ask$/ },
   { name: /^Net Worth$/, url: /\/app$/ },
 ];
 

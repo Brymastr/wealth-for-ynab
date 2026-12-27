@@ -6,6 +6,7 @@ import GainsIcon from '~icons/ri/receipt-line';
 import RoomIcon from '~icons/ri/stack-line';
 import StatsIcon from '~icons/ri/bar-chart-2-line';
 import AskIcon from '~icons/ri/chat-3-line';
+import { features } from '@/features';
 
 /** A page of the app, by its route name. */
 export interface PageLink {
@@ -22,13 +23,16 @@ export const room: PageLink = { name: 'Contribution Room', label: 'Contribution 
 export const stats: PageLink = { name: 'Stats', label: 'Stats', icon: StatsIcon };
 export const ask: PageLink = { name: 'Ask', label: 'Ask', icon: AskIcon };
 
-/** The desktop rail's groups, from docs/design/redesign.md. */
+/** The desktop rail's groups, from docs/design/redesign.md. Ask shows only in builds with it on (src/features.ts). */
 export const railGroups: { title: string; links: PageLink[] }[] = [
   { title: 'Overview', links: [netWorth, income, forecast] },
   { title: 'Investing', links: [gains, room] },
-  { title: 'Insights', links: [stats, ask] },
+  { title: 'Insights', links: features.ask ? [stats, ask] : [stats] },
 ];
 
-/** The phone's bottom tabs; the rest of the pages are in the More sheet. */
-export const phoneTabs: PageLink[] = [netWorth, income, forecast, ask];
-export const phoneMore: PageLink[] = [gains, room, stats];
+/**
+ * The phone's bottom tabs; the rest of the pages are in the More sheet. Without Ask (prod), Stats takes its tab,
+ * so there are still four.
+ */
+export const phoneTabs: PageLink[] = [netWorth, income, forecast, features.ask ? ask : stats];
+export const phoneMore: PageLink[] = features.ask ? [gains, room, stats] : [gains, room];
