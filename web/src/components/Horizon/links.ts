@@ -6,6 +6,7 @@ import GainsIcon from '~icons/ri/receipt-line';
 import RoomIcon from '~icons/ri/stack-line';
 import StatsIcon from '~icons/ri/bar-chart-2-line';
 import AskIcon from '~icons/ri/chat-3-line';
+import RetirementIcon from '~icons/ri/sun-line';
 import { features } from '@/features';
 
 /** A page of the app, by its route name. */
@@ -22,10 +23,14 @@ export const gains: PageLink = { name: 'Capital Gains', label: 'Capital gains', 
 export const room: PageLink = { name: 'Contribution Room', label: 'Contribution room', icon: RoomIcon };
 export const stats: PageLink = { name: 'Stats', label: 'Stats', icon: StatsIcon };
 export const ask: PageLink = { name: 'Ask', label: 'Ask', icon: AskIcon };
+export const retirement: PageLink = { name: 'Retirement', label: 'Retirement', icon: RetirementIcon };
 
 /** The desktop rail's groups, from docs/design/redesign.md. Ask shows only in builds with it on (src/features.ts). */
 export const railGroups: { title: string; links: PageLink[] }[] = [
-  { title: 'Overview', links: [netWorth, income, forecast] },
+  {
+    title: 'Overview',
+    links: features.planner ? [netWorth, income, forecast, retirement] : [netWorth, income, forecast],
+  },
   { title: 'Investing', links: [gains, room] },
   { title: 'Insights', links: features.ask ? [stats, ask] : [stats] },
 ];
@@ -35,4 +40,7 @@ export const railGroups: { title: string; links: PageLink[] }[] = [
  * so there are still four.
  */
 export const phoneTabs: PageLink[] = [netWorth, income, forecast, features.ask ? ask : stats];
-export const phoneMore: PageLink[] = features.ask ? [gains, room, stats] : [gains, room];
+export const phoneMore: PageLink[] = [
+  ...(features.ask ? [gains, room, stats] : [gains, room]),
+  ...(features.planner ? [retirement] : []),
+];

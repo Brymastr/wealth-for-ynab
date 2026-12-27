@@ -62,6 +62,7 @@ describe('UserDataDatastore', () => {
       'Info',
       'RoomSettings#plan-1',
       'StatsSettings#plan-1',
+      'PlannerSettings#plan-1',
       'Acb',
       'Questrade',
       'AskUsage#2026-12-27',
@@ -71,7 +72,7 @@ describe('UserDataDatastore', () => {
 
     const deleted = await new UserDataDatastore(table.client, noPause).deleteAll('me');
 
-    expect(deleted).toBe(9);
+    expect(deleted).toBe(10);
     expect(table.items.get('me')?.size).toBe(0);
     expect([...table.items.get('someone-else')!].sort()).toEqual(['Info', 'Session', 'YNAB']);
   });

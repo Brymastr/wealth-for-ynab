@@ -15,6 +15,7 @@ sign-in, not their YNAB id):
 | `Info` | First and last sign-in dates | sign-in |
 | `RoomSettings#<plan>` | Contribution room account types and starting figures | Contribution room page |
 | `StatsSettings#<plan>` | Stats account groups and debt terms | Stats page |
+| `PlannerSettings#<plan>` | Retirement planner birth year, ages, assumptions, any figures typed over YNAB's, what-if scenarios | Retirement page (off in prod) |
 | `Acb` | Capital gains trades | Capital gains page |
 | `Questrade` | Questrade tokens (KMS-encrypted per user) and account list | Questrade sync (off in prod) |
 | `AskUsage#<day or month>` | Question counts only, expire by themselves | Ask (off in prod) |
