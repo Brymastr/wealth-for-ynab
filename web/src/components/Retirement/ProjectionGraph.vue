@@ -31,6 +31,9 @@
         :plugins="[marker]"
       />
     </div>
+    <p v-if="clipped" class="px-1 pt-2 text-xs text-slate-500">
+      In later years the luckiest paths go past the top of the chart.
+    </p>
   </Card>
 </template>
 
@@ -117,18 +120,22 @@ const marker: Plugin = {
   },
 };
 
-// The top of the range grows without bound on lucky paths; the axis stops a little above the likely range and
-// the scenario lines, so the middle of the chart stays readable and the outer band runs off the top.
+// Lucky paths compound into the tens of millions over a long plan, which would squash the lines that matter. The
+// axis stops at a bit under twice the highest middle line (the plan's or a scenario's); the bands can run off
+// the top in later years, and a note under the chart says so.
 const yMax = computed(() => {
-  const highs = [
-    ...props.base.points.map(({ p75 }) => p75),
+  const middles = [
+    ...props.base.points.map(({ p50 }) => p50),
     ...props.compared.flatMap(({ result }) => result.points.map(({ p50 }) => p50)),
   ];
-  const top = Math.max(0, ...highs) * 1.2;
+  const top = Math.max(0, ...middles) * 1.8;
   if (top <= 0) return undefined;
-  const step = 10 ** Math.floor(Math.log10(top));
+  const step = 10 ** Math.floor(Math.log10(top)) / 2;
   return Math.ceil(top / step) * step;
 });
+const clipped = computed(
+  () => yMax.value !== undefined && props.base.points.some(({ p90 }) => p90 > yMax.value!),
+);
 
 const graphOptions = computed<ChartOptions>(() => ({
   responsive: true,

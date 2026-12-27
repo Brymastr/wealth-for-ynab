@@ -23,11 +23,17 @@ async function openPlanner(page: Page, phone = false) {
   if (phone) {
     await nav.locator('.nav-top').click();
     await expect(nav.getByText('Retire', { exact: true })).toBeVisible();
-    await screenshot(page, 'mock-retirement-phone-nav', { fullPage: false, settle: false });
+    await screenshot(page, 'mock-retirement-phone-nav', { fullPage: false });
   }
   await nav.getByText(phone ? 'Retire' : 'Retirement', { exact: true }).click();
   await expect(page).toHaveURL(/\/app\/retirement$/);
   await expect(page.getByTestId('retirement-success')).toContainText('%', { timeout: 15_000 });
+}
+
+// a full-page screenshot taken while scrolled down draws the fixed menu partway down the page
+async function shoot(page: Page, name: string) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await screenshot(page, name);
 }
 
 const compareRows = (page: Page) => page.getByTestId('retirement-compare').locator('tbody tr');
@@ -43,7 +49,7 @@ test('the planner shows the plan and its sample scenarios', async ({ page }) => 
   await expect(compareRows(page)).toHaveCount(3);
   await expect(page.getByTestId('retirement-compare')).toContainText('Buy a cottage');
   await expect(page.getByTestId('retirement-inputs')).toContainText('finished months in YNAB');
-  await screenshot(page, 'mock-retirement');
+  await shoot(page, 'mock-retirement');
   expect(outside, 'requests outside the app').toEqual([]);
 });
 
@@ -53,7 +59,7 @@ test('adding a scenario adds it to the comparison, and hiding it takes it out', 
   await expect(compareRows(page)).toHaveCount(4);
   const row = compareRows(page).filter({ hasText: 'Retire five years earlier' });
   await expect(row).toContainText('at 53');
-  await screenshot(page, 'mock-retirement-scenario');
+  await shoot(page, 'mock-retirement-scenario');
 
   await page.getByRole('button', { name: 'Shown' }).last().click();
   await expect(compareRows(page)).toHaveCount(3);
@@ -80,7 +86,7 @@ test('a plan with no birth year asks for one first', async ({ page }) => {
   await page.getByText('Go!').click();
   await nav.getByText('Retirement', { exact: true }).click();
   await expect(page.getByTestId('retirement-start')).toBeVisible({ timeout: 15_000 });
-  await screenshot(page, 'mock-retirement-start');
+  await shoot(page, 'mock-retirement-start');
   await page.getByRole('textbox', { name: 'Year you were born' }).fill('1988');
   await page.getByTestId('retirement-start-button').click();
   await expect(page.getByTestId('retirement-success')).toContainText('%');
@@ -91,7 +97,7 @@ test('the planner fits a phone', async ({ page }) => {
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: 'scrolls sideways' })
     .toBeLessThanOrEqual(390);
-  await screenshot(page, 'mock-retirement-phone');
+  await shoot(page, 'mock-retirement-phone');
 });
 
 test('the planner works in the Horizon look', async ({ page }) => {
@@ -103,11 +109,11 @@ test('the planner works in the Horizon look', async ({ page }) => {
   await rail.getByRole('link', { name: 'Retirement', exact: true }).click();
   await expect(page).toHaveURL(/\/app\/retirement$/);
   await expect(page.getByTestId('retirement-success')).toContainText('%', { timeout: 15_000 });
-  await screenshot(page, 'mock-retirement-horizon');
+  await shoot(page, 'mock-retirement-horizon');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: 'scrolls sideways' })
     .toBeLessThanOrEqual(390);
-  await screenshot(page, 'mock-retirement-horizon-phone');
+  await shoot(page, 'mock-retirement-horizon-phone');
 });
