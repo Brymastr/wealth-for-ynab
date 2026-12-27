@@ -1,0 +1,12 @@
+
+Running 7 tests using 2 workers
+
+  ✓  2 [mock] › tests/browser/shots/mock.spec.ts:23:1 › horizon menus (7.8s)
+  ✓  1 [mock] › tests/browser/shots/mock.spec.ts:15:1 › menus (7.8s)
+  ✓  3 [mock] › tests/browser/tax/mock.spec.ts:47:1 › the tax estimate starts from YNAB and the sample settings (8.1s)
+  ✓  4 [mock] › tests/browser/tax/mock.spec.ts:64:1 › typed-in figures change the estimate, and clearing one goes back (8.3s)
+  ✓  5 [mock] › tests/browser/tax/mock.spec.ts:97:1 › Quebec says it is not covered (6.3s)
+  ✓  6 [mock] › tests/browser/tax/mock.spec.ts:105:1 › the tax estimate on a phone (9.4s)
+  ✓  7 [mock] › tests/browser/tax/mock.spec.ts:116:1 › the tax estimate in Horizon, from the rail and the More sheet (11.1s)
+
+  7 passed (35.8s)
