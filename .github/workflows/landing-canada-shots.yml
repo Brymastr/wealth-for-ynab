@@ -41,8 +41,8 @@ jobs:
               cp shots/* "$GITHUB_WORKSPACE/out/" || true
             )
           }
-          shoot before a8fc147111ba44cffe9e996f6b1f6613899670aa
-          shoot after origin/landing-canada
+          true # before shots already in out/
+          shoot after-leaf origin/landing-canada
           ls out
 
       - name: Commit screenshots
