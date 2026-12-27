@@ -103,3 +103,15 @@ test('nothing is cut off at 360px wide', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await screenshot(page, 'horizon-phone-360', { fullPage: false });
 });
+
+test('pages keep a gutter beside the rail and the window edge', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openHorizon(page);
+  const railRight = await rail(page).evaluate(el => el.getBoundingClientRect().right);
+  const main = page.getByTestId('net-worth-main');
+  await expect(main).toBeVisible();
+  const box = await main.evaluate(el => el.getBoundingClientRect().toJSON());
+  expect(box.left - railRight, 'space between the rail and the page').toBeGreaterThanOrEqual(24);
+  expect(1440 - box.right, 'space between the page and the window edge').toBeGreaterThanOrEqual(24);
+  await screenshot(page, 'horizon-net-worth-1440', { fullPage: false });
+});
