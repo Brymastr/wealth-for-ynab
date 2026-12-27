@@ -17,9 +17,9 @@ test('landing page fits a phone', async ({ page }) => {
   expect(overflow, 'sideways scroll on a phone').toBeLessThanOrEqual(0);
 });
 
-test('landing page shows the Canada flag and note', async ({ page }) => {
+test('landing page shows the maple leaf and Canada note', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('canada-flag')).toBeVisible();
+  await expect(page.getByTestId('canada-leaf')).toBeVisible();
   await expect(page.getByTestId('canada-note')).toContainText('Canadians');
 });
 
