@@ -1,7 +1,6 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios';
 import type { BudgetDetail } from 'ynab';
 import { apiUrl } from './constants';
-import type { AskExchange, AskResponse } from '@/askTypes';
 import type {
   Budget,
   CashFlowData,
@@ -93,12 +92,6 @@ export class YnabDataApi {
   public async deleteUserData() {
     await this.client.delete('/user-data');
   }
-
-  /** Asks Claude a question about this plan, with up to three earlier questions and answers for context. */
-  public async ask(budgetId: string, question: string, history: AskExchange[]) {
-    const response = await this.post<AskResponse>(`/budgets/${budgetId}/ask`, { question, history });
-    return response.data;
-  }
 }
 
 /** The error message the API sent back, when it sent one. */
@@ -109,46 +102,3 @@ export function apiErrorMessage(error: unknown): string | undefined {
 }
 
 export const useYnabDataApi = (sessionToken: string) => new YnabDataApi(sessionToken);
-
-// async function get<T>(url: string): Promise<AxiosResponse<T>> {
-//   const { getToken } = useSession();
-//   const baseConfig: AxiosRequestConfig = {
-//     baseURL: `${apiUrl}/ynab`,
-//     headers: { 'wealth-session-token': getToken.value ?? '' },
-//   };
-//   const ynab = axios.create(baseConfig);
-//   return ynab.get<T>(url);
-// }
-
-// async function getBudgets(): Promise<BudgetDetail[]> {
-//   const response = await get<BudgetDetail[]>('/budgets');
-//   await
-//   return response.data;
-// }
-
-// async function getAccounts(budgetId: string) {
-//   const response = await get<Account[]>(`/budgets/${budgetId}/accounts`);
-//   return response.data;
-// }
-
-// async function getDailyNetWorth(budgetId: string) {
-//   const response = await get<WorthDate[]>(`/budgets/${budgetId}/netWorth/day?includePrevious=true`);
-//   response.data.pop();
-//   return response.data;
-// }
-
-// async function getMonthlyNetWorth(budgetId: string) {
-//   const response = await get<WorthDate[]>(`/budgets/${budgetId}/netWorth/month?includePrevious=true`);
-//   response.data.pop();
-//   return response.data;
-// }
-
-// async function getAnnualNetWorth(budgetId: string) {
-//   const response = await get<WorthDate[]>(`/budgets/${budgetId}/netWorth/year?includePrevious=true`);
-//   response.data.pop();
-//   return response.data;
-// }
-
-// export default function useYnab() {
-//   return { getBudgets, getAccounts, getAnnualNetWorth, getMonthlyNetWorth, getDailyNetWorth };
-// }

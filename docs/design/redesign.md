@@ -2,6 +2,8 @@
 
 Design direction, system and build plan for reimagining the frontend so it feels designed rather than generated. Written Dec 26, 2026.
 
+Ask your money was removed on Dec 27, 2026, because YNAB's terms bar sending plan data to outside AI. The Ask parts below and in mockups.html no longer apply; on phones Stats takes Ask's tab.
+
 Open [mockups.html](mockups.html) in a browser to try the working mockups: the timeline drags, the charts respond to hover, the plan picker opens, and the phone tabs and sheets work. All numbers in it are made up.
 
 ## Decisions so far

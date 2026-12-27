@@ -95,16 +95,6 @@ const routes: Array<RouteRecordRaw> = [
             } satisfies RouteRecordRaw,
           ]
         : []),
-      // Ask your money: only in builds with the Ask feature on (off in prod)
-      ...(features.ask
-        ? [
-            {
-              path: '/app/ask',
-              name: 'Ask',
-              component: () => import('../views/Ask.vue'),
-            } satisfies RouteRecordRaw,
-          ]
-        : []),
     ],
   },
 ];

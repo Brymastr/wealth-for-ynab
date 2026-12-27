@@ -12,8 +12,8 @@ const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 /**
  * Everything the app keeps about one user, for deleting it on request. Every item the app writes about a user
  * sits under their HashKey in the Users table: the session, the YNAB tokens, sign-in dates, each plan's
- * contribution room and stats settings, capital gains trades, the Questrade connection and the Ask question
- * counters. Deleting every item under the HashKey removes them all, including record types added later.
+ * contribution room and stats settings, capital gains trades, the Questrade connection, and any old Ask your
+ * money question counters. Deleting every item under the HashKey removes them all, including record types added later.
  */
 export default class UserDataDatastore {
   constructor(

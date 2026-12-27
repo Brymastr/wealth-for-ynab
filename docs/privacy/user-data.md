@@ -18,7 +18,7 @@ sign-in, not their YNAB id):
 | `PlannerSettings#<plan>` | Retirement planner birth year, ages, assumptions, any figures typed over YNAB's, what-if scenarios | Retirement page (off in prod) |
 | `Acb` | Capital gains trades | Capital gains page |
 | `Questrade` | Questrade tokens (KMS-encrypted per user) and account list | Questrade sync (off in prod) |
-| `AskUsage#<day or month>` | Question counts only, expire by themselves | Ask (off in prod) |
+| `AskUsage#<day or month>` | Question counts only, expire by themselves | Ask your money (removed Dec 2026; old counters may remain on dev until they expire) |
 
 `DELETE /ynab/user-data` (`api/main/src/functions/ynab/deleteUserData.ts`) deletes every item under the user's
 `HashKey`, whatever its RangeKey, so record types added later are covered too. The session goes with it, which
@@ -26,9 +26,7 @@ signs the user out, and the YNAB tokens go, so the app can't read their YNAB dat
 endpoint to revoke an OAuth token, so the token is forgotten rather than revoked; it can no longer be used by
 the app because nothing holds it.
 
-Not stored: YNAB transactions (read live on each request), and Ask questions and answers. The Ask function keeps a
-plan's transactions in its own memory for up to 15 minutes between questions, and that copy goes with the Lambda
-instance.
+Not stored: YNAB transactions (read live on each request).
 
 ## Stored in the browser
 

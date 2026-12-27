@@ -4,7 +4,6 @@
     <div class="justify-start h-header flex items-center gap-1" :class="{ invisible: hideLeftSide }">
       <NavItem @clicked="goToSettings" :selected="settingsSelected">Settings</NavItem>
       <NavItem @clicked="goToBudgets" :selected="budgetsSelected">Budgets</NavItem>
-      <NavItem v-if="!hideLeftSide && features.ask" @clicked="goToAsk" :selected="askSelected">Ask</NavItem>
     </div>
 
     <!-- title -->
@@ -66,7 +65,6 @@ const {
   goToForecast,
   goToRetirement,
   goToTax,
-  goToAsk,
   logout,
 } = useNav();
 const route = useRoute();
@@ -82,7 +80,6 @@ const roomSelected = computed(() => navPage.value === null && route.name === 'Co
 const gainsSelected = computed(() => navPage.value === null && route.name === 'Capital Gains');
 const statsSelected = computed(() => navPage.value === null && route.name === 'Stats');
 const forecastSelected = computed(() => navPage.value === null && route.name === 'Forecast');
-const askSelected = computed(() => navPage.value === null && route.name === 'Ask');
 const taxSelected = computed(() => navPage.value === null && route.name === 'Tax');
 const retirementSelected = computed(() => navPage.value === null && route.name === 'Retirement');
 </script>

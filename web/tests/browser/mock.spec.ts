@@ -427,9 +427,9 @@ test('deleting data on mock data only clears the browser and leaves the sample s
   await openMock(page);
   await page.goto('/app/delete-data');
   await expect(page.getByText("You're looking at sample data")).toBeVisible();
-  // the mock build has Questrade and Ask on, so the list names them
+  // the mock build has Questrade on, so the list names it; Ask your money is gone
   await expect(page.getByTestId('delete-list')).toContainText('Questrade');
-  await expect(page.getByTestId('delete-list')).toContainText('questions');
+  await expect(page.getByTestId('delete-list')).not.toContainText('questions');
   await screenshot(page, 'mock-delete-page');
 
   await page.getByTestId('delete-confirm').fill('delete');

@@ -10,9 +10,8 @@
       <!-- title -->
       <NavTitle class="h-header" />
 
-      <!-- Ask and Logout sit up here on phones, beside the title -->
+      <!-- Logout sits up here on phones, beside the title -->
       <div class="flex h-header items-center justify-end pr-2" @click.stop>
-        <NavItem v-if="hasBudget && features.ask" @clicked="goToAsk" :selected="askSelected">Ask</NavItem>
         <NavItem @clicked="logout">Logout</NavItem>
       </div>
     </div>
@@ -50,7 +49,6 @@ import NavItem from '@/components/Nav/NavTopItem.vue';
 import Expanded from '@/components/Nav/Expanded.vue';
 import Logo from '@/assets/logo.vue';
 import { useRoute } from 'vue-router';
-import useBackend from '@/composables/backend';
 
 const {
   navPage,
@@ -64,15 +62,11 @@ const {
   goToStats,
   goToRetirement,
   goToTax,
-  goToAsk,
   logout,
   toggleMobileNav,
 } = useNav();
 const route = useRoute();
 
-const { activeBackend } = useBackend();
-const hasBudget = computed(() => activeBackend.value?.isThereASelectedBudget.value);
-const askSelected = computed(() => navPage.value === null && route.name === 'Ask');
 const taxSelected = computed(() => navPage.value === null && route.name === 'Tax');
 // Tailwind needs whole class names, so each count has its own
 const linkCount = 8 + (features.planner ? 1 : 0) + (features.tax ? 1 : 0);
