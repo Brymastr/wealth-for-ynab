@@ -98,7 +98,8 @@ test('phone tabs, the More sheet and the plan sheet', async ({ page }) => {
 test('nothing is cut off at 360px wide', async ({ page }) => {
   await openHorizon(page);
   await page.setViewportSize({ width: 360, height: 740 });
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.getByRole('navigation', { name: 'Pages' })).toBeVisible();
+  // the graph redraws at the new width a moment after the resize; until then the page scrolls sideways
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await screenshot(page, 'horizon-phone-360', { fullPage: false });
 });
