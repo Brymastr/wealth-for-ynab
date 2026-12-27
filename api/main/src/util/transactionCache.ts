@@ -1,11 +1,11 @@
 import { TransactionDetail } from 'ynab';
 
 /**
- * Keeps each plan's transactions in this Lambda's memory between questions, so a follow-up asks YNAB only for what
- * changed since the last download (its `last_knowledge_of_server` delta) instead of the whole history again. Nothing
- * is written anywhere: the cache goes when the Lambda instance does, and a cold start downloads everything.
+ * Keeps each plan's transactions in this Lambda's memory between requests, so a later request asks YNAB only for
+ * what changed since the last download (its `last_knowledge_of_server` delta) instead of the whole history again.
+ * Nothing is written anywhere: the cache goes when the Lambda instance does, and a cold start downloads everything.
  *
- * Entries are keyed by user and plan, so one user's transactions never answer another's question. An entry unused
+ * Entries are keyed by user and plan, so one user's transactions never answer another's request. An entry unused
  * for `ttlMs` is dropped, and the least recently used entries go first when the cache holds more than
  * `maxTransactions` transactions in all, to keep memory in check.
  */

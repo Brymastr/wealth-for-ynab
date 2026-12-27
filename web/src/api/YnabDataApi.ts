@@ -1,7 +1,6 @@
 import { createClient, isHttpError, type HttpClient } from './http';
 import type { BudgetDetail } from 'ynab';
 import { apiUrl } from './constants';
-import type { AskExchange, AskResponse } from '@/askTypes';
 import type {
   Budget,
   CashFlowData,
@@ -92,12 +91,6 @@ export class YnabDataApi {
   /** Deletes everything the app stores about the signed-in user, their session included, which signs them out. */
   public async deleteUserData() {
     await this.client.delete('/user-data');
-  }
-
-  /** Asks Claude a question about this plan, with up to three earlier questions and answers for context. */
-  public async ask(budgetId: string, question: string, history: AskExchange[]) {
-    const response = await this.post<AskResponse>(`/budgets/${budgetId}/ask`, { question, history });
-    return response.data;
   }
 }
 

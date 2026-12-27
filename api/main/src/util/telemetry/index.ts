@@ -21,11 +21,11 @@ import { clientSpanName, describeAwsCall, awsServiceName, headerValue, redactPat
 // withTelemetry (see esbuild.js), so functions don't import this themselves.
 //
 // - Lambda's own active tracing starts the trace; each invocation becomes a span under it.
-// - Outgoing HTTP calls (YNAB, Questrade, Bank of Canada, Claude, and the AWS SDK's DynamoDB, KMS
+// - Outgoing HTTP calls (YNAB, Questrade, Bank of Canada, and the AWS SDK's DynamoDB, KMS
 //   and SSM calls) become child spans through the http and undici instrumentations.
 // - Spans go to the local X-Ray daemon over UDP when each one ends.
 // - Nothing from request or response bodies is recorded, URLs lose their query strings and ids,
-//   and no trace headers are sent to YNAB, Questrade or Anthropic.
+//   and no trace headers are sent to YNAB, Questrade or the Bank of Canada.
 
 const TRACER_NAME = 'wealth-for-ynab';
 const xrayPropagator = new AWSXRayPropagator();

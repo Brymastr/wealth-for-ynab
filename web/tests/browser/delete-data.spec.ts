@@ -60,7 +60,7 @@ test('Horizon settings link to the delete page, which lists what goes', async ({
   await expect(page).toHaveURL(/\/app\/delete-data$/);
   await expect(settings).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Delete my data' })).toBeVisible();
-  // Questrade and Ask are off in the production build, so the list leaves them out
+  // Questrade is off in the production build, and Ask your money is gone, so the list names neither
   await expect(page.getByTestId('delete-list')).not.toContainText('Questrade');
   await expect(page.getByTestId('delete-list')).not.toContainText('questions');
 });
