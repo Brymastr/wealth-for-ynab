@@ -1,4 +1,4 @@
-import { ynabClientFactory } from 'util/helpers';
+import { planTransactions, ynabClientFactory } from 'util/helpers';
 import { pickAccountIds, toRegisteredAccounts, toRegisteredTransactions } from 'util/registered';
 import { basicCatch } from 'util/catchers';
 import { Orchestrator } from 'midtown';
@@ -15,15 +15,17 @@ import respond, { ApiResponse } from 'middleware/respond';
 async function main(input: ParametersResult): Promise<ApiResponse> {
   const { sessionToken, budgetId, query } = input;
 
-  const { ynab, accessToken } = await ynabClientFactory(sessionToken);
+  const client = await ynabClientFactory(sessionToken);
+  const { ynab, accessToken } = client;
 
   const accounts = toRegisteredAccounts(await ynab.getAccounts(budgetId, accessToken));
   const accountIds = pickAccountIds(query.accountIds, accounts);
 
-  const perAccount = await Promise.all(
-    accountIds.map(accountId => ynab.getTransactionsByAccount(budgetId, accountId, accessToken)),
-  );
-  const transactions = toRegisteredTransactions(perAccount.flat());
+  // The plan's whole history comes from the cache the other pages share, so this is one small delta request
+  // rather than one full download per account.
+  const chosen = new Set(accountIds);
+  const planHistory = accountIds.length ? await planTransactions(client, budgetId) : [];
+  const transactions = toRegisteredTransactions(planHistory.filter(t => chosen.has(t.account_id)));
 
   return { body: { accounts, accountIds, transactions } };
 }

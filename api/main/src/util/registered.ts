@@ -32,7 +32,7 @@ export interface RegisteredResponse {
   transactions: RegisteredTransaction[];
 }
 
-/** The most accounts one request can ask transactions for. Each one is a call to YNAB. */
+/** The most accounts one request can ask transactions for. */
 export const MAX_ACCOUNTS = 20;
 
 const dollars = (milliunits: number) => +(milliunits / 1000).toFixed(2);

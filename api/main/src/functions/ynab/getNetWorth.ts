@@ -1,4 +1,4 @@
-import { createPeriodicNetWorth, ynabClientFactory } from 'util/helpers';
+import { createPeriodicNetWorth, planTransactions, ynabClientFactory } from 'util/helpers';
 import { basicCatch } from 'util/catchers';
 import { Orchestrator } from 'midtown';
 import apiGatewayMiddleware from 'middleware/apiGateway';
@@ -9,9 +9,9 @@ import respond, { ApiResponse } from 'middleware/respond';
 async function main(input: ParametersResult): Promise<ApiResponse> {
   const { sessionToken, budgetId, includePrevious, granularity } = input;
 
-  const { ynab, accessToken } = await ynabClientFactory(sessionToken);
+  const client = await ynabClientFactory(sessionToken);
 
-  const transactions = await ynab.getTransactions(budgetId, accessToken);
+  const transactions = await planTransactions(client, budgetId);
 
   const periodicNetworth = createPeriodicNetWorth(transactions, granularity, includePrevious);
 

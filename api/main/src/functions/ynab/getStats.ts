@@ -1,4 +1,4 @@
-import { ynabClientFactory } from 'util/helpers';
+import { planTransactions, ynabClientFactory } from 'util/helpers';
 import { LoanFields, toStatsAccounts, toStatsCategories, toStatsMonths } from 'util/stats';
 import { getCpi } from 'util/cpi';
 import { basicCatch } from 'util/catchers';
@@ -17,10 +17,11 @@ import respond, { ApiResponse } from 'middleware/respond';
 async function main(input: ParametersResult): Promise<ApiResponse> {
   const { sessionToken, budgetId } = input;
 
-  const { ynab, accessToken } = await ynabClientFactory(sessionToken);
+  const client = await ynabClientFactory(sessionToken);
+  const { ynab, accessToken } = client;
 
   const [transactions, rawAccounts, groups, cpi] = await Promise.all([
-    ynab.getTransactions(budgetId, accessToken),
+    planTransactions(client, budgetId),
     ynab.getAccounts(budgetId, accessToken),
     ynab.getCategoryGroups(budgetId, accessToken),
     getCpi(),

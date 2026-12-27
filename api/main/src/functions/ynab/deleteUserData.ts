@@ -5,6 +5,7 @@ import sessionMiddleware, { Result as SessionResult } from 'middleware/sessionTo
 import respond, { ApiResponse } from 'middleware/respond';
 import SessionDatastore from 'datastore/Session';
 import UserDataDatastore from 'datastore/UserData';
+import { transactionCache } from 'util/helpers';
 
 const sessions = new SessionDatastore();
 const userData = new UserDataDatastore();
@@ -19,6 +20,8 @@ async function main(input: SessionResult): Promise<ApiResponse> {
   if (!user?.HashKey) throw { code: 401, message: 'Invalid session token' };
   // Nothing is logged: a log line about a deleted user would itself be data to delete.
   await userData.deleteAll(user.HashKey);
+  // Other Lambda instances drop their copy within 15 minutes, and can't refresh it: the YNAB tokens are gone.
+  transactionCache.forgetUser(user.HashKey);
   return { body: { deleted: true } };
 }
 

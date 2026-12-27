@@ -63,4 +63,60 @@ describe('TransactionCache', () => {
     expect(big.transactions).toHaveLength(4);
     expect(cache.size).toBe(1);
   });
+
+  it('drops the plan and passes the error on when YNAB refuses a delta, so memory never answers for it', async () => {
+    const cache = new TransactionCache();
+    const calls: (number | undefined)[] = [];
+    let refuse = false;
+    const fetch: FetchTransactions = async knowledge => {
+      calls.push(knowledge);
+      if (refuse) throw { code: 401, message: 'revoked' };
+      return { transactions: [t('a')], serverKnowledge: 5 };
+    };
+    await cache.get('user', 'plan', fetch);
+    refuse = true;
+    await expect(cache.get('user', 'plan', fetch)).rejects.toEqual({ code: 401, message: 'revoked' });
+    expect(cache.size).toBe(0);
+    refuse = false;
+    const again = await cache.get('user', 'plan', fetch);
+    expect(again.delta).toBe(false);
+    expect(calls).toEqual([undefined, 5, undefined]);
+  });
+
+  it('forgets every plan of one user and keeps everyone else', async () => {
+    const cache = new TransactionCache();
+    await cache.get('user-1', 'p1', fakeYnab([t('a')]).fetch);
+    await cache.get('user-1', 'p2', fakeYnab([t('b')]).fetch);
+    await cache.get('user-2', 'p1', fakeYnab([t('c')]).fetch);
+    cache.forgetUser('user-1');
+    expect(cache.size).toBe(1);
+    expect((await cache.get('user-2', 'p1', fakeYnab([]).fetch)).delta).toBe(true);
+    expect((await cache.get('user-1', 'p1', fakeYnab([t('a')]).fetch)).delta).toBe(false);
+  });
+
+  it('shares one YNAB call between two requests for the same plan at once', async () => {
+    const cache = new TransactionCache();
+    const ynab = fakeYnab([t('a')]);
+    const [one, two] = await Promise.all([
+      cache.get('user', 'plan', ynab.fetch),
+      cache.get('user', 'plan', ynab.fetch),
+    ]);
+    expect(ynab.calls).toEqual([undefined]);
+    expect(one.transactions).toEqual(two.transactions);
+  });
+
+  it('returns transactions by date, then id, however they arrived', async () => {
+    const cache = new TransactionCache();
+    const dated = (id: string, date: string) =>
+      ({ id, date, amount: 1, deleted: false }) as unknown as TransactionDetail;
+    const ynab = fakeYnab(
+      [dated('b', '2026-01-02'), dated('a', '2026-01-02'), dated('z', '2026-01-01')],
+      [dated('m', '2026-01-01'), dated('z', '2026-01-03')],
+    );
+    const first = await cache.get('user', 'plan', ynab.fetch);
+    expect(first.transactions.map(x => x.id)).toEqual(['z', 'a', 'b']);
+    const second = await cache.get('user', 'plan', ynab.fetch);
+    expect(second.transactions.map(x => x.id)).toEqual(['m', 'a', 'b', 'z']);
+    expect(second.received).toBe(2);
+  });
 });
