@@ -1,6 +1,6 @@
 name: Tax estimate screenshots (temporary)
 
-# Throwaway: before and after screenshots for the tax estimate PR, committed to this branch. Run 1.
+# Throwaway: before and after screenshots for the tax estimate PR, committed to this branch. Run 2.
 on:
   push:
     branches:
@@ -36,6 +36,7 @@ jobs:
               mkdir -p tests/browser/shots
               cp "$GITHUB_WORKSPACE/.github/shots/tax-before.spec.ts" tests/browser/shots/mock.spec.ts
               npm ci
+              npm run build
               npm run build:mock
               npx playwright test tests/browser/shots tests/browser/tax --project=mock --workers=2 > "$GITHUB_WORKSPACE/out/$name-results.txt" 2>&1 || true
               for f in tests/browser/screenshots/*.png; do cp "$f" "$GITHUB_WORKSPACE/out/$name-$(basename "$f")"; done
