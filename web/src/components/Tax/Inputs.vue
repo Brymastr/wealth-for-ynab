@@ -98,7 +98,7 @@
         <span>Capital gains</span>
         <p class="text-white tabular-nums">
           <span data-testid="tax-gains">{{ gains ? money(gains.gain) : '$0' }}</span>
-          <span class="text-slate-500">net for {{ year }}</span>
+          <span class="ml-1 text-slate-500">net for {{ year }}</span>
         </p>
         <span class="hint">
           From your trades on
