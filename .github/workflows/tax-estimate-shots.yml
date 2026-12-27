@@ -1,0 +1,52 @@
+name: Tax estimate screenshots (temporary)
+
+# Throwaway: before and after screenshots for the tax estimate PR, committed to this branch. Run 1.
+on:
+  push:
+    branches:
+      - tax-estimate-shots
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Screenshots
+        run: |
+          set -e
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p out
+          npx --yes playwright@1.66.1 install --with-deps chromium
+          shoot() {
+            name=$1; ref=$2
+            git worktree add --detach "../$name" "$ref"
+            (
+              cd "../$name/web"
+              mkdir -p tests/browser/shots
+              cp "$GITHUB_WORKSPACE/.github/shots/tax-before.spec.ts" tests/browser/shots/mock.spec.ts
+              npm ci
+              npm run build:mock
+              npx playwright test tests/browser/shots tests/browser/tax --project=mock --workers=2 > "$GITHUB_WORKSPACE/out/$name-results.txt" 2>&1 || true
+              for f in tests/browser/screenshots/*.png; do cp "$f" "$GITHUB_WORKSPACE/out/$name-$(basename "$f")"; done
+            )
+          }
+          shoot before origin/main
+          shoot after origin/tax-estimate
+          ls out
+
+      - name: Commit screenshots
+        run: |
+          git add out
+          git commit -m "Tax estimate screenshots"
+          git push
