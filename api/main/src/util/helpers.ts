@@ -7,6 +7,8 @@ import Parameters from 'util/ParameterStoreCache';
 import SessionDatastore from 'datastore/Session';
 import YnabDatastore, { Schema as YnabSchema } from 'datastore/Ynab';
 import { isTokenFresh, tokensFromResponse } from './ynabTokens';
+import TransactionCache from './transactionCache';
+import { annotate } from './telemetry/span';
 
 const parameterKeys = ['ClientId', 'ClientSecret'];
 const parameters = new Parameters(parameterKeys, 'YNAB', 5000);
@@ -290,5 +292,24 @@ export async function ynabClientFactory(sessionToken: string) {
     }
   }
 
-  return { ynab, accessToken: ynabSchema.AccessToken };
+  return { ynab, accessToken: ynabSchema.AccessToken, userId: user.HashKey as string };
+}
+
+/** Shared by every route that reads a plan's transactions, for as long as this Lambda instance lives. */
+export const transactionCache = new TransactionCache();
+
+/**
+ * The plan's whole transaction history, without deleted ones, in date order. The first request on a Lambda
+ * instance downloads it all; later ones within 15 minutes ask YNAB only for what changed (see util/transactionCache).
+ */
+export async function planTransactions(
+  { ynab, accessToken, userId }: { ynab: YNAB; accessToken: string; userId: string },
+  budgetId: string,
+) {
+  if (!userId) throw { code: 401, message: 'Invalid session token' };
+  const { transactions, delta, received } = await transactionCache.get(userId, budgetId, knowledge =>
+    ynab.getTransactionsDelta(budgetId, accessToken, knowledge),
+  );
+  annotate({ ynabDelta: delta, ynabReceived: received, ynabLive: transactions.length });
+  return transactions;
 }

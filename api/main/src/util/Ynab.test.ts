@@ -11,26 +11,6 @@ describe('YNAB transaction requests ask for the whole history', () => {
     return { ynab, get };
   }
 
-  test('getTransactions with no start date', async () => {
-    const { ynab, get } = client();
-    await ynab.getTransactions('plan', 'token');
-    expect(get.mock.calls[0][0]).toBe(`/budgets/plan/transactions?since_date=${ALL_HISTORY}`);
-  });
-
-  test('getTransactions keeps a start date it is given', async () => {
-    const { ynab, get } = client();
-    await ynab.getTransactions('plan', 'token', '2026-01-01');
-    expect(get.mock.calls[0][0]).toBe('/budgets/plan/transactions?since_date=2026-01-01');
-  });
-
-  test('getTransactionsByAccount', async () => {
-    const { ynab, get } = client();
-    await ynab.getTransactionsByAccount('plan', 'account', 'token');
-    expect(get.mock.calls[0][0]).toBe(
-      `/budgets/plan/accounts/account/transactions?since_date=${ALL_HISTORY}`,
-    );
-  });
-
   test('getTransactionsDelta, first download and later deltas', async () => {
     const { ynab, get } = client();
     await ynab.getTransactionsDelta('plan', 'token');

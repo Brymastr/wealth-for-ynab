@@ -1,4 +1,4 @@
-import { ynabClientFactory } from 'util/helpers';
+import { planTransactions, ynabClientFactory } from 'util/helpers';
 import { toIncomeTransactions } from 'util/income';
 import { basicCatch } from 'util/catchers';
 import { Orchestrator } from 'midtown';
@@ -14,10 +14,11 @@ import respond, { ApiResponse } from 'middleware/respond';
 async function main(input: ParametersResult): Promise<ApiResponse> {
   const { sessionToken, budgetId } = input;
 
-  const { ynab, accessToken } = await ynabClientFactory(sessionToken);
+  const client = await ynabClientFactory(sessionToken);
+  const { ynab, accessToken } = client;
 
   const [transactions, accounts] = await Promise.all([
-    ynab.getTransactions(budgetId, accessToken),
+    planTransactions(client, budgetId),
     ynab.getAccounts(budgetId, accessToken),
   ]);
 

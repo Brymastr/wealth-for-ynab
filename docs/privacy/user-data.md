@@ -26,7 +26,13 @@ signs the user out, and the YNAB tokens go, so the app can't read their YNAB dat
 endpoint to revoke an OAuth token, so the token is forgotten rather than revoked; it can no longer be used by
 the app because nothing holds it.
 
-Not stored: YNAB transactions (read live on each request).
+Not stored: YNAB transactions. The routes that read them (net worth, income, stats, cash flow, contribution room)
+share one copy per plan in the API Lambda's own memory (`api/main/src/util/transactionCache.ts`), so a later
+request asks YNAB only for what changed since. It is never written to disk, a database or a log, it is dropped
+after 15 minutes unused or when the Lambda instance stops, and it's keyed by a one-way hash of the user and plan.
+Every request still asks YNAB with the user's own token first, so a revoked token or removed plan gets an error,
+not the cached copy. Deleting a user's data drops it on that instance; elsewhere it can't be read again, since the
+session is gone, and it expires within 15 minutes.
 
 ## Stored in the browser
 

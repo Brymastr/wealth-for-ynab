@@ -34,7 +34,7 @@ export interface PeriodicWorth {
 
 /**
  * Since May 2026 (API v1.85) YNAB's transaction lists leave out anything older than a year unless `since_date` is
- * given, so every request here asks for the whole history unless the caller wants less.
+ * given, so every transaction request here asks for the whole history.
  */
 export const ALL_HISTORY = '1900-01-01';
 
@@ -73,22 +73,6 @@ export default class YNAB extends OAuth2Client {
     return accounts;
   }
 
-  /** Every transaction in the budget, or only those on or after `sinceDate` (YYYY-MM-DD) when it's given. */
-  public async getTransactions(
-    budgetId: string,
-    accessToken: string,
-    sinceDate?: string,
-  ): Promise<TransactionDetail[]> {
-    const query = `?since_date=${encodeURIComponent(sinceDate || ALL_HISTORY)}`;
-    const url = `/budgets/${budgetId}/transactions${query}`;
-
-    const response = await this.api.get<TransactionsResponse>(url, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-    const transactions = response.data.data.transactions;
-    return transactions;
-  }
-
   /**
    * Every transaction in the budget, or, given the `serverKnowledge` of an earlier call, only those added, changed or
    * deleted since then (deleted ones come back with `deleted: true`). Returns the new server knowledge to pass next time.
@@ -106,20 +90,6 @@ export default class YNAB extends OAuth2Client {
     });
     const { transactions, server_knowledge } = response.data.data;
     return { transactions, serverKnowledge: server_knowledge };
-  }
-
-  public async getTransactionsByAccount(
-    budgetId: string,
-    accountId: string,
-    accessToken: string,
-  ): Promise<TransactionDetail[]> {
-    const url = `/budgets/${budgetId}/accounts/${accountId}/transactions?since_date=${ALL_HISTORY}`;
-
-    const response = await this.api.get<TransactionsResponse>(url, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-    const transactions = response.data.data.transactions;
-    return transactions;
   }
 
   /** Every category group in the budget, with its categories. */
