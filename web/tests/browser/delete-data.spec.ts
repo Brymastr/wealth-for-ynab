@@ -10,8 +10,10 @@ const phone = { width: 390, height: 844 };
 // A signed-in YNAB user, with this browser's copies of their plans and trades, and an API answered here.
 async function signedInUser(page: Page, deleteStatus = 200) {
   await fixTheDate(page);
+  // Seeds the sign-in once per tab, so a reload after deleting doesn't bring it back.
   await page.addInitScript(() => {
-    if (localStorage.getItem('wealthforynab')) return;
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', 'yes');
     localStorage.setItem(
       'wealthforynab',
       JSON.stringify({
