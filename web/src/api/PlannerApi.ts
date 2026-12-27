@@ -1,12 +1,12 @@
-import axios, { type AxiosInstance } from 'axios';
+import { createClient, type HttpClient } from './http';
 import { apiUrl } from './constants';
 import type { PlannerSettings } from '@/services/retirement';
 
 /** The retirement planner's settings, saved on the user's account (no YNAB data is sent or kept). */
 export class PlannerApi {
-  private client: AxiosInstance;
+  private client: HttpClient;
   constructor(token: string) {
-    this.client = axios.create({ baseURL: `${apiUrl}/ynab`, headers: { 'wealth-session-token': token } });
+    this.client = createClient({ baseURL: `${apiUrl}/ynab`, headers: { 'wealth-session-token': token } });
   }
 
   /** The settings saved for this plan on the user's account, or null when there are none. */

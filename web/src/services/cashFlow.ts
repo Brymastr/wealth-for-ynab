@@ -104,7 +104,7 @@ export function median(values: number[]) {
 }
 
 /** The value below which `share` of the sorted values fall (linear between neighbours). */
-export function percentile(sorted: number[], share: number) {
+export function percentile(sorted: ArrayLike<number>, share: number) {
   if (sorted.length === 0) return 0;
   const position = (sorted.length - 1) * share;
   const low = Math.floor(position);
@@ -112,8 +112,9 @@ export function percentile(sorted: number[], share: number) {
   return sorted[low] + (sorted[high] - sorted[low]) * (position - low);
 }
 
-function spread(values: number[]): Spread {
-  const sorted = [...values].sort((a, b) => a - b);
+/** Sorts `values` in place (a typed array sorts by number) and reads off the percentiles. */
+function spread(values: number[] | Float64Array): Spread {
+  const sorted = values instanceof Float64Array ? values.sort() : [...values].sort((a, b) => a - b);
   const round = (value: number) => Math.round(value);
   return {
     p5: round(percentile(sorted, 0.05)),
@@ -256,8 +257,10 @@ export function forecastCashFlow(data: CashFlowData, options: ForecastOptions): 
     thisMonth,
     ...(options.horizon > 0 ? range(options.horizon).map(i => addMonths(thisMonth, i + 1)) : []),
   ];
-  const balances = futureMonths.map(() => [] as number[]);
-  const incomes = futureMonths.slice(1).map(() => [] as number[]);
+  // one fixed-size typed array per month: about half the memory of growing arrays of numbers, and each sorts in
+  // place, once, for both the cone and the risky-month check
+  const balances = futureMonths.map(() => new Float64Array(simulations));
+  const incomes = futureMonths.slice(1).map(() => new Float64Array(simulations));
   let belowZero = 0;
 
   for (let run = 0; run < simulations; run++) {
@@ -267,8 +270,8 @@ export function forecastCashFlow(data: CashFlowData, options: ForecastOptions): 
       const drawn = sample(month);
       const share = i === 0 ? restOfMonth : 1;
       balance += drawn.net * share;
-      balances[i].push(balance);
-      if (i > 0) incomes[i - 1].push(drawn.income);
+      balances[i][run] = balance;
+      if (i > 0) incomes[i - 1][run] = drawn.income;
       if (balance < 0) dipped = true;
     });
     if (dipped) belowZero++;
@@ -286,10 +289,8 @@ export function forecastCashFlow(data: CashFlowData, options: ForecastOptions): 
     .slice(1)
     .map((month, i) => ({ date: endOfMonth(month), month, ...spread(incomes[i]) }));
 
-  const risky = futureMonths.find((_, i) => {
-    const sorted = [...balances[i]].sort((a, b) => a - b);
-    return percentile(sorted, 0.05) < 0;
-  });
+  // spread() above has sorted every month's balances
+  const risky = futureMonths.find((_, i) => percentile(balances[i], 0.05) < 0);
 
   return {
     ...empty,

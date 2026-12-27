@@ -1,8 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import Landing from '../views/Landing.vue';
-import Login from '../views/Login.vue';
-import Logout from '../views/Logout.vue';
-import Main from '../views/Main.vue';
 import useSession from '../composables/session';
 import useBackend from '@/composables/backend';
 import { BackendType } from '@/composables/types';
@@ -14,6 +11,8 @@ declare module 'vue-router' {
   }
 }
 
+// The landing page, where most visits start, comes with the first download; every other view loads on demand,
+// so a visit to the landing page doesn't download the app's shell, and Chart.js arrives with the first chart.
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
@@ -23,12 +22,12 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/login',
     name: 'Login',
-    component: Login,
+    component: () => import('../views/Login.vue'),
   },
   {
     path: '/logout',
     name: 'Logout',
-    component: Logout,
+    component: () => import('../views/Logout.vue'),
   },
   // Mock data mode: only in builds with VITE_APP_MOCK_DATA=true, never in production.
   ...(import.meta.env.VITE_APP_MOCK_DATA === 'true'
@@ -36,7 +35,7 @@ const routes: Array<RouteRecordRaw> = [
     : []),
   {
     path: '/app',
-    component: Main,
+    component: () => import('../views/Main.vue'),
     meta: { requiresLogin: true },
     children: [
       {

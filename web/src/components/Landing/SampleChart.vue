@@ -23,7 +23,7 @@
 
     <!-- the chart: click it for a new set of made-up numbers -->
     <div class="h-64 cursor-pointer px-2 sm:h-80" role="img" :aria-label="chartLabel">
-      <Chart type="line" chartId="header-line-graph" :data="data" :options="options" :plugins="plugins" />
+      <Chart type="line" chartId="header-line-graph" :data="data" :options="options" />
     </div>
 
     <!-- stats from the same series -->
@@ -51,9 +51,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Filler, type ChartData, type ChartOptions } from 'chart.js';
-import Chart from '@/components/Graphs/Chart.vue';
+import { computed, defineAsyncComponent } from 'vue';
+import type { ChartData, ChartOptions } from 'chart.js';
 import { formatCurrency } from '@/services/helper';
 import type { SampleStats } from '@/composables/dummyGraph';
 import UpIcon from '~icons/ri/arrow-right-up-line';
@@ -68,8 +67,10 @@ const props = defineProps<{
 
 const emit = defineEmits<{ shuffle: [] }>();
 
-// The fill under the line needs Chart.js's Filler plugin; only this chart uses it, so it's passed here
-const plugins = [Filler];
+// Chart.js is the biggest library in the app, so the chart loads just after the rest of the page, into the
+// space kept for it; the headline numbers and stats around it show at once. Chart.vue registers Filler, which
+// draws the fill under the line.
+const Chart = defineAsyncComponent(() => import('@/components/Graphs/Chart.vue'));
 
 function signed(value: number) {
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
