@@ -1,6 +1,6 @@
 name: Retirement planner screenshots (temporary)
 
-# Throwaway: before and after screenshots for the retirement planner PR (#104), committed to this branch. Run 1.
+# Throwaway: before and after screenshots for the retirement planner PR (#104), committed to this branch. Run 2.
 on:
   push:
     branches:
