@@ -1,0 +1,78 @@
+{
+  "landing": {
+    "fcpMs": 1488,
+    "readyMs": 1603,
+    "jsFiles": 1,
+    "jsKB": 478,
+    "runs": [
+      {
+        "fcp": 1496,
+        "ready": 1617,
+        "jsFiles": 1,
+        "jsKB": 478
+      },
+      {
+        "fcp": 1464,
+        "ready": 1581,
+        "jsFiles": 1,
+        "jsKB": 478
+      },
+      {
+        "fcp": 1488,
+        "ready": 1603,
+        "jsFiles": 1,
+        "jsKB": 478
+      },
+      {
+        "fcp": 1500,
+        "ready": 1632,
+        "jsFiles": 1,
+        "jsKB": 478
+      },
+      {
+        "fcp": 1488,
+        "ready": 1599,
+        "jsFiles": 1,
+        "jsKB": 478
+      }
+    ]
+  },
+  "app": {
+    "fcpMs": 1644,
+    "readyMs": 3399,
+    "jsFiles": 6,
+    "jsKB": 515,
+    "runs": [
+      {
+        "fcp": 1644,
+        "ready": 3401,
+        "jsFiles": 6,
+        "jsKB": 515
+      },
+      {
+        "fcp": 1644,
+        "ready": 3399,
+        "jsFiles": 6,
+        "jsKB": 515
+      },
+      {
+        "fcp": 1668,
+        "ready": 3424,
+        "jsFiles": 6,
+        "jsKB": 515
+      },
+      {
+        "fcp": 1640,
+        "ready": 3394,
+        "jsFiles": 6,
+        "jsKB": 515
+      },
+      {
+        "fcp": 1632,
+        "ready": 3386,
+        "jsFiles": 6,
+        "jsKB": 515
+      }
+    ]
+  }
+}
