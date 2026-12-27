@@ -24,14 +24,14 @@ import { Chart, Filler, type ChartData, type ChartOptions } from 'chart.js';
 import Card from '@/components/General/Card.vue';
 import LineGraph from '@/components/Graphs/LineGraph.vue';
 import { formatCurrency } from '@/services/helper';
-import { BLUE, GREEN } from '@/colors';
+import { FUTURE, FUTURE_INNER, FUTURE_OUTER, PAST } from '@/colors';
 import type { Spread } from '@/services/cashFlow';
 
 // the cone fills the space between two lines
 Chart.register(Filler);
 
-const INNER = 'rgba(96, 165, 250, 0.38)'; // blue-400
-const OUTER = 'rgba(96, 165, 250, 0.14)';
+const INNER = FUTURE_INNER;
+const OUTER = FUTURE_OUTER;
 
 export interface ConePoint extends Partial<Spread> {
   label: string;
@@ -73,7 +73,7 @@ const graphData = computed<ChartData>(() => ({
     {
       label: 'Middle',
       data: values('p50'),
-      borderColor: BLUE,
+      borderColor: FUTURE,
       borderDash: [6, 4],
       borderWidth: 2,
       pointRadius: 0,
@@ -82,8 +82,8 @@ const graphData = computed<ChartData>(() => ({
     {
       label: 'Actual',
       data: props.points.map(({ actual }) => actual ?? null),
-      borderColor: GREEN,
-      backgroundColor: GREEN,
+      borderColor: PAST,
+      backgroundColor: PAST,
       borderWidth: 2,
       pointRadius: 2.5,
       tension: 0.2,

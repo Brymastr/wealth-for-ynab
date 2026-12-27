@@ -2,7 +2,7 @@
   <main class="relative min-h-screen overflow-hidden bg-slate-950 text-slate-300 antialiased">
     <!-- soft glow behind the hero -->
     <div
-      class="pointer-events-none absolute inset-x-0 top-0 h-[44rem] bg-[radial-gradient(60rem_30rem_at_70%_-10%,rgba(59,130,246,0.22),transparent),radial-gradient(40rem_24rem_at_10%_10%,rgba(16,185,129,0.10),transparent)]"
+      class="look-glow pointer-events-none absolute inset-x-0 top-0 h-[44rem] bg-[radial-gradient(60rem_30rem_at_70%_-10%,rgba(59,130,246,0.22),transparent),radial-gradient(40rem_24rem_at_10%_10%,rgba(16,185,129,0.10),transparent)]"
       aria-hidden="true"
     ></div>
 
@@ -22,7 +22,8 @@
           </p>
           <h1 class="mt-6 text-5xl font-semibold tracking-tight text-white sm:text-6xl">
             Discover your
-            <span class="bg-linear-to-r from-blue-300 to-emerald-300 bg-clip-text text-transparent"
+            <span
+              class="look-plain-text bg-linear-to-r from-blue-300 to-emerald-300 bg-clip-text text-transparent"
               >wealth</span
             >
           </h1>
@@ -91,7 +92,7 @@
       <!-- closing call to action -->
       <section class="mx-auto max-w-6xl px-5 pt-4 pb-24">
         <div
-          class="flex flex-col items-center gap-6 rounded-3xl bg-linear-to-br from-blue-500/15 via-slate-900 to-emerald-500/10 px-6 py-12 text-center ring-1 ring-white/10 sm:px-12 lg:flex-row lg:justify-between lg:text-left"
+          class="look-flat flex flex-col items-center gap-6 rounded-3xl bg-linear-to-br from-blue-500/15 via-slate-900 to-emerald-500/10 px-6 py-12 text-center ring-1 ring-white/10 sm:px-12 lg:flex-row lg:justify-between lg:text-left"
         >
           <div>
             <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">

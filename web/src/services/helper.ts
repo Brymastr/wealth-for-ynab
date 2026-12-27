@@ -8,7 +8,7 @@ import {
   format,
   getMonth,
 } from 'date-fns';
-import { type WorthDate } from '@/types';
+import { type DateRangeIndices, type WorthDate } from '@/types';
 
 export function formatDate(date: string | Date) {
   return format(new Date(date), 'MMM yyyy');
@@ -104,6 +104,30 @@ export function isBetween(test: Date, start: Date, end: Date) {
 
 export function createDateList(input: WorthDate[]) {
   return input.map(({ date }) => formatEndOfMonth(date)) ?? [];
+}
+
+/**
+ * Carry a saved date range over to a freshly loaded list of months. Indices alone can point at other months once the
+ * list grows (a new month, or older history), so the range follows its months: a range that ended at the latest month
+ * still ends at the latest one, and one that started at the earliest still starts at the earliest.
+ */
+export function carryDateRange(
+  newList: string[],
+  oldList: string[] = [],
+  oldStart?: number,
+  oldEnd?: number,
+): DateRangeIndices {
+  const last = Math.max(newList.length - 1, 0);
+  const find = (index: number | undefined) => (index === undefined ? -1 : newList.indexOf(oldList[index]));
+
+  const endWasLatest = oldEnd === undefined || oldEnd >= oldList.length - 1;
+  const foundEnd = find(oldEnd);
+  const endIndex = endWasLatest || foundEnd === -1 ? last : foundEnd;
+
+  const foundStart = find(oldStart);
+  const startIndex = !oldStart || foundStart === -1 ? 0 : Math.min(foundStart, endIndex);
+
+  return { startIndex, endIndex };
 }
 
 const TimeUnits = ['year', 'month', 'week', 'day', 'hour', 'minute'] as const;

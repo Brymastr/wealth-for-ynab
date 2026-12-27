@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wealth for YNAB redesign</title>
+<meta name="claude:search" content="A design proposal for a personal finance web app that charts net worth, income and cash flow forecasts from a YNAB plan. It shows working dark-theme mockups of a landing page, a plan picker, a net worth dashboard with a draggable timeline, a forecast cone chart and a phone layout with bottom tabs, followed by design tokens, an audit of the current screens and a phased build plan. Also a style guide, UI redesign, design direction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--d0:#09090a;--bg:#0d0d0e;--s1:#141415;--s2:#1c1c1e;--s3:#242427;
+--line:rgba(236,233,226,.08);--line2:rgba(236,233,226,.14);
+--ink:#ecebe6;--ink2:#a6a49e;--ink3:#8a8883;
+--dawn:#ff8f6b;--dawn2:#ffb39a;--on-dawn:#1c0e09;
+--pos:#5cc48f;--neg:#f0716c;
+--ease:cubic-bezier(.22,1,.36,1);
+--sans:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+--mono:'Geist Mono',ui-monospace,'SFMono-Regular',Menlo,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--dawn);outline-offset:2px;border-radius:6px}
+a{color:var(--ink)}
+.num{font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:500;letter-spacing:-.025em;margin:0 0 20px;max-width:18ch}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;font-weight:500;letter-spacing:-.02em;margin:0 0 12px}
+h3{font-size:18px;font-weight:500;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.lede{font-size:18px;color:var(--ink2)}
+.muted{color:var(--ink3)}
+.sec2{color:var(--ink2)}
+.small{font-size:14px}
+.note{font-size:13px;color:var(--ink3)}
+.toc{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;position:sticky;top:0;z-index:20;background:rgba(13,13,14,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
+.toc a{flex:none;text-decoration:none;color:var(--ink2);font-size:14px;padding:8px 12px;border-radius:8px;transition:color .14s var(--ease),background-color .14s var(--ease)}
+.toc a:hover{color:var(--ink);background:var(--s1)}
+.hero{display:grid;gap:40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}}
+.ask{border:1px solid var(--line2);background:var(--s1);border-radius:14px;padding:20px 22px;margin-top:24px}
+.ask ol{margin:8px 0 0;padding-left:20px;color:var(--ink2)}
+.ask li{margin:6px 0}
+.ask b{color:var(--ink);font-weight:500}
+.frame{position:relative;width:100%;overflow:hidden;border-radius:16px;border:1px solid var(--line2);background:var(--bg)}
+.frame>.scr{position:absolute;top:0;left:0;transform-origin:0 0}
+.phone{max-width:390px;border-radius:36px;border:1px solid var(--line2)}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 2px 0;font-size:14px;color:var(--ink3)}
+.cap b{color:var(--ink2);font-weight:500}
+.grid2{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.side{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.side{grid-template-columns:minmax(0,7fr) minmax(0,3fr);align-items:start}}
+.points{list-style:none;margin:0;padding:0}
+.points li{padding:12px 0;border-top:1px solid var(--line);color:var(--ink2)}
+.points li b{color:var(--ink);font-weight:500}
+/* directions */
+.dirs{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.dirs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dir{border-radius:16px;border:1px solid var(--line2);overflow:hidden;display:flex;flex-direction:column}
+.dir .sw{padding:22px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between}
+.dir .meta{padding:18px 22px;background:var(--s1);border-top:1px solid var(--line);flex:1}
+.dir .meta p{font-size:15px;color:var(--ink2);margin-bottom:8px}
+.pick{display:inline-block;font-size:13px;color:var(--on-dawn);background:var(--dawn);border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+.chips{display:flex;gap:6px;margin-top:10px}
+.chips i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.08)}
+/* tables */
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-weight:500;color:var(--ink3);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+.tbl td:first-child{color:var(--ink)}
+.tag{display:inline-block;font-size:13px;border-radius:6px;padding:1px 8px;background:var(--s2);color:var(--ink)}
+.tag.ch{background:rgba(255,143,107,.14);color:var(--dawn2)}
+.scroll{overflow-x:auto}
+.phases{display:grid;gap:12px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border:1px solid var(--line);background:var(--s1);border-radius:14px;padding:18px 20px}
+@media(min-width:800px){.ph{grid-template-columns:200px minmax(0,1fr)}}
+.ph h3{margin:0}
+.ph .k{font-family:var(--mono);font-size:13px;color:var(--ink3)}
+.ph p{color:var(--ink2);margin:0 0 6px;font-size:15px}
+.tok{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tok div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--s1);font-size:13px;color:var(--ink2)}
+.tok i{display:block;height:36px;border-radius:8px;margin-bottom:8px;border:1px solid var(--line)}
+.tok b{display:block;color:var(--ink);font-weight:500;font-size:14px}
+.tok code{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+.kit{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--s1)}
+footer{border-top:1px solid var(--line);color:var(--ink3);font-size:14px}
+
+/* ====== app mockup (Horizon) ====== */
+.app{font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:500;transition:background-color .14s var(--ease),transform .12s var(--ease),color .14s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ink);color:#121212;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.pri:hover{background:#fff}
+.btn.sec{background:var(--s2);box-shadow:inset 0 0 0 1px var(--line2),inset 0 1px 0 rgba(255,255,255,.05)}
+.btn.sec:hover{background:var(--s3)}
+.btn.ghost{color:var(--ink2)}.btn.ghost:hover{color:var(--ink);background:var(--s2)}
+.btn.lg{height:46px;padding:0 20px;font-size:15px;border-radius:11px}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.seg{position:relative;display:inline-flex;padding:3px;border-radius:10px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{position:relative;z-index:1;height:28px;padding:0 12px;font-size:13px;font-weight:500;color:var(--ink3);border-radius:7px;transition:color .16s var(--ease)}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg button:disabled{color:#4a4946;cursor:not-allowed}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:0;border-radius:7px;background:var(--s3);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px var(--line);transition:transform .32s var(--ease),width .32s var(--ease)}
+.sw-t{position:relative;width:34px;height:20px;border-radius:10px;background:var(--s3);box-shadow:inset 0 0 0 1px var(--line2);transition:background-color .18s var(--ease);flex:none}
+.sw-t::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:7px;background:var(--ink2);transition:transform .22s var(--ease),background-color .18s var(--ease)}
+.sw-t[aria-checked=true]{background:var(--dawn)}
+.sw-t[aria-checked=true]::after{transform:translateX(14px);background:var(--on-dawn)}
+.lbl{font-size:13px;color:var(--ink2)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--ink3)}
+/* desktop shell */
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);height:100%}
+.rail{background:var(--d0);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 10px;position:relative}
+.planbtn{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 10px;border-radius:10px;text-align:left;transition:background-color .14s var(--ease)}
+.planbtn:hover,.planbtn[aria-expanded=true]{background:var(--s2)}
+.planbtn .mk{width:24px;height:24px;border-radius:7px;background:var(--s3);display:grid;place-items:center;color:var(--dawn)}
+.planbtn .mk svg{width:14px;height:14px;fill:currentColor}
+.planbtn .t{flex:1;line-height:1.2}
+.planbtn .t b{display:block;font-weight:500;font-size:14px}
+.planbtn .t span{font-size:12px;color:var(--ink3)}
+.navg{margin-top:20px}
+.navg .h{font-size:12px;color:var(--ink3);padding:0 10px;margin-bottom:6px}
+.nl{display:flex;align-items:center;gap:10px;width:100%;height:34px;padding:0 10px;border-radius:8px;color:var(--ink2);font-size:14px;margin-bottom:2px;transition:background-color .14s var(--ease),color .14s var(--ease)}
+.nl:hover{color:var(--ink);background:var(--s1)}
+.nl.on{color:var(--ink);background:var(--s2);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.nl.on .ico{color:var(--dawn)}
+.railfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:8px}
+.mock{font-family:var(--mono);font-size:11px;color:var(--ink3);padding:6px 10px 0}
+.pop{position:absolute;top:58px;left:10px;width:300px;background:var(--s2);border-radius:14px;box-shadow:0 0 0 1px var(--line2),0 16px 40px rgba(0,0,0,.5);padding:6px;opacity:0;transform:translateY(-6px) scale(.98);transform-origin:20% 0;pointer-events:none;transition:opacity .18s var(--ease),transform .22s var(--ease);z-index:5}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+.pop .ph2{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 6px;font-size:12px;color:var(--ink3)}
+.pi{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:9px;text-align:left;transition:background-color .14s var(--ease)}
+.pi:hover{background:var(--s3)}
+.pi .t{flex:1;line-height:1.3}
+.pi .t b{display:block;font-weight:500}
+.pi .t span{font-size:12px;color:var(--ink3)}
+.pi .ck{color:var(--dawn);opacity:0;transition:opacity .14s}
+.pi[aria-selected=true] .ck{opacity:1}
+.kc{font-family:var(--mono);font-size:11px;color:var(--ink3);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;line-height:16px}
+.pane{padding:24px 32px;overflow:hidden;transition:opacity .2s var(--ease)}
+.pane.dim{opacity:.35}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.big{font-size:48px;font-weight:500;letter-spacing:-.025em;line-height:1.05;margin-top:4px}
+.delta{font-size:14px;margin-top:6px;color:var(--ink2)}
+.up{color:var(--pos)}.dn{color:var(--neg)}
+.ribbon{margin-top:18px;position:relative;height:56px;border-radius:10px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);touch-action:none}
+.ribbon svg{position:absolute;inset:0;width:100%;height:100%}
+.chartbox{position:relative;margin-top:14px}
+.chartbox svg{display:block;width:100%}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--s3);border-radius:8px;box-shadow:0 0 0 1px var(--line2),0 8px 24px rgba(0,0,0,.4);padding:6px 10px;font-size:12px;white-space:nowrap;opacity:0;transform:translate(-50%,-4px);transition:opacity .12s var(--ease)}
+.tip.on{opacity:1}
+.statrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.6fr);gap:12px;margin-top:18px}
+.card{background:var(--s1);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:16px 18px}
+.card .v{font-size:22px;font-weight:500;letter-spacing:-.01em;margin-top:6px}
+.card .s{font-size:12px;color:var(--ink3);margin-top:4px}
+.rank{display:grid;grid-template-columns:72px minmax(0,1fr) 78px;gap:8px 10px;align-items:center;margin-top:8px;font-size:13px}
+.rank .bar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden}
+.rank .bar i{display:block;height:100%;border-radius:3px;background:var(--ink3);transition:width .42s var(--ease)}
+.rank .bar i.best{background:var(--dawn)}
+.rank .r{text-align:right}
+/* landing mock */
+.lnd{height:100%;display:flex;flex-direction:column;background:var(--bg)}
+.lnav{display:flex;justify-content:space-between;align-items:center;padding:20px 48px}
+.wm{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:500;letter-spacing:-.01em}
+.wm svg{width:26px;height:26px;fill:var(--dawn)}
+.lhero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding:48px 48px 32px;flex:1}
+.lhero h4{font-size:60px;line-height:1.02;font-weight:500;letter-spacing:-.035em;margin:0 0 20px}
+.lhero p{font-size:18px;color:var(--ink2);line-height:1.55;margin:0 0 28px}
+.prev{background:var(--s1);border-radius:18px;box-shadow:inset 0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.45);padding:22px}
+.lfeat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:28px 48px;border-top:1px solid var(--line)}
+.lfeat b{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+.lfeat span{color:var(--ink3);font-size:13px}
+.lfoot{display:flex;justify-content:space-between;padding:16px 48px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink3)}
+/* forecast mock */
+.figs{display:flex;gap:40px;margin-top:4px}
+.figs .v{font-size:30px;font-weight:500;letter-spacing:-.02em}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--ink3);align-items:center}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:0}
+.oneoff{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.oneoff .t{flex:1;line-height:1.3}
+.oneoff .t span{display:block;font-size:12px;color:var(--ink3)}
+/* phone */
+.ph-app{height:100%;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.ph-top{display:flex;justify-content:space-between;align-items:center;padding:52px 16px 6px}
+.ph-plan{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px 0 6px;border-radius:10px;font-weight:500;font-size:16px}
+.ph-plan:active{background:var(--s2)}
+.ph-plan svg.m{width:18px;height:18px;fill:var(--dawn)}
+.ph-av{width:40px;height:40px;border-radius:20px;background:var(--s2);display:grid;place-items:center;color:var(--ink2)}
+.ph-body{flex:1;overflow:hidden;position:relative}
+.ph-scr{position:absolute;inset:0;padding:4px 16px 120px;overflow-y:auto;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .22s var(--ease),transform .3s var(--ease)}
+.ph-scr.on{opacity:1;transform:none;pointer-events:auto}
+.pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--ink2)}
+.tabs{position:absolute;left:0;right:0;bottom:0;padding:8px 8px 26px;background:rgba(9,9,10,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:3}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;height:48px;justify-content:center;font-size:11px;color:var(--ink3);position:relative;z-index:1;transition:color .16s var(--ease)}
+.tab .ico{width:20px;height:20px}
+.tab[aria-selected=true]{color:var(--ink)}
+.tab[aria-selected=true] .ico{color:var(--dawn)}
+.tabs .ind{position:absolute;top:8px;height:48px;border-radius:12px;background:var(--s2);transition:transform .34s var(--ease);z-index:0}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .22s var(--ease);z-index:6}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--s1);border-radius:20px 20px 0 0;box-shadow:0 -1px 0 var(--line2);padding:8px 16px 32px;transform:translateY(105%);transition:transform .38s var(--ease);z-index:7}
+.sheet.on{transform:none}
+.grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--s3);margin:4px auto 14px}
+.sheet h5{font-size:17px;font-weight:500;margin:0 0 12px}
+.sl{display:flex;align-items:center;gap:12px;width:100%;height:48px;padding:0 4px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.sl .ico{color:var(--ink3);width:18px;height:18px}
+.qa{background:var(--s1);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:14px;margin-top:12px}
+.chip{display:inline-flex;height:34px;align-items:center;padding:0 12px;border-radius:17px;background:var(--s1);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--ink2);margin:0 6px 8px 0}
+.yb{display:grid;grid-template-columns:40px minmax(0,1fr) 76px;gap:10px;align-items:center;font-size:13px;margin:10px 0}
+.yb .bar{height:10px;border-radius:5px;background:var(--s2);overflow:hidden}
+.yb .bar i{display:block;height:100%;background:var(--ink3);border-radius:5px}
+.yb .bar i.cur{background:var(--dawn)}
+.composer{position:absolute;left:16px;right:16px;bottom:96px;display:flex;align-items:center;gap:8px;height:48px;border-radius:24px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line2);padding:0 6px 0 16px;color:var(--ink3);font-size:14px}
+.composer span{flex:1}
+.composer i{width:36px;height:36px;border-radius:18px;background:var(--ink);display:grid;place-items:center;color:#111}
+/* direction swatches */
+.sw-a{background:#0d0d0e;font-family:var(--sans)}
+.sw-b{background:#12100e;font-family:'Newsreader',Georgia,serif;color:#efe7d6}
+.sw-c{background:#0a0b0d;font-family:'JetBrains Mono',ui-monospace,monospace;color:#d9dde5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
+</style>
+</head>
+<body>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#top">Summary</a><a href="#landing">Landing</a><a href="#dashboard">Net worth</a><a href="#forecast">Forecast</a><a href="#phone">Phone</a><a href="#directions">Directions</a><a href="#system">Design system</a><a href="#audit">Today's screens</a><a href="#keep">Keep or change</a><a href="#plan">Build plan</a>
+</nav>
+
+<header class="band" id="top">
+  <div class="wrap hero">
+    <div>
+      <h1>One timeline that every page shares</h1>
+      <p class="lede">The direction I suggest is called Horizon. Wealth for YNAB is about the years, so time becomes the main control: one draggable timeline sits above every page, the past is drawn in ivory, and everything after today (forecasts and projections) is drawn in one warm coral.</p>
+      <p class="sec2">Graphite surfaces, Geist type, one accent, and motion only where it explains something: ranges zoom, numbers count to their new value, panels rise a few pixels. All of it switches off when the phone or computer asks for reduced motion.</p>
+      <div class="ask">
+        <b>What I need from you before any code</b>
+        <ol>
+          <li><b>Approve Horizon</b>, or pick Intaglio or Instrument (further down), or mix parts</li>
+          <li><b>Decide the keep or change list</b>, mainly the plan picker and settings, which you asked to keep in the last restyle</li>
+          <li><b>Approve the first PR</b>: tokens, fonts and shared controls only, with no layout change</li>
+        </ol>
+      </div>
+      <p class="note" style="margin-top:14px">Every mockup below works: drag the timeline, hover the charts, open the plan picker, tap the phone tabs. All numbers are made up.</p>
+    </div>
+    <div>
+      <div class="frame" data-w="1280" data-h="800"><div class="scr app" id="heroDash"></div></div>
+      <div class="cap"><span><b>Net worth</b> on desktop</span><span>Drag the handles or pick 1Y, 3Y, 5Y</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="landing" style="background:var(--d0)">
+  <div class="wrap">
+    <h2>Landing: same promise, quieter frame</h2>
+    <p class="sec2">Your logo mark, the "Discover your wealth" title, the shuffling sample chart and "Made by Brycen" all stay. The gradient word, the background glows, the pill badge and the four icon cards go. The sample chart now shows the coral projection past today, which explains the product in one picture.</p>
+    <div class="side" style="margin-top:28px">
+      <div>
+        <div class="frame" data-w="1280" data-h="760"><div class="scr app" id="landDesk"></div></div>
+        <div class="cap"><span><b>Desktop</b></span><span>Press New numbers to see the chart morph</span></div>
+      </div>
+      <div>
+        <div class="frame phone" data-w="390" data-h="844"><div class="scr app" id="landPhone"></div></div>
+        <div class="cap"><span><b>Phone</b></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="dashboard">
+  <div class="wrap">
+    <h2>Net worth and the plan picker</h2>
+    <p class="sec2">Navigation moves to a left rail grouped into Overview, Investing and Insights, so eleven top bar items become seven pages plus settings. The plan name at the top of the rail opens a picker in place, instead of a full-screen overlay, and switching plans fades the page and counts the numbers to the new plan.</p>
+    <div style="margin-top:28px">
+      <div class="frame" data-w="1280" data-h="800"><div class="scr app" id="mainDash"></div></div>
+      <div class="cap"><span><b>Try it:</b> open "Household plan" in the rail and pick another plan, then hover the chart</span><span>Hovering moves the big number, not a floating tooltip</span></div>
+    </div>
+    <div class="grid2" style="margin-top:36px">
+      <ul class="points">
+        <li><b>The timeline is global.</b> Pick 3Y on Net worth and Income, Stats and Gains open on the same 3 years. The range is kept in the address, so a refresh or a shared link keeps it.</li>
+        <li><b>The chart and the headline are one control.</b> Hover or touch a month and the big figure and its change describe that month, including projected months past today. Let go and it counts back.</li>
+      </ul>
+      <ul class="points">
+        <li><b>Stat cards are numbers.</b> No icon tiles. Four compact figures, then a ranked list of the biggest months with thin bars, the best month in coral.</li>
+        <li><b>Presets that don't fit are greyed out.</b> On a plan with 8 months of history, 1Y, 3Y and 5Y are disabled instead of pushing a handle off screen.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="forecast" style="background:var(--d0)">
+  <div class="wrap">
+    <h2>Forecast: the chart-heavy page</h2>
+    <p class="sec2">The cone keeps your 50% and 90% bands, now in coral so they read as "after today" at a glance. Changing the look-ahead unrolls the cone from the today line. Ticking a one-off moves the cone and the figures with it, so cause and effect sit side by side.</p>
+    <div style="margin-top:28px">
+      <div class="frame" data-w="1280" data-h="760"><div class="scr app" id="fcDash"></div></div>
+      <div class="cap"><span><b>Try it:</b> switch 3, 6 and 12 months, then include the car purchase</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="phone">
+  <div class="wrap side">
+    <div>
+      <h2>Phone: tabs at the bottom, sheets for choices</h2>
+      <p class="sec2">The logo no longer hides the menu. Four pages you use most sit in a bottom tab bar, with More for the rest. The plan name and the date range open sheets that rise from the bottom, where thumbs already are, and the chart scrubs under a finger.</p>
+      <ul class="points" style="margin-top:20px">
+        <li><b>Tabs:</b> Net worth, Income, Forecast, Ask, More. The lit pill slides to the tab you pick.</li>
+        <li><b>Range sheet:</b> the same presets and timeline as desktop, with bigger handles.</li>
+        <li><b>Plan sheet:</b> plans with their start month, a tick on the current one.</li>
+        <li><b>Ask:</b> the question box docks above the tabs, answers come back as text with small bars.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="frame phone" data-w="390" data-h="844"><div class="scr app" id="phApp"></div></div>
+      <div class="cap"><span><b>Try it:</b> tap the date pill, the plan name, and More</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="directions" style="background:var(--d0)">
+  <div class="wrap">
+    <h2>Three directions</h2>
+    <p class="sec2">All three are dark only and drop the current navy and blue, which is the Tailwind default most generated apps use. They differ in what carries the character.</p>
+    <div class="dirs" style="margin-top:24px">
+      <article class="dir">
+        <div class="sw sw-a"><div><div class="lbl">Net worth, Dec 2026</div><div style="font-size:34px;font-weight:500;letter-spacing:-.02em" class="num">$214,860</div></div><svg id="dA" viewBox="0 0 300 70" height="70" aria-hidden="true"></svg></div>
+        <div class="meta"><h3>Horizon <span class="pick">My pick</span></h3><p>Graphite, ivory text, dawn coral for anything after today. Geist with tabular figures. Signature: the today line and the shared timeline.</p><p>Calm for daily use, and the accent means something: future versus past.</p><div class="chips"><i style="background:#0d0d0e"></i><i style="background:#1c1c1e"></i><i style="background:#ecebe6"></i><i style="background:#ff8f6b"></i><i style="background:#5cc48f"></i></div></div>
+      </article>
+      <article class="dir">
+        <div class="sw sw-b"><div><div style="font-size:14px;color:#b0a690">Net worth, December 2026</div><div style="font-size:40px;line-height:1.1" class="num">$214,860</div></div><svg id="dB" viewBox="0 0 300 70" height="70" aria-hidden="true"></svg></div>
+        <div class="meta"><h3>Intaglio</h3><p>Warm black and paper ivory, big figures in Newsreader serif like a banknote, verdigris green accent, fine engraved rules.</p><p>The most distinctive, but serif figures are harder to scan in dense tables like Gains and Room.</p><div class="chips"><i style="background:#12100e"></i><i style="background:#1f1b17"></i><i style="background:#efe7d6"></i><i style="background:#5fb3a1"></i><i style="background:#c9a36a"></i></div></div>
+      </article>
+      <article class="dir">
+        <div class="sw sw-c"><div><div style="font-size:12px;color:#7d8595">net_worth · 2026-12</div><div style="font-size:30px" class="num">214,860.00</div></div><svg id="dC" viewBox="0 0 300 70" height="70" aria-hidden="true"></svg></div>
+        <div class="meta"><h3>Instrument</h3><p>Near-black, mono type throughout, dense tables, keycaps and a command palette on <span class="kc">⌘K</span>, one lilac accent.</p><p>Fast for you as a power user, but reads like a developer tool to anyone you'd charge for Pro.</p><div class="chips"><i style="background:#0a0b0d"></i><i style="background:#16181c"></i><i style="background:#d9dde5"></i><i style="background:#b9a6ff"></i><i style="background:#6ee7b7"></i></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="system">
+  <div class="wrap">
+    <h2>Horizon, as a system</h2>
+    <p class="sec2">These become CSS variables in Tailwind's theme, replacing the Tailwind 3 palette that index.css carries today, so every page draws from one set.</p>
+    <h3 style="margin-top:28px">Colour</h3>
+    <div class="tok" id="tokC"></div>
+    <h3 style="margin-top:32px">Type</h3>
+    <div class="scroll"><table class="tbl" style="min-width:560px">
+      <thead><tr><th>Use</th><th>Size and weight</th><th>Sample</th></tr></thead>
+      <tbody>
+        <tr><td>Headline figure</td><td>48 / 500, tabular, −0.025em</td><td><span class="num" style="font-size:28px;font-weight:500;color:var(--ink)">$214,860</span></td></tr>
+        <tr><td>Page title</td><td>28 / 500</td><td style="font-size:20px;color:var(--ink)">Contribution room</td></tr>
+        <tr><td>Card figure</td><td>24 / 500, tabular</td><td class="num" style="font-size:20px;color:var(--ink)">+$1,443</td></tr>
+        <tr><td>Body and nav</td><td>14 / 400 and 500</td><td>Average month over 59 months</td></tr>
+        <tr><td>Meta and axis labels</td><td>12 / 400 Geist Mono</td><td style="font-family:var(--mono);font-size:12px">Jan 2024 · $150k</td></tr>
+      </tbody>
+    </table></div>
+    <h3 style="margin-top:32px">Motion</h3>
+    <div class="scroll"><table class="tbl" style="min-width:560px">
+      <thead><tr><th>What moves</th><th>How</th><th>With reduced motion</th></tr></thead>
+      <tbody>
+        <tr><td>Hover, press, toggles</td><td>140 ms colour or surface step, press scales to 0.97</td><td>Colour change only, instant</td></tr>
+        <tr><td>Menus, popovers, tooltips</td><td>200 ms fade and 6 px rise from where they open</td><td>Appear in place</td></tr>
+        <tr><td>Sheets, segmented thumb, tab pill</td><td>320 to 380 ms slide</td><td>Jump to the end</td></tr>
+        <tr><td>Range change on a chart</td><td>420 ms zoom of the axis, numbers count to the new value</td><td>Redraw at once</td></tr>
+        <tr><td>Forecast look-ahead</td><td>Cone unrolls from the today line</td><td>Redraw at once</td></tr>
+        <tr><td>Page load</td><td>One 300 ms fade and rise of the content, nothing else</td><td>No entrance</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note" style="margin-top:10px">One easing curve everywhere: cubic-bezier(0.22, 1, 0.36, 1). Only colour, opacity and transform animate, never width or height, so phones stay smooth. No looping animation anywhere.</p>
+    <h3 style="margin-top:32px">Controls</h3>
+    <div class="kit app" id="kit"></div>
+  </div>
+</section>
+
+<section class="band" id="audit" style="background:var(--d0)">
+  <div class="wrap">
+    <h2>What reads as generic today</h2>
+    <p class="sec2">From the dev site's mock data at desktop and phone widths, and the frontend code.</p>
+    <div class="grid2" style="margin-top:20px">
+      <ul class="points">
+        <li><b>Navigation.</b> Eleven buttons split around a centred plan name, which overlaps the Net Worth button at 1440 px. Settings, Budgets and Logout sit beside pages as if they were pages.</li>
+        <li><b>Phone menu.</b> The logo is the menu button, and it opens a 2 by 4 grid that covers the page.</li>
+        <li><b>Three toggle styles.</b> Date presets, Forecast's month pills and Stats' tabs each look different.</li>
+        <li><b>Dates are per page.</b> Each page has its own bar and its own range, and Forecast has none, so the range resets as you move around.</li>
+        <li><b>Plan picker and settings.</b> Still the 2021 design: thin uppercase 6xl titles, "Go!", a radial glow, and the page shows through below.</li>
+      </ul>
+      <ul class="points">
+        <li><b>Stat cards.</b> Icon tiles, Title Case labels, figures big enough to overflow, and Worst Month in red with no minus sign.</li>
+        <li><b>Landing.</b> Gradient text on "wealth", blue and green glows, a pill badge, a glow under the button, four equal icon cards and a gradient closing card.</li>
+        <li><b>Numbers.</b> $87k, $132,375 and −$21,500.00 on neighbouring screens.</li>
+        <li><b>Colour.</b> Slate and blue-400 everywhere, with the Tailwind 3 palette copied into index.css.</li>
+        <li><b>Waiting.</b> "Loading YNAB Data..." with a spinning icon instead of the page's shape, and Ask's sparkle icon and yellow badge.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="keep">
+  <div class="wrap">
+    <h2>Keep or change</h2>
+    <p class="sec2">On Dec 23 you asked to keep the first four items. Since this is a fresh start, here is what I'd do with each. Your call on every row.</p>
+    <div class="scroll" style="margin-top:18px"><table class="tbl" style="min-width:640px">
+      <thead><tr><th>Item</th><th>Suggestion</th><th>What changes</th></tr></thead>
+      <tbody>
+        <tr><td>Logo mark and wordmark</td><td><span class="tag">Keep</span></td><td>Same mark, in coral; wordmark set in Geist as "wealth for ynab"</td></tr>
+        <tr><td>"Discover your wealth"</td><td><span class="tag">Keep</span></td><td>Solid ivory instead of the gradient word</td></tr>
+        <tr><td>Random sample chart</td><td><span class="tag">Keep</span></td><td>Morphs to new numbers and shows the coral projection</td></tr>
+        <tr><td>"Made by Brycen"</td><td><span class="tag">Keep</span></td><td>Moves to the footer line</td></tr>
+        <tr><td>Plan picker (full screen)</td><td><span class="tag ch">Change</span></td><td>Popover on desktop, sheet on phone. "Budgets" becomes "Plans", YNAB's current word. Option: keep it full screen, restyled</td></tr>
+        <tr><td>Settings page</td><td><span class="tag ch">Change</span></td><td>Its two switches move into a small menu at the bottom of the rail</td></tr>
+        <tr><td>Date range slider</td><td><span class="tag ch">Change</span></td><td>Becomes the shared timeline, keeping its presets and the 1Y fix</td></tr>
+        <tr><td>Randomize Dummy Data button</td><td><span class="tag ch">Change</span></td><td>Only on mock data, moved into the rail menu</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="plan" style="background:var(--d0)">
+  <div class="wrap">
+    <h2>Build plan: six PRs, each with before and after shots</h2>
+    <p class="sec2">Each PR goes into main for you to merge, with desktop and phone screenshots of every screen it touches and browser checks updated in the same PR. Nothing reaches prod until you release.</p>
+    <div class="phases" style="margin-top:22px">
+      <div class="ph"><div><h3>1. Foundations</h3><div class="k">no layout change</div></div><div><p>Tokens in index.css, Geist and Geist Mono, one number formatter, and shared Button, Segmented, Switch and Card components swapped in across pages. One chart theme file replaces colors.ts.</p><p class="note">Risk: low. Every page changes colour at once, so the screenshot set is large.</p></div></div>
+      <div class="ph"><div><h3>2. Shell and navigation</h3><div class="k">rail, tabs, plan picker</div></div><div><p>Left rail on desktop, bottom tabs and More sheet on phone, plan popover and sheet replacing BudgetSelect and Settings overlays, short page transitions.</p><p class="note">Risk: medium. The menu link, budget list and phone menu browser checks get rewritten with it.</p></div></div>
+      <div class="ph"><div><h3>3. Shared timeline</h3><div class="k">one range for every page</div></div><div><p>One date range composable that Net worth, Income, Stats, Gains and Room read, the timeline component replacing DateRange and DateSlider, range kept in the address, arrow keys on the handles.</p><p class="note">Risk: medium. Each page owns its own range today, so this touches every page's data setup.</p></div></div>
+      <div class="ph"><div><h3>4. Charts and motion</h3><div class="k">net worth and forecast first</div></div><div><p>Hover and touch drive the headline figure, numbers count to new values, axis zoom on range change, today line and coral projection, cone unroll. Chart.js stays, with one small plugin for the today line and crosshair.</p><p class="note">Risk: medium. Chart.js animates data changes on its own and needs tuning to zoom rather than bounce. The flaky phone forecast check lives here, so I'll fix it in this PR if it fails.</p></div></div>
+      <div class="ph"><div><h3>5. Remaining pages</h3><div class="k">income, room, gains, stats, ask</div></div><div><p>Same cards, tables and controls on the other pages. Stats' eight tabs become a segmented control that scrolls on phones. Ask gets the docked question box.</p><p class="note">Risk: low, but the largest diff.</p></div></div>
+      <div class="ph"><div><h3>6. Landing and waiting states</h3><div class="k">first impression</div></div><div><p>The new landing page, and loading states shaped like the page instead of "Loading YNAB Data...".</p><p class="note">Risk: low. This could go first if you'd rather prod's front door change with the v2 release.</p></div></div>
+    </div>
+    <p class="note" style="margin-top:18px">The v2 release plan in your release channel is separate. These PRs land on dev, so they'll ship with whichever release you run after they merge.</p>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">Design proposal for wealth for ynab. Mockup numbers are made up. The review used the unslop skill by Damir Sokolovsky (CC BY 4.0).</div>
+</footer>
+
+<script>
+{
+const rm = matchMedia('(prefers-reduced-motion: reduce)');
+const NS = 'http://www.w3.org/2000/svg';
+const MARK = 'M0.69,11.331l1.363,0.338l1.026-1.611l-1.95-0.482c-0.488-0.121-0.981,0.174-1.102,0.66 C-0.094,10.719,0.202,11.209,0.69,11.331z M18.481,11.592l-4.463,4.016l-5.247-4.061c-0.1-0.076-0.215-0.133-0.338-0.162 l-0.698-0.174l-1.027,1.611l1.1,0.273l5.697,4.408c0.166,0.127,0.362,0.189,0.559,0.189c0.219,0,0.438-0.078,0.609-0.232 l5.028-4.527c0.372-0.334,0.401-0.906,0.064-1.277C19.428,11.286,18.854,11.256,18.481,11.592z M8.684,7.18l4.887,3.129 c0.413,0.264,0.961,0.154,1.24-0.246l5.027-7.242c0.286-0.412,0.183-0.977-0.231-1.26c-0.414-0.285-0.979-0.182-1.265,0.23 l-4.528,6.521L8.898,5.165C8.694,5.034,8.447,4.991,8.21,5.042c-0.236,0.053-0.442,0.197-0.571,0.4L0.142,17.209 c-0.27,0.422-0.144,0.983,0.28,1.25c0.15,0.096,0.319,0.141,0.486,0.141c0.301,0,0.596-0.149,0.768-0.42L8.684,7.18z';
+const IC = {
+  nw:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
+  inc:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  fc:'<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
+  gains:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  room:'<path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+  stats:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  ask:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  set:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  shuf:'<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="M2 6h1.4c1.3 0 2.5.6 3.3 1.7l.6.9M22 18h-6c-1.3 0-2.5-.6-3.3-1.7l-.6-.9"/>',
+  send:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+};
+const ic = (k, c) => `<svg class="ico${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const mark = c => `<svg class="${c || ''}" viewBox="0 0 20 20" aria-hidden="true"><path d="${MARK}"/></svg>`;
+
+/* numbers */
+const money = (n, sign) => (n < 0 ? '−' : sign ? '+' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+const kfmt = n => '$' + (Math.abs(n) >= 1000 ? Math.round(n / 1000) + 'k' : Math.round(n));
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mlabel = i => MON[((i % 12) + 12) % 12] + ' ' + (2022 + Math.floor(i / 12));
+const ease = p => 1 - Math.pow(1 - p, 4);
+const jobs = new WeakMap();
+function tween(key, dur, step, done) {
+  const id = {}; jobs.set(key, id);
+  if (rm.matches) { step(1); if (done) done(); return; }
+  const t0 = performance.now();
+  const f = t => { if (jobs.get(key) !== id) return; const p = Math.min(1, (t - t0) / dur); step(ease(p)); if (p < 1) requestAnimationFrame(f); else if (done) done(); };
+  requestAnimationFrame(f);
+}
+function setNum(el, v, fmt) { jobs.set(el, {}); el._v = v; el.textContent = fmt(v); }
+function countTo(el, to, fmt) {
+  const from = el._v ?? to; el._v = to;
+  tween(el, 500, e => { el.textContent = fmt(from + (to - from) * e); });
+}
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gen(seed, start, n, drift, vol) {
+  const r = rng(seed); const out = [start]; let w = start;
+  for (let i = 1; i < n; i++) { let d = drift * (0.6 + i / n) + (r() - 0.42) * vol; if (r() < 0.08) d -= vol * 1.4 * r(); w += d; out.push(Math.round(w)); }
+  return out;
+}
+function proj(data, k) {
+  const n = data.length, back = Math.min(12, n - 1);
+  const slope = back > 0 ? (data[n - 1] - data[n - 1 - back]) / back : 0;
+  const sd = Math.max(800, Math.abs(slope) * 0.9);
+  const out = [];
+  for (let j = 1; j <= k; j++) out.push({ m: data[n - 1] + slope * j, lo: data[n - 1] + slope * j - 1.28 * sd * Math.sqrt(j), hi: data[n - 1] + slope * j + 1.28 * sd * Math.sqrt(j) });
+  return out;
+}
+function el(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+
+/* plans */
+const PLANS = [
+  { id: 'hh', name: 'Household plan', since: 0, data: gen(11, 61400, 60, 2400, 4200) },
+  { id: 'st', name: 'Starter plan', since: 24, data: gen(5, 8200, 36, 820, 1500) },
+  { id: 'nw', name: 'New plan', since: 52, data: gen(23, 3100, 8, 450, 700) }
+];
+
+/* frame scaling */
+const scaleObs = new ResizeObserver(entries => {
+  for (const en of entries) { const f = en.target, s = f.firstElementChild, w = +f.dataset.w, h = +f.dataset.h; const k = Math.min(1, f.clientWidth / w); s.style.width = w + 'px'; s.style.height = h + 'px'; s.style.transform = `scale(${k})`; f.style.height = h * k + 'px'; }
+});
+document.querySelectorAll('.frame').forEach(f => scaleObs.observe(f));
+
+/* segmented control */
+function seg(items, cur, onPick, disabled) {
+  const wrap = document.createElement('div'); wrap.className = 'seg'; wrap.setAttribute('role', 'group');
+  wrap.innerHTML = '<span class="thumb"></span>' + items.map(t => `<button type="button" aria-pressed="${t === cur}">${t}</button>`).join('');
+  const th = wrap.querySelector('.thumb');
+  const place = () => { const b = [...wrap.querySelectorAll('button')].find(x => x.getAttribute('aria-pressed') === 'true'); if (!b) { th.style.width = '0'; return; } th.style.width = b.offsetWidth + 'px'; th.style.transform = `translateX(${b.offsetLeft}px)`; };
+  wrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    wrap.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); place(); onPick(b.textContent);
+  }));
+  wrap.set = (val, dis) => { wrap.querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', x.textContent === val); x.disabled = !!(dis && dis.includes(x.textContent)); }); place(); };
+  if (disabled) wrap.set(cur, disabled);
+  requestAnimationFrame(place);
+  return wrap;
+}
+
+/* line chart into an svg with a fixed viewBox */
+function lineChart(svg, o) {
+  // o: W,H,data,s,e,pad,y0,y1,proj(array),axis(bool),hover
+  const { W, H } = o, L = 8, R = o.axis ? 56 : 8, T = 10, B = o.axis ? 26 : 8;
+  const iw = W - L - R, ih = H - T - B;
+  const dom1 = o.e + o.pad;
+  const x = i => L + (i - o.s) / (dom1 - o.s) * iw;
+  const y = v => T + (1 - (v - o.y0) / (o.y1 - o.y0)) * ih;
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const defs = el('defs', {}); const cp = el('clipPath', { id: o.id + 'c' }); cp.appendChild(el('rect', { x: L, y: 0, width: iw, height: H })); defs.appendChild(cp);
+  const gr = el('linearGradient', { id: o.id + 'g', x1: 0, y1: 0, x2: 0, y2: 1 });
+  gr.appendChild(el('stop', { offset: 0, 'stop-color': '#ecebe6', 'stop-opacity': .10 })); gr.appendChild(el('stop', { offset: 1, 'stop-color': '#ecebe6', 'stop-opacity': 0 }));
+  defs.appendChild(gr); svg.appendChild(defs);
+  if (o.axis) {
+    const step = niceStep((o.y1 - o.y0) / 4);
+    for (let v = Math.ceil(o.y0 / step) * step; v <= o.y1; v += step) {
+      svg.appendChild(el('line', { x1: L, x2: L + iw, y1: y(v), y2: y(v), stroke: 'rgba(236,233,226,.07)' }));
+      const t = el('text', { x: W - 4, y: y(v) + 4, 'text-anchor': 'end', fill: '#8a8883', 'font-size': 11, 'font-family': 'Geist Mono, monospace' }); t.textContent = kfmt(v); svg.appendChild(t);
+    }
+    const span = o.e - o.s, every = span > 40 ? 12 : span > 18 ? 6 : span > 8 ? 3 : 1;
+    for (let i = Math.ceil(o.s); i <= Math.floor(dom1); i++) {
+      const g = i + o.since;
+      if (g % every !== 0) continue;
+      const t = el('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', fill: '#8a8883', 'font-size': 11, 'font-family': 'Geist Mono, monospace' }); t.textContent = every >= 12 ? String(2022 + Math.floor(g / 12)) : mlabel(g); svg.appendChild(t);
+    }
+  }
+  const g = el('g', { 'clip-path': `url(#${o.id}c)` }); svg.appendChild(g);
+  const d = o.data; let pts = '';
+  d.forEach((v, i) => { pts += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); });
+  g.appendChild(el('path', { d: pts + `L${x(d.length - 1)} ${T + ih}L${x(0)} ${T + ih}Z`, fill: `url(#${o.id}g)` }));
+  g.appendChild(el('path', { d: pts, fill: 'none', stroke: '#ecebe6', 'stroke-width': 1.75, 'stroke-linejoin': 'round' }));
+  const n = d.length;
+  if (o.proj && o.pad > 0.01) {
+    let band = '', med = `M${x(n - 1)} ${y(d[n - 1])}`;
+    const P = o.proj;
+    band = `M${x(n - 1)} ${y(d[n - 1])}` + P.map((p, j) => `L${x(n + j)} ${y(p.hi)}`).join('') + P.slice().reverse().map((p, j) => `L${x(n + P.length - 1 - j)} ${y(p.lo)}`).join('') + 'Z';
+    P.forEach((p, j) => { med += `L${x(n + j)} ${y(p.m)}`; });
+    g.appendChild(el('path', { d: band, fill: '#ff8f6b', 'fill-opacity': .13 }));
+    g.appendChild(el('path', { d: med, fill: 'none', stroke: '#ff8f6b', 'stroke-width': 1.75, 'stroke-dasharray': '4 4' }));
+    const tx = x(n - 1);
+    g.appendChild(el('line', { x1: tx, x2: tx, y1: T, y2: T + ih, stroke: '#ff8f6b', 'stroke-opacity': .55 }));
+    const tt = el('text', { x: tx + 6, y: T + 10, fill: '#ff8f6b', 'font-size': 11, 'font-family': 'Geist Mono, monospace' }); tt.textContent = 'Today'; g.appendChild(tt);
+  }
+  const cross = el('line', { y1: T, y2: T + ih, stroke: 'rgba(236,233,226,.35)', visibility: 'hidden' });
+  const dot = el('circle', { r: 4, fill: '#ecebe6', stroke: '#0d0d0e', 'stroke-width': 2, visibility: 'hidden' });
+  svg.appendChild(cross); svg.appendChild(dot);
+  return { x, y, L, iw, cross, dot, dom1 };
+}
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2.5 : m < 7.5 ? 5 : 10) * p; }
+
+/* ---------- desktop dashboard ---------- */
+function railHTML(active, planName) {
+  const L = (k, t) => `<button type="button" class="nl${active === k ? ' on' : ''}" ${active === k ? 'aria-current="page"' : ''}>${ic(k)}${t}</button>`;
+  return `<aside class="rail">
+    <button type="button" class="planbtn" aria-haspopup="listbox" aria-expanded="false"><span class="mk">${mark()}</span><span class="t"><b class="pn">${planName}</b><span>Plan</span></span>${ic('chev')}</button>
+    <div class="pop" role="listbox" aria-label="Plans"></div>
+    <div class="navg"><div class="h">Overview</div>${L('nw', 'Net worth')}${L('inc', 'Income')}${L('fc', 'Forecast')}</div>
+    <div class="navg"><div class="h">Investing</div>${L('gains', 'Capital gains')}${L('room', 'Contribution room')}</div>
+    <div class="navg"><div class="h">Insights</div>${L('stats', 'Stats')}${L('ask', 'Ask')}</div>
+    <div class="railfoot">${L('set', 'Settings')}${L('out', 'Sign out')}<div class="mock">Mock data</div></div>
+  </aside>`;
+}
+
+function dashboard(root, withPicker) {
+  root.innerHTML = `<div class="shell">${railHTML('nw', PLANS[0].name)}
+    <main class="pane">
+      <div class="top">
+        <div><div class="lbl">Net worth · <span class="sel">Dec 2026</span></div><div class="big num">$0</div><div class="delta num"></div></div>
+        <div class="presets"></div>
+      </div>
+      <div class="ribbon"><svg aria-label="Timeline of the whole plan" role="img"></svg></div>
+      <div class="chartbox"><svg class="ch" role="img" aria-label="Net worth chart"></svg></div>
+      <div class="statrow">
+        <div class="card"><div class="lbl">Change in range</div><div class="v num s1"></div><div class="s s1b"></div></div>
+        <div class="card"><div class="lbl">Average month</div><div class="v num s2"></div><div class="s">Over the range</div></div>
+        <div class="card"><div class="lbl">Months up</div><div class="v num s3"></div><div class="s s3b"></div></div>
+        <div class="card"><div class="lbl">Best month</div><div class="v num s4"></div><div class="s s4b"></div></div>
+        <div class="card"><div class="lbl">Biggest months</div><div class="rank"></div></div>
+      </div>
+    </main></div>`;
+  const q = s => root.querySelector(s);
+  const st = { p: PLANS[0], s: 0, e: 59, pad: 6, y0: 0, y1: 1, hover: null };
+  const chart = q('.ch'), rib = q('.ribbon svg');
+  const CW = 1000, CH = 300;
+  let geo = null;
+  const bounds = (p, s, e, pad) => { let lo = Infinity, hi = -Infinity; for (let i = Math.max(0, Math.floor(s)); i <= Math.min(p.data.length - 1, Math.ceil(e)); i++) { lo = Math.min(lo, p.data[i]); hi = Math.max(hi, p.data[i]); } if (pad > 0) proj(p.data, 6).forEach(x => { lo = Math.min(lo, x.lo); hi = Math.max(hi, x.hi); }); const m = (hi - lo) * 0.12 || 500; return [Math.max(0, lo - m), hi + m]; };
+  function draw() {
+    geo = lineChart(chart, { id: root.id + 'L', W: CW, H: CH, data: st.p.data, s: st.s, e: st.e, pad: st.pad, y0: st.y0, y1: st.y1, proj: proj(st.p.data, 6), axis: true, since: st.p.since });
+    drawRibbon();
+  }
+  function drawRibbon() {
+    const d = st.p.data, n = d.length, tot = n - 1 + 6, W = 1000, H = 56;
+    rib.setAttribute('viewBox', `0 0 ${W} ${H}`); rib.setAttribute('preserveAspectRatio', 'none'); rib.innerHTML = '';
+    const lo = Math.min(...d), hi = Math.max(...d, ...proj(d, 6).map(p => p.m));
+    const X = i => 10 + i / tot * (W - 20), Y = v => 46 - (v - lo) / ((hi - lo) || 1) * 36;
+    rib.appendChild(el('rect', { x: X(st.s), y: 4, width: Math.max(2, X(st.e) - X(st.s)), height: 48, rx: 6, fill: 'rgba(236,233,226,.07)' }));
+    rib.appendChild(el('path', { d: d.map((v, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(v)).join(''), fill: 'none', stroke: '#8a8883', 'stroke-width': 1.25 }));
+    rib.appendChild(el('path', { d: `M${X(n - 1)} ${Y(d[n - 1])}` + proj(d, 6).map((p, j) => `L${X(n + j)} ${Y(p.m)}`).join(''), fill: 'none', stroke: '#ff8f6b', 'stroke-width': 1.25, 'stroke-dasharray': '3 3' }));
+    rib.appendChild(el('line', { x1: X(n - 1), x2: X(n - 1), y1: 6, y2: 50, stroke: '#ff8f6b', 'stroke-opacity': .5 }));
+    for (const k of ['s', 'e']) {
+      const h = el('rect', { x: X(st[k]) - 4, y: 12, width: 8, height: 32, rx: 4, fill: '#ecebe6', 'data-h': k, tabindex: 0, role: 'slider', 'aria-label': k === 's' ? 'Start month' : 'End month', 'aria-valuetext': mlabel(Math.round(st[k]) + st.p.since), style: 'cursor:ew-resize' });
+      rib.appendChild(h);
+    }
+    rib._X = X; rib._tot = tot;
+  }
+  function setRange(s, e, instant) {
+    const p = st.p, n = p.data.length; s = Math.max(0, Math.min(s, n - 2)); e = Math.max(s + 1, Math.min(e, n - 1));
+    const pad1 = e >= n - 1 ? 6 : 0;
+    const [ty0, ty1] = bounds(p, s, e, pad1);
+    const f = { s: st.s, e: st.e, pad: st.pad, y0: st.y0, y1: st.y1 };
+    const run = k => { st.s = f.s + (s - f.s) * k; st.e = f.e + (e - f.e) * k; st.pad = f.pad + (pad1 - f.pad) * k; st.y0 = f.y0 + (ty0 - f.y0) * k; st.y1 = f.y1 + (ty1 - f.y1) * k; draw(); };
+    if (instant) { jobs.set(st, {}); run(1); } else tween(st, 420, run);
+    st.ts = s; st.te = e;
+    stats(s, e); head(e);
+    const span = e - s + 1;
+    pre.set(span === n ? 'All' : span === 12 ? '1Y' : span === 36 ? '3Y' : span === 60 ? '5Y' : '', disabledPresets());
+  }
+  function disabledPresets() { const n = st.p.data.length; return ['1Y', '3Y', '5Y'].filter((t, i) => [12, 36, 60][i] > n); }
+  function head(i, isProj) {
+    const p = st.p, n = p.data.length;
+    if (isProj) { const pj = proj(p.data, 6)[i - n]; q('.sel').textContent = mlabel(i + p.since) + ', projected'; setNum(q('.big'), pj.m, money); q('.delta').innerHTML = `<span style="color:var(--dawn)">Likely between ${money(pj.lo)} and ${money(pj.hi)}</span>`; return; }
+    q('.sel').textContent = mlabel(i + p.since);
+    const v = p.data[i], dv = i > 0 ? v - p.data[i - 1] : 0;
+    if (st.hover !== null) setNum(q('.big'), v, money); else countTo(q('.big'), v, money);
+    q('.delta').innerHTML = i > 0 ? `<span class="${dv >= 0 ? 'up' : 'dn'}">${money(dv, true)}</span> vs ${mlabel(i - 1 + p.since)}` : 'First month of the plan';
+  }
+  function stats(s, e) {
+    const d = st.p.data; s = Math.round(s); e = Math.round(e);
+    const ch = d[e] - d[s], months = e - s; let up = 0, best = -Infinity, bi = s; const deltas = [];
+    for (let i = s + 1; i <= e; i++) { const dv = d[i] - d[i - 1]; deltas.push([i, dv]); if (dv > 0) up++; if (dv > best) { best = dv; bi = i; } }
+    countTo(q('.s1'), ch, v => money(v, true)); q('.s1b').textContent = `${mlabel(s + st.p.since)} to ${mlabel(e + st.p.since)}`;
+    countTo(q('.s2'), months ? ch / months : 0, v => money(v, true));
+    countTo(q('.s3'), up, v => String(Math.round(v))); q('.s3b').textContent = `of ${months} months`;
+    countTo(q('.s4'), best === -Infinity ? 0 : best, v => money(v, true)); q('.s4b').textContent = mlabel(bi + st.p.since);
+    const top = deltas.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4); const mx = Math.abs(top[0] ? top[0][1] : 1) || 1;
+    q('.rank').innerHTML = top.map(([i, dv]) => `<span class="meta">${mlabel(i + st.p.since)}</span><span class="bar"><i class="${i === bi ? 'best' : ''}" style="width:${Math.abs(dv) / mx * 100}%"></i></span><span class="r num ${dv >= 0 ? 'up' : 'dn'}">${money(dv, true)}</span>`).join('');
+  }
+  const pre = seg(['1Y', '3Y', '5Y', 'All'], 'All', t => { const n = st.p.data.length; const span = { '1Y': 12, '3Y': 36, '5Y': 60, All: n }[t]; setRange(n - Math.min(span, n), n - 1); });
+  q('.presets').appendChild(pre);
+  /* hover */
+  const tipOff = () => { st.hover = null; geo.cross.setAttribute('visibility', 'hidden'); geo.dot.setAttribute('visibility', 'hidden'); head(st.te); };
+  chart.addEventListener('pointermove', ev => {
+    const r = chart.getBoundingClientRect(); const vx = (ev.clientX - r.left) / r.width * CW;
+    const n = st.p.data.length; let i = Math.round(st.s + (vx - geo.L) / geo.iw * (geo.dom1 - st.s));
+    const maxI = st.pad > 3 ? n - 1 + 6 : Math.floor(st.e);
+    i = Math.max(Math.ceil(st.s), Math.min(maxI, i));
+    st.hover = i; const isP = i > n - 1; const v = isP ? proj(st.p.data, 6)[i - n].m : st.p.data[i];
+    geo.cross.setAttribute('x1', geo.x(i)); geo.cross.setAttribute('x2', geo.x(i)); geo.cross.setAttribute('visibility', 'visible');
+    geo.dot.setAttribute('cx', geo.x(i)); geo.dot.setAttribute('cy', geo.y(v)); geo.dot.setAttribute('fill', isP ? '#ff8f6b' : '#ecebe6'); geo.dot.setAttribute('visibility', 'visible');
+    head(i, isP);
+  });
+  chart.addEventListener('pointerleave', tipOff);
+  /* ribbon drag */
+  let drag = null;
+  const toIdx = ev => { const r = rib.getBoundingClientRect(); const vx = (ev.clientX - r.left) / r.width * 1000; return Math.round((vx - 10) / 980 * rib._tot); };
+  rib.addEventListener('pointerdown', ev => {
+    const i = toIdx(ev); const n = st.p.data.length;
+    drag = Math.abs(i - st.ts) <= Math.abs(i - st.te) ? 's' : 'e';
+    rib.setPointerCapture(ev.pointerId); move(ev);
+  });
+  const move = ev => { if (!drag) return; const n = st.p.data.length; let i = Math.min(n - 1, toIdx(ev)); if (drag === 's') { i = Math.min(i, st.te - 1); if (i !== st.ts) setRange(i, st.te, true); } else { i = Math.max(i, st.ts + 1); if (i !== st.te) setRange(st.ts, i, true); } };
+  rib.addEventListener('pointermove', move);
+  rib.addEventListener('pointerup', () => { drag = null; });
+  rib.addEventListener('keydown', ev => { const k = ev.target.getAttribute && ev.target.getAttribute('data-h'); if (!k) return; const dlt = ev.key === 'ArrowLeft' ? -1 : ev.key === 'ArrowRight' ? 1 : 0; if (!dlt) return; ev.preventDefault(); if (k === 's') setRange(st.ts + dlt, st.te, true); else setRange(st.ts, st.te + dlt, true); const nh = rib.querySelector(`[data-h="${k}"]`); if (nh) nh.focus(); });
+  /* plan picker */
+  const btn = q('.planbtn'), pop = q('.pop');
+  const renderPop = () => { pop.innerHTML = `<div class="ph2"><span>Plans</span><span class="kc">P</span></div>` + PLANS.map(p => `<button type="button" class="pi" role="option" data-id="${p.id}" aria-selected="${p === st.p}"><span class="t"><b>${p.name}</b><span>Since ${mlabel(p.since)} · updated just now</span></span><span class="ck">${ic('check')}</span></button>`).join(''); };
+  renderPop();
+  if (withPicker) {
+    btn.addEventListener('click', () => { const o = !pop.classList.contains('open'); pop.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); });
+    pop.addEventListener('click', ev => {
+      const b = ev.target.closest('.pi'); if (!b) return;
+      const p = PLANS.find(x => x.id === b.dataset.id); pop.classList.remove('open'); btn.setAttribute('aria-expanded', 'false');
+      if (p === st.p) return;
+      const pane = q('.pane'); pane.classList.add('dim');
+      setTimeout(() => { st.p = p; q('.pn').textContent = p.name; renderPop(); const n = p.data.length; const b0 = bounds(p, 0, n - 1, 6); st.s = 0; st.e = n - 1; st.pad = 6; st.y0 = b0[0]; st.y1 = b0[1]; setRange(0, n - 1, true); pane.classList.remove('dim'); }, rm.matches ? 0 : 200);
+    });
+    root.addEventListener('keydown', ev => { if (ev.key === 'Escape') { pop.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
+  }
+  const n0 = st.p.data.length; [st.y0, st.y1] = bounds(st.p, 0, n0 - 1, 6);
+  setRange(0, n0 - 1, true);
+}
+dashboard(document.getElementById('heroDash'), true);
+dashboard(document.getElementById('mainDash'), true);
+
+/* ---------- forecast ---------- */
+function forecast(root) {
+  root.innerHTML = `<div class="shell">${railHTML('fc', PLANS[0].name)}
+    <main class="pane">
+      <div class="top">
+        <div><div class="lbl">Cash in your budget accounts</div>
+          <div class="figs"><div><div class="big num" style="font-size:40px">$36,395</div><div class="delta">Today, across 3 accounts</div></div>
+          <div><div class="big num fv" style="font-size:40px;color:var(--dawn)">$0</div><div class="delta fl"></div></div></div></div>
+        <div class="hz"></div>
+      </div>
+      <div class="card" style="margin-top:18px;padding:16px 18px 8px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl">Past 12 months and the forecast</div><div class="legend"><span><i style="background:#ecebe6"></i>Actual</span><span><i style="background:rgba(255,143,107,.4)"></i>Likely, 50%</span><span><i style="background:rgba(255,143,107,.16)"></i>Possible, 90%</span></div></div>
+        <svg class="fch" role="img" aria-label="Cash forecast cone" style="display:block;width:100%;margin-top:6px"></svg>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);gap:12px;margin-top:12px">
+        <div class="card"><div class="lbl">Average month</div><div class="v num avg"></div><div class="s avgb"></div></div>
+        <div class="card"><div class="lbl">Chance of going below $0</div><div class="v num">0%</div><div class="s ch0"></div></div>
+        <div class="card"><div class="lbl">Learned from</div><div class="v num">24</div><div class="s">Whole months, one-offs left out</div></div>
+        <div class="card"><div class="lbl">One-offs, left out unless you include them</div>
+          <div class="oneoff" style="margin-top:6px"><span class="t">Car dealership<span>Feb 11, 2026 · Chequing</span></span><span class="num dn" style="margin-right:8px">−$21,500</span><button type="button" class="sw-t" role="switch" aria-checked="false" data-v="-21500" aria-label="Include car dealership"></button></div>
+          <div class="oneoff"><span class="t">Transfer to brokerage<span>Feb 9, 2026 · Chequing</span></span><span class="num up" style="margin-right:8px">+$12,000</span><button type="button" class="sw-t" role="switch" aria-checked="false" data-v="12000" aria-label="Include transfer to brokerage"></button></div>
+        </div>
+      </div>
+    </main></div>`;
+  const q = s => root.querySelector(s);
+  const past = [23100, 24800, 16400, 30100, 31500, 31200, 32500, 30900, 33200, 34500, 35900, 36200, 36395];
+  const st = { H: 6, avg: 1739, inc: 0, tH: 6, tA: 1739 };
+  const W = 1000, Hh = 320, L = 8, R = 56, T = 12, B = 26, iw = W - L - R, ih = Hh - T - B;
+  const svg = q('.fch');
+  const cone = (k, avg) => { const m = 36395 + avg * k, sd = 2400 * Math.sqrt(k); return { m, l5: m - .674 * sd, h5: m + .674 * sd, l9: m - 1.645 * sd, h9: m + 1.645 * sd }; };
+  function draw() {
+    const H = st.H, tot = 12 + H, X = i => L + i / tot * iw;
+    const all = []; for (let k = 1; k <= 12; k++) all.push(cone(k, st.avg));
+    const vis = all.slice(0, Math.ceil(H));
+    const lo = Math.min(...past, ...vis.map(c => c.l9)) * .9, hi = Math.max(...past, ...vis.map(c => c.h9)) * 1.04;
+    const Y = v => T + (1 - (v - lo) / (hi - lo)) * ih;
+    svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`); svg.innerHTML = '';
+    const step = niceStep((hi - lo) / 4);
+    for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { svg.appendChild(el('line', { x1: L, x2: L + iw, y1: Y(v), y2: Y(v), stroke: 'rgba(236,233,226,.07)' })); const t = el('text', { x: W - 4, y: Y(v) + 4, 'text-anchor': 'end', fill: '#8a8883', 'font-size': 11, 'font-family': 'Geist Mono, monospace' }); t.textContent = kfmt(v); svg.appendChild(t); }
+    for (let i = 0; i <= tot; i++) { const g = 47 + i; if (i !== 12 && g % 3 !== 0) continue; const t = el('text', { x: X(i), y: Hh - 6, 'text-anchor': 'middle', fill: i === 12 ? '#ff8f6b' : '#8a8883', 'font-size': 11, 'font-family': 'Geist Mono, monospace' }); t.textContent = i === 12 ? 'Today' : mlabel(g); svg.appendChild(t); }
+    const defs = el('defs', {}); const cp = el('clipPath', { id: 'fcc' }); cp.appendChild(el('rect', { x: 0, y: 0, width: X(12 + H), height: Hh })); defs.appendChild(cp); svg.appendChild(defs);
+    const g = el('g', { 'clip-path': 'url(#fcc)' }); svg.appendChild(g);
+    const band = (a, b, op) => { const p = `M${X(12)} ${Y(36395)}` + all.map((c, j) => `L${X(13 + j)} ${Y(c[b])}`).join('') + all.slice().reverse().map((c, j) => `L${X(24 - j)} ${Y(c[a])}`).join('') + 'Z'; g.appendChild(el('path', { d: p, fill: '#ff8f6b', 'fill-opacity': op })); };
+    band('l9', 'h9', .10); band('l5', 'h5', .22);
+    g.appendChild(el('path', { d: `M${X(12)} ${Y(36395)}` + all.map((c, j) => `L${X(13 + j)} ${Y(c.m)}`).join(''), fill: 'none', stroke: '#ff8f6b', 'stroke-width': 1.75, 'stroke-dasharray': '4 4' }));
+    svg.appendChild(el('path', { d: past.map((v, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(v)).join(''), fill: 'none', stroke: '#ecebe6', 'stroke-width': 1.75, 'stroke-linejoin': 'round' }));
+    past.forEach((v, i) => svg.appendChild(el('circle', { cx: X(i), cy: Y(v), r: 2.5, fill: '#ecebe6' })));
+    svg.appendChild(el('line', { x1: X(12), x2: X(12), y1: T, y2: T + ih, stroke: '#ff8f6b', 'stroke-opacity': .55 }));
+  }
+  function figs() {
+    const c = cone(st.tH, st.tA);
+    countTo(q('.fv'), c.m, money); q('.fl').textContent = `Likely by ${mlabel(59 + st.tH)}, between ${money(c.l9)} and ${money(c.h9)}`;
+    countTo(q('.avg'), st.tA, v => money(v, true)); q('.avgb').textContent = `${money(8941 + st.inc)} in, ${money(7201)} out`;
+    q('.ch0').textContent = `At any month end in the next ${st.tH} months`;
+  }
+  const to = (H, avg) => { const f = { H: st.H, avg: st.avg }; tween(st, 520, k => { st.H = f.H + (H - f.H) * k; st.avg = f.avg + (avg - f.avg) * k; draw(); }); };
+  const hz = seg(['3 months', '6 months', '12 months'], '6 months', t => { st.tH = parseInt(t, 10); figs(); to(st.tH, st.tA); });
+  q('.hz').appendChild(hz);
+  root.querySelectorAll('.sw-t').forEach(b => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', on);
+    let add = 0; root.querySelectorAll('.sw-t').forEach(x => { if (x.getAttribute('aria-checked') === 'true') add += +x.dataset.v / 24; });
+    st.tA = 1739 + add; st.inc = add > 0 ? Math.round(add) : 0;
+    figs(); to(st.tH, st.tA);
+  }));
+  draw(); figs();
+}
+forecast(document.getElementById('fcDash'));
+
+/* ---------- landing ---------- */
+function sampleChart(svg, W, H, id) {
+  let data = gen(Math.floor(Math.random() * 1e6), 21000, 30, 950, 2200);
+  const st = { d: data.slice() };
+  const render = () => { const lo = Math.min(...st.d, ...proj(st.d, 6).map(p => p.lo)), hi = Math.max(...st.d, ...proj(st.d, 6).map(p => p.hi)); lineChart(svg, { id, W, H, data: st.d, s: 0, e: 29, pad: 6, y0: lo * .92, y1: hi * 1.04, proj: proj(st.d, 6), axis: false, since: 0 }); };
+  render();
+  return {
+    data: () => st.d,
+    shuffle(cb) { const from = st.d.slice(), to = gen(Math.floor(Math.random() * 1e6), 21000, 30, 950, 2200); tween(st, 600, k => { st.d = from.map((v, i) => v + (to[i] - v) * k); render(); }); data = to; cb(to); }
+  };
+}
+function landing(root, phone) {
+  const P = phone;
+  root.innerHTML = `<div class="lnd" style="${P ? 'padding-top:40px' : ''}">
+    <div class="lnav" style="${P ? 'padding:16px 20px' : ''}"><span class="wm">${mark()}wealth for ynab</span>
+      <span style="display:flex;gap:8px;align-items:center">${P ? '' : '<a class="btn ghost" href="#landing">New to YNAB?</a>'}<button type="button" class="btn pri">Log in${P ? '' : ' with YNAB'}</button></span></div>
+    <div class="lhero" style="${P ? 'grid-template-columns:minmax(0,1fr);gap:28px;padding:24px 20px' : ''}">
+      <div><h4 style="${P ? 'font-size:42px' : ''}">Discover your wealth</h4>
+        <p style="${P ? 'font-size:15px;margin-bottom:20px' : ''}">YNAB shows you this month. Wealth for YNAB shows you the years: your net worth over time, your income, and where it's heading next.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn pri lg">Log in with YNAB</button>${P ? '' : '<button type="button" class="btn sec lg">See it with sample data</button>'}</div>
+        <div class="note" style="margin-top:16px">Free. YNAB only gives it read access.</div></div>
+      <div class="prev" style="${P ? 'padding:16px' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div class="lbl">Net worth</div><div class="num lv" style="font-size:${P ? 28 : 36}px;font-weight:500;letter-spacing:-.02em">$0</div></div><div class="delta num ld"></div></div>
+        <svg class="lch" role="img" aria-label="Sample net worth chart" style="display:block;width:100%;margin:12px 0 8px"></svg>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="note">Sample data, not a real plan</span><button type="button" class="btn ghost shuf" style="height:30px;font-size:13px">${ic('shuf')}New numbers</button></div>
+      </div>
+    </div>
+    ${P ? '' : `<div class="lfeat"><div><b>Net worth over time</b><span>Every account, month by month</span></div><div><b>Recurring income</b><span>Paycheques and bonuses by year</span></div><div><b>Forecast</b><span>Where your cash is likely to be</span></div><div><b>Read-only</b><span>Nothing in your plan changes</span></div></div>`}
+    <div class="lfoot" style="${P ? 'padding:14px 20px 28px;margin-top:auto' : ''}"><span>Made by <a href="https://github.com/brymastr">Brycen</a></span>${P ? '' : '<span>Not affiliated with You Need a Budget LLC</span>'}</div>
+  </div>`;
+  const sc = sampleChart(root.querySelector('.lch'), P ? 340 : 640, P ? 170 : 280, root.id + 'S');
+  const upd = d => { const v = d[d.length - 1], c = v - d[0]; countTo(root.querySelector('.lv'), v, money); root.querySelector('.ld').innerHTML = `<span class="up">${money(c, true)}</span> over 30 months`; };
+  upd(sc.data());
+  root.querySelector('.shuf').addEventListener('click', () => sc.shuffle(upd));
+}
+landing(document.getElementById('landDesk'), false);
+landing(document.getElementById('landPhone'), true);
+
+/* ---------- phone app ---------- */
+function phoneApp(root) {
+  const p = PLANS[0];
+  root.innerHTML = `<div class="ph-app">
+    <div class="ph-top"><button type="button" class="ph-plan" aria-haspopup="dialog">${mark('m')}<span class="pn">${p.name}</span>${ic('chev')}</button><button type="button" class="ph-av" aria-label="Account">${ic('user')}</button></div>
+    <div class="ph-body">
+      <section class="ph-scr on" data-s="nw">
+        <button type="button" class="pill rng">${ic('cal')}<span class="rl">Jan 2022 – Dec 2026</span>${ic('chev')}</button>
+        <div class="lbl" style="margin-top:16px">Net worth · <span class="sel">Dec 2026</span></div>
+        <div class="big num pv" style="font-size:40px">$0</div><div class="delta num pd"></div>
+        <svg class="pch" role="img" aria-label="Net worth chart" style="display:block;width:100%;margin-top:10px;touch-action:none"></svg>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+          <div class="card"><div class="lbl">Change in range</div><div class="v num q1" style="font-size:20px"></div></div>
+          <div class="card"><div class="lbl">Average month</div><div class="v num q2" style="font-size:20px"></div></div>
+          <div class="card"><div class="lbl">Months up</div><div class="v num q3" style="font-size:20px"></div></div>
+          <div class="card"><div class="lbl">Best month</div><div class="v num q4" style="font-size:20px"></div></div>
+        </div>
+      </section>
+      <section class="ph-scr" data-s="inc">
+        <div class="lbl" style="margin-top:8px">Income in 2026</div><div class="big num" style="font-size:40px">$118,450</div><div class="delta"><span class="up">+$9,880</span> vs 2025</div>
+        <div style="margin-top:18px">${[[2022, 88310], [2023, 97240], [2024, 101870], [2025, 108570], [2026, 118450]].map(([y, v]) => `<div class="yb"><span class="meta">${y}</span><span class="bar"><i class="${y === 2026 ? 'cur' : ''}" style="width:${v / 1185}%"></i></span><span class="num" style="text-align:right">${money(v)}</span></div>`).join('')}</div>
+        <div class="card" style="margin-top:14px"><div class="lbl">2026 by type</div>
+          <div class="yb"><span class="meta" style="width:auto">Pay</span><span class="bar"><i style="width:82%"></i></span><span class="num" style="text-align:right">$96,580</span></div>
+          <div class="yb"><span class="meta">Bonus</span><span class="bar"><i style="width:10%"></i></span><span class="num" style="text-align:right">$11,364</span></div>
+          <div class="yb"><span class="meta">Other</span><span class="bar"><i style="width:9%"></i></span><span class="num" style="text-align:right">$10,506</span></div></div>
+      </section>
+      <section class="ph-scr" data-s="fc">
+        <div class="lbl" style="margin-top:8px">Cash likely by Jun 2027</div><div class="big num" style="font-size:40px;color:var(--dawn)">$45,830</div><div class="delta">Between $40,920 and $54,500</div>
+        <svg class="pfc" role="img" aria-label="Forecast cone" style="display:block;width:100%;margin-top:12px"></svg>
+        <div class="card" style="margin-top:12px"><div class="lbl">Average month</div><div class="v num">+$1,739</div><div class="s">$8,941 in, $7,201 out</div></div>
+      </section>
+      <section class="ph-scr" data-s="ask" style="padding-bottom:170px">
+        <div class="lbl" style="margin-top:8px">Ask your money</div>
+        <div style="margin-top:12px"><span class="chip">Takeout this fall?</span><span class="chip">Biggest purchases last month</span><span class="chip">Income last 3 months</span></div>
+        <div class="qa"><div class="lbl">What did I spend on takeout this fall?</div>
+          <p style="margin:8px 0 10px;font-size:15px">$1,284 across 46 orders from September to November, about $428 a month. That's 18% more than last fall.</p>
+          ${[['Sep', 392], ['Oct', 471], ['Nov', 421]].map(([m, v]) => `<div class="yb"><span class="meta">${m}</span><span class="bar"><i style="width:${v / 5}%"></i></span><span class="num" style="text-align:right">${money(v)}</span></div>`).join('')}
+          <div class="meta" style="margin-top:6px">Sample answer</div></div>
+      </section>
+      <div class="composer" hidden><span>Ask about your plan</span><i>${ic('send')}</i></div>
+    </div>
+    <div class="tabs" role="tablist"><span class="ind"></span>
+      ${[['nw', 'Net worth'], ['inc', 'Income'], ['fc', 'Forecast'], ['ask', 'Ask'], ['more', 'More']].map(([k, t], i) => `<button type="button" class="tab" role="tab" data-t="${k}" aria-selected="${i === 0}">${ic(k)}${t}</button>`).join('')}
+    </div>
+    <div class="scrim"></div>
+    <div class="sheet" data-sh="range" role="dialog" aria-label="Date range"><span class="grab"></span><h5>Date range</h5><div class="pr"></div><div class="ribbon" style="margin-top:16px;height:64px"><svg aria-hidden="true"></svg></div><p class="note" style="margin-top:12px">Applies to every page until you change it.</p></div>
+    <div class="sheet" data-sh="plan" role="dialog" aria-label="Plans"><span class="grab"></span><h5>Plans</h5>${PLANS.map((x, i) => `<button type="button" class="sl pl" data-i="${i}"><span style="flex:1"><span style="display:block">${x.name}</span><span class="note">Since ${mlabel(x.since)}</span></span><span class="ck" style="color:var(--dawn);opacity:${i === 0 ? 1 : 0}">${ic('check')}</span></button>`).join('')}</div>
+    <div class="sheet" data-sh="more" role="dialog" aria-label="More"><span class="grab"></span><h5>More</h5>
+      <button type="button" class="sl">${ic('gains')}Capital gains</button><button type="button" class="sl">${ic('room')}Contribution room</button><button type="button" class="sl">${ic('stats')}Stats</button><button type="button" class="sl">${ic('set')}Settings</button><button type="button" class="sl">${ic('out')}Sign out</button></div>
+  </div>`;
+  const q = s => root.querySelector(s);
+  const st = { p, s: 0, e: p.data.length - 1, pad: 6, y0: 0, y1: 1, ts: 0, te: p.data.length - 1, hov: false };
+  const svg = q('.pch');
+  let geo;
+  const bounds = (s, e, pad) => { const d = st.p.data; let lo = Infinity, hi = -Infinity; for (let i = Math.floor(s); i <= Math.ceil(e); i++) { lo = Math.min(lo, d[i]); hi = Math.max(hi, d[i]); } if (pad) proj(d, 6).forEach(x => { lo = Math.min(lo, x.lo); hi = Math.max(hi, x.hi); }); const m = (hi - lo) * .12 || 400; return [Math.max(0, lo - m), hi + m]; };
+  const draw = () => { geo = lineChart(svg, { id: 'phc', W: 358, H: 220, data: st.p.data, s: st.s, e: st.e, pad: st.pad, y0: st.y0, y1: st.y1, proj: proj(st.p.data, 6), axis: false, since: st.p.since }); };
+  function head(i) { const d = st.p.data; q('.sel').textContent = mlabel(i + st.p.since); const v = d[i]; if (st.hov) setNum(q('.pv'), v, money); else countTo(q('.pv'), v, money); q('.pd').innerHTML = i > 0 ? `<span class="${v - d[i - 1] >= 0 ? 'up' : 'dn'}">${money(v - d[i - 1], true)}</span> vs ${mlabel(i - 1 + st.p.since)}` : 'First month of the plan'; }
+  function stats() { const d = st.p.data, s = st.ts, e = st.te; let up = 0, best = 0; for (let i = s + 1; i <= e; i++) { const dv = d[i] - d[i - 1]; if (dv > 0) up++; best = Math.max(best, dv); } countTo(q('.q1'), d[e] - d[s], v => money(v, true)); countTo(q('.q2'), (d[e] - d[s]) / Math.max(1, e - s), v => money(v, true)); countTo(q('.q3'), up, v => String(Math.round(v))); countTo(q('.q4'), best, v => money(v, true)); }
+  function setRange(s, e, instant) {
+    const n = st.p.data.length; s = Math.max(0, s); e = Math.min(n - 1, Math.max(s + 1, e)); const pad1 = e >= n - 1 ? 6 : 0; const [a, b] = bounds(s, e, pad1);
+    const f = { s: st.s, e: st.e, pad: st.pad, y0: st.y0, y1: st.y1 };
+    const run = k => { st.s = f.s + (s - f.s) * k; st.e = f.e + (e - f.e) * k; st.pad = f.pad + (pad1 - f.pad) * k; st.y0 = f.y0 + (a - f.y0) * k; st.y1 = f.y1 + (b - f.y1) * k; draw(); };
+    if (instant) { jobs.set(st, {}); run(1); } else tween(st, 420, run);
+    st.ts = s; st.te = e; head(e); stats(); q('.rl').textContent = `${mlabel(s + st.p.since)} – ${mlabel(e + st.p.since)}`; ribbon();
+  }
+  function ribbon() { const r = q('.sheet[data-sh=range] svg'), d = st.p.data, n = d.length, W = 358, H = 64; r.setAttribute('viewBox', `0 0 ${W} ${H}`); r.setAttribute('preserveAspectRatio', 'none'); r.innerHTML = ''; const lo = Math.min(...d), hi = Math.max(...d); const X = i => 12 + i / (n - 1) * (W - 24), Y = v => 52 - (v - lo) / ((hi - lo) || 1) * 40; r.appendChild(el('rect', { x: X(st.ts), y: 4, width: X(st.te) - X(st.ts), height: 56, rx: 8, fill: 'rgba(236,233,226,.08)' })); r.appendChild(el('path', { d: d.map((v, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(v)).join(''), fill: 'none', stroke: '#8a8883', 'stroke-width': 1.25 })); for (const i of [st.ts, st.te]) r.appendChild(el('rect', { x: X(i) - 6, y: 12, width: 12, height: 40, rx: 6, fill: '#ecebe6' })); }
+  /* scrub */
+  const scrub = ev => { const r = svg.getBoundingClientRect(); const vx = (ev.clientX - r.left) / r.width * 358; let i = Math.round(st.s + (vx - geo.L) / geo.iw * (geo.dom1 - st.s)); i = Math.max(Math.ceil(st.s), Math.min(st.te, i)); st.hov = true; geo.cross.setAttribute('x1', geo.x(i)); geo.cross.setAttribute('x2', geo.x(i)); geo.cross.setAttribute('visibility', 'visible'); geo.dot.setAttribute('cx', geo.x(i)); geo.dot.setAttribute('cy', geo.y(st.p.data[i])); geo.dot.setAttribute('visibility', 'visible'); head(i); };
+  svg.addEventListener('pointerdown', ev => { svg.setPointerCapture(ev.pointerId); scrub(ev); });
+  svg.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' || svg.hasPointerCapture(ev.pointerId)) scrub(ev); });
+  const end = () => { st.hov = false; geo.cross.setAttribute('visibility', 'hidden'); geo.dot.setAttribute('visibility', 'hidden'); head(st.te); };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointerleave', end);
+  /* sheets */
+  const scrim = q('.scrim');
+  const open = k => { root.querySelectorAll('.sheet').forEach(s => s.classList.toggle('on', s.dataset.sh === k)); scrim.classList.toggle('on', !!k); };
+  scrim.addEventListener('click', () => open(null));
+  root.querySelectorAll('.grab').forEach(g => g.addEventListener('click', () => open(null)));
+  q('.rng').addEventListener('click', () => open('range'));
+  q('.ph-plan').addEventListener('click', () => open('plan'));
+  const pr = seg(['1Y', '3Y', '5Y', 'All'], 'All', t => { const n = st.p.data.length; const span = { '1Y': 12, '3Y': 36, '5Y': 60, All: n }[t]; setRange(n - Math.min(span, n), n - 1); setTimeout(() => open(null), rm.matches ? 0 : 260); });
+  q('.pr').appendChild(pr);
+  root.querySelectorAll('.pl').forEach(b => b.addEventListener('click', () => {
+    const np = PLANS[+b.dataset.i]; root.querySelectorAll('.pl .ck').forEach((c, i) => { c.style.opacity = i === +b.dataset.i ? 1 : 0; }); open(null);
+    if (np === st.p) return; st.p = np; q('.pn').textContent = np.name; const n = np.data.length; const [a, c] = bounds(0, n - 1, 6); st.s = 0; st.e = n - 1; st.pad = 6; st.y0 = a; st.y1 = c; setRange(0, n - 1, true); pr.set('All', ['1Y', '3Y', '5Y'].filter((t, i) => [12, 36, 60][i] > n));
+  }));
+  /* tabs */
+  const ind = q('.ind'), tabs = [...root.querySelectorAll('.tab')];
+  const placeInd = b => { ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; };
+  tabs.forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.t; if (t === 'more') { open('more'); return; }
+    tabs.forEach(x => x.setAttribute('aria-selected', x === b)); placeInd(b);
+    root.querySelectorAll('.ph-scr').forEach(s => s.classList.toggle('on', s.dataset.s === t));
+    q('.composer').hidden = t !== 'ask';
+  }));
+  requestAnimationFrame(() => placeInd(tabs[0]));
+  /* phone forecast */
+  const fs = q('.pfc'), W = 358, H = 200, past = [23100, 24800, 16400, 30100, 31500, 31200, 32500, 30900, 33200, 34500, 35900, 36200, 36395];
+  { const X = i => 6 + i / 18 * (W - 12); const fut = []; for (let k = 1; k <= 6; k++) { const m = 36395 + 1739 * k, sd = 2400 * Math.sqrt(k); fut.push([m, m - 1.645 * sd, m + 1.645 * sd, m - .674 * sd, m + .674 * sd]); } const lo = 14000, hi = 56000, Y = v => 8 + (1 - (v - lo) / (hi - lo)) * (H - 16); fs.setAttribute('viewBox', `0 0 ${W} ${H}`); const bd = (a, b2, op) => fs.appendChild(el('path', { d: `M${X(12)} ${Y(36395)}` + fut.map((f, j) => `L${X(13 + j)} ${Y(f[b2])}`).join('') + fut.slice().reverse().map((f, j) => `L${X(18 - j)} ${Y(f[a])}`).join('') + 'Z', fill: '#ff8f6b', 'fill-opacity': op })); bd(1, 2, .1); bd(3, 4, .22); fs.appendChild(el('path', { d: `M${X(12)} ${Y(36395)}` + fut.map((f, j) => `L${X(13 + j)} ${Y(f[0])}`).join(''), fill: 'none', stroke: '#ff8f6b', 'stroke-width': 1.75, 'stroke-dasharray': '4 4' })); fs.appendChild(el('path', { d: past.map((v, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(v)).join(''), fill: 'none', stroke: '#ecebe6', 'stroke-width': 1.75 })); fs.appendChild(el('line', { x1: X(12), x2: X(12), y1: 8, y2: H - 8, stroke: '#ff8f6b', 'stroke-opacity': .55 })); }
+  const n0 = p.data.length; [st.y0, st.y1] = bounds(0, n0 - 1, 6); setRange(0, n0 - 1, true);
+}
+phoneApp(document.getElementById('phApp'));
+
+/* ---------- direction sparklines ---------- */
+{
+  const d = PLANS[0].data.filter((v, i) => i % 2 === 0); const lo = Math.min(...d), hi = Math.max(...d);
+  const P = (W, H) => d.map((v, i) => (i ? 'L' : 'M') + (i / (d.length - 1) * W).toFixed(1) + ' ' + (H - 4 - (v - lo) / (hi - lo) * (H - 8)).toFixed(1)).join('');
+  const a = document.getElementById('dA'); a.innerHTML = `<path d="${P(250, 70)}" fill="none" stroke="#ecebe6" stroke-width="1.75"/><path d="M250 ${4 + 0}L300 2" fill="none" stroke="#ff8f6b" stroke-width="1.75" stroke-dasharray="4 4"/><line x1="250" x2="250" y1="0" y2="70" stroke="#ff8f6b" stroke-opacity=".5"/>`;
+  const b = document.getElementById('dB'); b.innerHTML = `<line x1="0" x2="300" y1="68" y2="68" stroke="#efe7d6" stroke-opacity=".25"/><line x1="0" x2="300" y1="66" y2="66" stroke="#efe7d6" stroke-opacity=".12"/><path d="${P(300, 64)}" fill="none" stroke="#5fb3a1" stroke-width="1.25"/>`;
+  const c = document.getElementById('dC'); c.innerHTML = d.map((v, i) => `<rect x="${i * 10}" y="${66 - (v - lo) / (hi - lo) * 60}" width="6" height="${4 + (v - lo) / (hi - lo) * 60}" fill="${i === d.length - 1 ? '#b9a6ff' : '#3a3f4a'}"/>`).join('');
+}
+
+/* ---------- tokens and kit ---------- */
+document.getElementById('tokC').innerHTML = [
+  ['Rail', '#09090a', 'Deepest surface'], ['Page', '#0d0d0e', 'Background'], ['Card', '#141415', 'Raised once'], ['Raised', '#1c1c1e', 'Active row, input'],
+  ['Ink', '#ecebe6', 'Primary text, past data'], ['Ink 2', '#a6a49e', 'Secondary text'], ['Ink 3', '#8a8883', 'Meta, axis labels'],
+  ['Dawn', '#ff8f6b', 'Today, forecasts, focus'], ['Up', '#5cc48f', 'Gains only'], ['Down', '#f0716c', 'Losses only']
+].map(([n, c, u]) => `<div><i style="background:${c}"></i><b>${n}</b>${u}<br><code>${c}</code></div>`).join('');
+{
+  const k = document.getElementById('kit');
+  k.innerHTML = `<button type="button" class="btn pri">Log in with YNAB</button><button type="button" class="btn sec">Export CSV</button><button type="button" class="btn ghost">${ic('shuf')}New numbers</button><span class="kseg"></span><button type="button" class="sw-t" role="switch" aria-checked="true" aria-label="Sample switch"></button><span class="pill">${ic('cal')}Jan 2024 – Dec 2026${ic('chev')}</span><span class="kc">⌘</span><span class="kc">K</span>`;
+  k.querySelector('.kseg').appendChild(seg(['Monthly', 'Yearly'], 'Monthly', () => {}));
+  k.querySelector('.sw-t').addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); });
+}
+}
+</script>
+</body>
+</html>

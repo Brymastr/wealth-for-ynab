@@ -124,3 +124,170 @@
     font-size: clamp(0.75rem, 12cqi, 1.5rem);
   }
 }
+
+/*
+  The Horizon look (docs/design/redesign.md), switched on in Settings or with a ?ui=new link (composables/look.ts).
+  For now it re-tints the palette the app already uses, so every page follows: slate becomes graphite and ivory,
+  blue becomes dawn coral, emerald and rose become toned gains and losses, and the type is Geist with tabular
+  figures. Later steps of the plan replace the layout itself behind the same switch. The current look is untouched.
+*/
+:root[data-ui='horizon'] {
+  --color-white: #ecebe6;
+  --color-slate-50: #f8f7f4;
+  --color-slate-100: #f3f2ee;
+  --color-slate-200: #ecebe6;
+  --color-slate-300: #d2d0ca;
+  --color-slate-400: #a6a49e;
+  --color-slate-500: #8a8883;
+  --color-slate-600: #4a4946;
+  --color-slate-700: #242427;
+  --color-slate-800: #1c1c1e;
+  --color-slate-900: #141415;
+  --color-slate-950: #0d0d0e;
+
+  --color-blue-50: #fff3ee;
+  --color-blue-100: #ffe6dc;
+  --color-blue-200: #ffd2c3;
+  --color-blue-300: #ffb39a;
+  --color-blue-400: #ff8f6b;
+  --color-blue-500: #f5764f;
+  --color-blue-600: #e0603a;
+  --color-blue-700: #b84a2b;
+  --color-blue-800: #8a3820;
+  --color-blue-900: #5c2615;
+  --color-blue-950: #2e130a;
+  --color-sky-300: #ffb39a;
+
+  --color-emerald-300: #8fd9b2;
+  --color-emerald-400: #5cc48f;
+  --color-emerald-500: #3fae76;
+  --color-green-400: #5cc48f;
+  --color-green-500: #3fae76;
+  --color-green-600: #2f9663;
+
+  --color-rose-200: #f8c2bf;
+  --color-rose-300: #f59a96;
+  --color-rose-400: #f0716c;
+  --color-red-500: #f0716c;
+  --color-red-600: #e5484d;
+
+  /* Horizon's own tokens, for the components in components/Horizon */
+  --hz-d0: #09090a;
+  --hz-bg: #0d0d0e;
+  --hz-s1: #141415;
+  --hz-s2: #1c1c1e;
+  --hz-s3: #242427;
+  --hz-line: rgb(236 233 226 / 0.08);
+  --hz-line2: rgb(236 233 226 / 0.14);
+  --hz-ink: #ecebe6;
+  --hz-ink2: #a6a49e;
+  --hz-ink3: #8a8883;
+  --hz-dawn: #ff8f6b;
+  --hz-on-dawn: #1c0e09;
+  --hz-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hz-fast: 140ms;
+  --hz-rail: 232px;
+  --hz-bar: 56px;
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  background-color: #0d0d0e;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-ui='horizon'] ::selection {
+  background: rgb(255 143 107 / 0.3);
+}
+
+/* no glows, gradient words or gradient panels in Horizon: depth comes from surface steps and hairlines */
+:root[data-ui='horizon'] .look-glow {
+  display: none;
+}
+
+:root[data-ui='horizon'] .look-plain-text {
+  background: none;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+:root[data-ui='horizon'] .look-flat {
+  background-image: none;
+}
+
+/* Horizon has no top menu on desktop, and a 56px top bar on phones (components/Horizon/Shell.vue) */
+:root[data-ui='horizon'] .header-fix {
+  height: var(--hz-bar);
+  min-height: var(--hz-bar);
+}
+
+@media (min-width: 1024px) {
+  :root[data-ui='horizon'] .header-fix {
+    display: none;
+  }
+}
+
+:root[data-ui='horizon'] :focus-visible {
+  outline: 2px solid var(--hz-dawn);
+  outline-offset: 2px;
+}
+
+/* Horizon motion: one curve; only opacity and transform move */
+.hz-pop-enter-active,
+.hz-pop-leave-active,
+.hz-pop-up-enter-active,
+.hz-pop-up-leave-active {
+  transition:
+    opacity 180ms var(--hz-ease),
+    transform 220ms var(--hz-ease);
+}
+.hz-pop-enter-from,
+.hz-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+}
+.hz-pop-up-enter-from,
+.hz-pop-up-leave-to {
+  opacity: 0;
+  transform: translateY(6px) scale(0.98);
+}
+.hz-fade-enter-active,
+.hz-fade-leave-active {
+  transition: opacity 220ms var(--hz-ease);
+}
+.hz-fade-enter-from,
+.hz-fade-leave-to {
+  opacity: 0;
+}
+.hz-sheet-enter-active,
+.hz-sheet-leave-active {
+  transition: transform 380ms var(--hz-ease);
+}
+.hz-sheet-enter-from,
+.hz-sheet-leave-to {
+  transform: translateY(105%);
+}
+.hz-page-enter-active {
+  transition:
+    opacity 300ms var(--hz-ease),
+    transform 300ms var(--hz-ease);
+}
+.hz-page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+@keyframes hz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui='horizon'] *,
+  :root[data-ui='horizon'] *::before,
+  :root[data-ui='horizon'] *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

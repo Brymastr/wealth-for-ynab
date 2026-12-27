@@ -1,5 +1,5 @@
 import { YnabDataApi, useYnabDataApi } from '@/api/YnabDataApi';
-import { createDateList, formatEndOfMonth } from '@/services/helper';
+import { carryDateRange, createDateList } from '@/services/helper';
 import type { Budget, RoomSettings } from '@/types';
 import type { IBackend } from './backend';
 import BaseBackend from './BaseBackend';
@@ -68,15 +68,14 @@ export class YnabBackend extends BaseBackend implements IBackend {
 
     const budget = this.getBudgetById(budgetId) as Budget;
     const dateList = createDateList(monthlyNetWorth);
-    const defaultStartDate = new Date(budget.firstMonth);
-    const lastDayOfBudget = new Date(dateList[dateList.length - 1]);
-    const today = new Date();
-    const defaultEndDate = lastDayOfBudget.getTime() < today.getTime() ? lastDayOfBudget : today;
-
-    const selectedStartDate = budget.selectedStartDate ?? formatEndOfMonth(defaultStartDate.toISOString());
-    const selectedEndDate = budget.selectedEndDate ?? formatEndOfMonth(defaultEndDate.toISOString());
-    const selectedStartIndex = budget.selectedStartIndex ?? 0;
-    const selectedEndIndex = budget.selectedEndIndex ?? dateList.length - 1;
+    const { startIndex: selectedStartIndex, endIndex: selectedEndIndex } = carryDateRange(
+      dateList,
+      budget.dateList,
+      budget.selectedStartIndex,
+      budget.selectedEndIndex,
+    );
+    const selectedStartDate = dateList[selectedStartIndex];
+    const selectedEndDate = dateList[selectedEndIndex];
 
     const updatedBudget = Object.assign({}, budget, {
       monthlyNetWorth,

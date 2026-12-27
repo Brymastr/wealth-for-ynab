@@ -45,6 +45,17 @@ export async function openNetWorth(page: Page) {
   await expect(page.getByTestId('date-range')).toBeVisible({ timeout: 15_000 });
 }
 
+// The Horizon look (composables/look.ts): turns it on with its link, then picks the first sample plan from the
+// plan list that Horizon shows until a plan is picked, and waits for the Net Worth page.
+export async function openHorizon(page: Page) {
+  await useDummyBackend(page);
+  await page.goto('/?ui=new');
+  await page.goto('/app');
+  await expect(page.getByRole('heading', { name: 'Pick a plan' })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('option', { name: /Sample Household Plan/ }).click();
+  await expect(page.getByTestId('range-bar')).toBeVisible({ timeout: 15_000 });
+}
+
 export async function screenshot(
   page: Page,
   name: string,
